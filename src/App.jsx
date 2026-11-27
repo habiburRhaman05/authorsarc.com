@@ -1,0 +1,35 @@
+import { Suspense, lazy, useEffect } from 'react'
+import { Route, Routes, useLocation } from 'react-router-dom'
+import { Toaster } from 'sonner'
+import Landing from '@/pages/Landing'
+import Pricing from '@/pages/Pricing'
+import HowItWorks from '@/pages/HowItWorks'
+import Contact from '@/pages/Contact'
+import OurStory from '@/pages/OurStory'
+const GetStarted = lazy(() => import('@/pages/GetStarted'))
+
+function ScrollToTop() {
+  const { pathname, hash } = useLocation()
+  useEffect(() => {
+    if (!hash) window.scrollTo(0, 0)
+  }, [pathname, hash])
+  return null
+}
+
+export default function App() {
+  return (
+    <>
+      <ScrollToTop />
+      <Routes>
+        <Route path="/" element={<Landing />} />
+        <Route path="/get-started" element={<Suspense fallback={<div className="min-h-screen bg-paper" />}><GetStarted /></Suspense>} />
+        <Route path="/pricing" element={<Pricing />} />
+        <Route path="/how-it-works" element={<HowItWorks />} />
+        <Route path="/contact" element={<Contact />} />
+        <Route path="/our-story" element={<OurStory />} />
+        <Route path="*" element={<Landing />} />
+      </Routes>
+      <Toaster position="top-center" offset={92} richColors closeButton toastOptions={{ className: 'font-sans' }} />
+    </>
+  )
+}
