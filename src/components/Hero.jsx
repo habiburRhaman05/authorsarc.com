@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import Book3D from './Book3D'
+import { heroBooks } from '../data'
 
 
 export default function Hero() {
@@ -87,11 +88,13 @@ export default function Hero() {
       <div className="orb w-[380px] h-[380px] bg-gold/15 bottom-0 right-0" style={{"animationDelay": "-6s"}}></div>
       <div id="heroGlow" ref={glowRef}></div>
     
-      {/* 4 corner 3D books: static pose, scale in / scale out only */}
-      <div className="hidden xl:block absolute left-[1.5%] top-[15%] z-[5]"><div className="hero-book" style={{"--bd": "0s"}}><Book3D src="/books/atomic-habits.jpg" w="215" ry="24" rx="6" /></div></div>
-      <div className="hidden xl:block absolute right-[1.5%] top-[13%] z-[5]"><div className="hero-book" style={{"--bd": "-1.6s"}}><Book3D src="/books/fourth-wing.jpg" w="225" ry="-24" rx="6" /></div></div>
-      <div className="hidden xl:block absolute left-[3%] bottom-[8%] z-[5]"><div className="hero-book" style={{"--bd": "-3.2s"}}><Book3D src="/books/midnight-library.jpg" w="190" ry="20" rx="-4" /></div></div>
-      <div className="hidden xl:block absolute right-[3%] bottom-[8%] z-[5]"><div className="hero-book" style={{"--bd": "-4.8s"}}><Book3D src="/books/seven-husbands.jpg" w="195" ry="-20" rx="-4" /></div></div>
+      {heroBooks.map((book) => (
+        <div key={book.src} className={`hidden xl:block absolute ${book.pos} z-[5]`}>
+          <div className="hero-book" style={{"--bd": book.bd}}>
+            <Book3D src={book.src} w={book.w} ry={book.ry} rx={book.rx} />
+          </div>
+        </div>
+      ))}
     
       <div className="relative z-10 max-w-5xl mx-auto px-6 pt-36 pb-32 text-center flex flex-col items-center" style={{"textShadow": "0 2px 24px rgba(0,0,0,.45)"}}>
         <div className="fade-up glass rounded-full px-4 py-1.5 flex items-center gap-2.5 mb-8" style={{"--d": ".1s"}}>

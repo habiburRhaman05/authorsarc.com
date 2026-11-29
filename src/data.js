@@ -44,7 +44,6 @@ export const dashTabs = [
   ['overview', 'dashboard', 'Overview', 'Welcome back, Sarah', 'Here is how your readers are responding this month.'],
   ['fans', 'groups', 'Fan list', 'Fan list', 'Everyone who joined your reader circle.'],
   ['books', 'auto_stories', 'Books', 'Books', 'Your catalog, editions and retailer links.'],
-  ['versions', 'history', 'Versions', 'Site versions', 'Preview and restore any previous version of your site.'],
   ['settings', 'tune', 'Settings', 'Site settings', 'Style, domain and discovery options.'],
 ]
 export const fans = [
@@ -56,10 +55,6 @@ export const fans = [
 export const dashBooks = [
   ['Carry On', 'Hardcover · Kindle · Audio', 'Published', 6, 0], ['The Echo Chamber', 'Paperback · eBook', 'Published', 4, 1],
   ['Quiet Harbor', 'Clothbound edition', 'Published', 5, 2], ['Untitled Sequel', 'Working title', 'Draft', 0, 4],
-]
-export const dashVersions = [
-  ['v1.8', 'Added Quiet Harbor book page', 'Today, 9:41 AM', 'Classic'], ['v1.7', 'Updated author bio & photo', 'Mar 10', 'Classic'],
-  ['v1.6', 'Switched to Classic Literary style', 'Mar 02', 'Classic'], ['v1.5', 'New reader signup banner', 'Feb 21', 'Creative'],
 ]
 export const dashPosts = [
   ['Olivia B.', 'OB', 'Just finished Carry On at 2am. I need the sequel yesterday!', 42, '2h ago'],
@@ -74,8 +69,6 @@ export const dashCampaigns = [
 export const dashToggles = [
   ['SEO & social previews', 'Optimised titles, descriptions and share cards', true],
   ['Reader signup banner', 'Show the newsletter form on every page', true],
-  ['Show Community tab', 'Let readers join your reader circle', false],
-  ['Team access', 'Invite an assistant or publicist', false],
 ]
 
 // ---------- Reviews ----------
@@ -89,11 +82,11 @@ export const reviews = [
   ['Hannah Berg', "Children's book author", 'HB', 'Parents land on my page, see the book, and buy. Clean, fast and mobile-perfect. Best $10 I spend each month.', '/reviews/women-21.jpg'],
   ['Tomás Rivera', 'Narrative nonfiction', 'TR', "My agent asked who built my site. I told her I did - in five minutes. That's the whole pitch right there.", '/reviews/men-83.jpg'],
 ]
-// ---------- Hero corner books (popular, public-domain-of-cover-art via Open Library) ----------
+// ---------- Hero corner book cover artwork ----------
 export const heroBooks = [
-  { src: '/books/atomic-habits.jpg', w: 215, ry: 24, rx: 6, pos: 'left-[1.5%] top-[15%]', bd: '0s' },
+  { src: '/books/the-quiet-coast.svg', w: 215, ry: 24, rx: 6, pos: 'left-[1.5%] top-[15%]', bd: '0s' },
   { src: '/books/fourth-wing.jpg', w: 225, ry: -24, rx: 6, pos: 'right-[1.5%] top-[13%]', bd: '-1.6s' },
-  { src: '/books/midnight-library.jpg', w: 190, ry: 20, rx: -4, pos: 'left-[3%] bottom-[8%]', bd: '-3.2s' },
+  { src: '/books/beyond-the-amber-sky.svg', w: 190, ry: 20, rx: -4, pos: 'left-[3%] bottom-[8%]', bd: '-3.2s' },
   { src: '/books/seven-husbands.jpg', w: 195, ry: -20, rx: -4, pos: 'right-[3%] bottom-[8%]', bd: '-4.8s' },
 ]
 

@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 600">
+  <defs>
+    <linearGradient id="night" x1="0" y1="0" x2="0.8" y2="1">
+      <stop stop-color="#101d32"/>
+      <stop offset=".55" stop-color="#253653"/>
+      <stop offset="1" stop-color="#975c46"/>
+    </linearGradient>
+    <radialGradient id="planet">
+      <stop stop-color="#f5d399"/>
+      <stop offset="1" stop-color="#d47a52"/>
+    </radialGradient>
+  </defs>
+  <rect width="400" height="600" fill="url(#night)"/>
+  <circle cx="206" cy="303" r="116" fill="none" stroke="#f4cf91" stroke-width="1" opacity=".55"/>
+  <circle cx="206" cy="303" r="90" fill="url(#planet)" opacity=".9"/>
+  <path d="M48 368c67-41 118-37 159-17 58 28 93 18 145-20v269H48z" fill="#182538"/>
+  <path d="M0 430c79-38 133-24 197 1 77 30 134 8 203-31" fill="none" stroke="#efc68e" stroke-width="2" opacity=".7"/>
+  <g fill="#f7e4c2" opacity=".8"><circle cx="69" cy="102" r="2"/><circle cx="322" cy="111" r="2"/><circle cx="91" cy="223" r="1.5"/><circle cx="325" cy="244" r="1.5"/><circle cx="277" cy="57" r="1.5"/></g>
+  <text x="200" y="74" fill="#f4d6a5" font-family="Georgia,serif" font-size="12" letter-spacing="4" text-anchor="middle">A TALE OF DISTANT WORLDS</text>
+  <text x="200" y="170" fill="#fff4e0" font-family="Georgia,serif" font-size="34" letter-spacing="2" text-anchor="middle">BEYOND THE</text>
+  <text x="200" y="210" fill="#fff4e0" font-family="Georgia,serif" font-size="38" letter-spacing="3" text-anchor="middle">AMBER SKY</text>
+  <text x="200" y="548" fill="#f4d6a5" font-family="Georgia,serif" font-size="17" letter-spacing="3" text-anchor="middle">ELENA VANCE</text>
+</svg>

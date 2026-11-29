@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 600">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0.8" y2="1">
+      <stop offset="0" stop-color="#132b46"/>
+      <stop offset=".58" stop-color="#356b76"/>
+      <stop offset="1" stop-color="#d19868"/>
+    </linearGradient>
+    <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#1d4957"/>
+      <stop offset="1" stop-color="#102839"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="600" fill="url(#sky)"/>
+  <circle cx="286" cy="159" r="48" fill="#f3d9a1" opacity=".92"/>
+  <path d="M0 316c78-30 143-24 211-5 72 20 126 22 189-5v294H0z" fill="url(#sea)"/>
+  <path d="M0 371c89-19 151 7 228-1 75-8 118-24 172-10M0 421c85-15 145 6 223 0 80-6 126-17 177-8M0 485c95-18 159 3 242-3 62-4 108-14 158-8" fill="none" stroke="#d7bb8d" stroke-width="2" opacity=".55"/>
+  <path d="M42 0v600M356 0v600" stroke="#f4e4c0" stroke-width="1" opacity=".32"/>
+  <text x="200" y="75" fill="#f4e4c0" font-family="Georgia,serif" font-size="12" letter-spacing="5" text-anchor="middle">A NOVEL</text>
+  <text x="200" y="230" fill="#fff6e3" font-family="Georgia,serif" font-size="42" text-anchor="middle">THE QUIET</text>
+  <text x="200" y="276" fill="#fff6e3" font-family="Georgia,serif" font-size="42" text-anchor="middle">COAST</text>
+  <path d="M143 292h114" stroke="#e9c88d" stroke-width="1"/>
+  <text x="200" y="548" fill="#fff6e3" font-family="Georgia,serif" font-size="18" letter-spacing="3" text-anchor="middle">SARAH THORNE</text>
+</svg>

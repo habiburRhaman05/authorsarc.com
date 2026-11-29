@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { D, dashTabs, fans, dashBooks, dashVersions, dashPosts, dashCampaigns, dashToggles } from '../data'
+import { D, dashTabs, fans, dashBooks, dashPosts, dashCampaigns, dashToggles } from '../data'
 
 function CountUp({ to }) {
   const [n, setN] = useState(0)
@@ -123,29 +123,6 @@ function Books() {
   )
 }
 
-function Versions() {
-  const [live, setLive] = useState(0)
-  return (
-    <ol className="relative border-l-2 border-sand ml-3 space-y-4">
-      {dashVersions.map((v, i) => (
-        <li key={v[0]} className="pl-6 relative">
-          <span className={`absolute -left-[9px] top-4 w-4 h-4 rounded-full border-2 border-white ${i === live ? 'bg-emerald-500' : 'bg-stone-300'}`} />
-          <div className={`rounded-2xl border ${i === live ? 'border-emerald-200 bg-emerald-50/40' : 'border-sand'} p-4 flex flex-wrap items-center justify-between gap-3`}>
-            <div>
-              <div className="flex items-center gap-2"><b className="font-mono text-sm">{v[0]}</b>{i === live && <span className="text-[10px] font-semibold uppercase bg-emerald-500 text-white rounded-full px-2 py-0.5">Live</span>}<span className="text-[10px] font-semibold uppercase bg-paper rounded-full px-2 py-0.5 text-stone-500">{v[3]}</span></div>
-              <p className="text-sm mt-1">{v[1]}</p><p className="text-xs text-stone-400 mt-0.5">{v[2]}</p>
-            </div>
-            <div className="flex gap-2">
-              <button className="text-xs font-semibold border border-sand rounded-full px-3 py-1.5 hover:bg-paper">Preview</button>
-              {i !== live && <button onClick={() => setLive(i)} className="text-xs font-semibold bg-ink text-white rounded-full px-3 py-1.5 hover:bg-forest transition">Restore</button>}
-            </div>
-          </div>
-        </li>
-      ))}
-    </ol>
-  )
-}
-
 function Community() {
   const [liked, setLiked] = useState({})
   return (
@@ -188,19 +165,45 @@ function Campaigns() {
   )
 }
 
-function Settings() {
-  const [style, setStyle] = useState(0)
+function Settings({ siteDetails, onSiteDetailsChange }) {
   const [on, setOn] = useState(dashToggles.map((t) => t[2]))
   return (
     <div className="grid lg:grid-cols-2 gap-4">
-      <div className="rounded-2xl border border-sand p-5">
-        <h4 className="font-semibold text-sm">Website style</h4>
-        <div className="flex flex-wrap gap-2 mt-3">
-          {['Classic', 'Creative', 'Minimalist', 'Modern', 'Bold'].map((n, i) => (
-            <button key={n} onClick={() => setStyle(i)} className={`px-3.5 py-1.5 rounded-full text-xs font-semibold border ${i === style ? 'bg-ink text-white border-ink' : 'border-sand hover:border-ink'}`}>{n}</button>
-          ))}
+      <div className="lg:col-span-2 rounded-2xl border border-sand p-5">
+        <div className="grid lg:grid-cols-2 gap-6">
+          <div>
+            <div className="flex items-center gap-2"><span className="material-symbols-outlined text-rust">edit_note</span><h4 className="font-semibold text-sm">Website content &amp; SEO</h4></div>
+            <div className="mt-4 space-y-3">
+              <label className="block text-xs font-medium text-stone-600">Website name
+                <input value={siteDetails.websiteName} onChange={(e) => onSiteDetailsChange('websiteName', e.target.value)} maxLength={60} className="mt-1.5 w-full rounded-xl border border-sand px-3 py-2.5 text-sm font-normal text-ink focus:border-rust focus:ring-rust" />
+              </label>
+              <label className="block text-xs font-medium text-stone-600">Homepage hero heading
+                <textarea value={siteDetails.heroHeading} onChange={(e) => onSiteDetailsChange('heroHeading', e.target.value)} maxLength={120} rows={2} className="mt-1.5 w-full resize-y rounded-xl border border-sand px-3 py-2.5 text-sm font-normal text-ink focus:border-rust focus:ring-rust" />
+              </label>
+              <label className="block text-xs font-medium text-stone-600">Meta title <span className="float-right text-stone-400">{siteDetails.metaTitle.length}/60</span>
+                <input value={siteDetails.metaTitle} onChange={(e) => onSiteDetailsChange('metaTitle', e.target.value)} maxLength={60} className="mt-1.5 w-full rounded-xl border border-sand px-3 py-2.5 text-sm font-normal text-ink focus:border-rust focus:ring-rust" />
+              </label>
+              <label className="block text-xs font-medium text-stone-600">Meta description <span className="float-right text-stone-400">{siteDetails.metaDescription.length}/160</span>
+                <textarea value={siteDetails.metaDescription} onChange={(e) => onSiteDetailsChange('metaDescription', e.target.value)} maxLength={160} rows={3} className="mt-1.5 w-full resize-y rounded-xl border border-sand px-3 py-2.5 text-sm font-normal text-ink focus:border-rust focus:ring-rust" />
+              </label>
+            </div>
+            <p className="text-[11px] text-stone-400 mt-3">Preview updates as you type. Publishing is not connected in this demo.</p>
+          </div>
+          <div className="space-y-3">
+            <div className="rounded-2xl bg-gradient-to-br from-forest to-ink p-5 text-white">
+              <div className="flex items-center justify-between text-[10px] uppercase tracking-[.16em] text-white/60"><span>Homepage preview</span><span className="flex items-center gap-1.5"><i className="w-1.5 h-1.5 rounded-full bg-emerald-400" />Preview</span></div>
+              <p className="font-serif text-lg mt-5">{siteDetails.websiteName || 'Your website name'}</p>
+              <h5 className="font-serif text-2xl leading-tight mt-2">{siteDetails.heroHeading || 'Your homepage headline'}</h5>
+              <p className="text-xs text-white/60 mt-4">Author website · Home</p>
+            </div>
+            <div className="rounded-2xl border border-sand bg-paper p-4">
+              <div className="text-[10px] font-semibold uppercase tracking-wider text-stone-400">Search result preview</div>
+              <p className="text-[11px] text-stone-500 mt-2">sarahthorne.com</p>
+              <p className="text-sm text-blue-700 mt-0.5">{siteDetails.metaTitle || 'Add a meta title'}</p>
+              <p className="text-xs text-stone-600 mt-1 leading-relaxed">{siteDetails.metaDescription || 'Add a meta description for search engines.'}</p>
+            </div>
+          </div>
         </div>
-        <p className="text-xs text-stone-500 mt-3">Changes publish instantly. Your content stays untouched.</p>
       </div>
       <div className="rounded-2xl border border-sand p-5"><h4 className="font-semibold text-sm">Custom domain</h4><div className="mt-3 flex items-center gap-2 rounded-full border border-sand bg-paper px-4 py-2.5 text-sm"><span className="material-symbols-outlined text-emerald-600 text-[18px]">verified</span>sarahthorne.com<span className="ml-auto text-[11px] font-semibold text-emerald-700">SSL active</span></div></div>
       {dashToggles.map((t, i) => (
@@ -215,16 +218,23 @@ function Settings() {
   )
 }
 
-const views = { overview: Overview, fans: Fans, books: Books, versions: Versions, community: Community, campaigns: Campaigns, settings: Settings }
+const views = { overview: Overview, fans: Fans, books: Books, community: Community, campaigns: Campaigns, settings: Settings }
 
 export default function DashboardApp() {
   const [cur, setCur] = useState('overview')
   const [fade, setFade] = useState(false)
+  const [siteDetails, setSiteDetails] = useState({
+    websiteName: 'Sarah Thorne',
+    heroHeading: 'Stories worth sharing. Words worth remembering.',
+    metaTitle: 'Sarah Thorne | Historical Fiction Author',
+    metaDescription: 'Discover historical novels, explore Sarah Thorne’s latest books, and join her reader community.',
+  })
   const show = (id) => {
     if (id === cur) return
     setFade(true)
     setTimeout(() => { setCur(id); setFade(false) }, 180)
   }
+  const updateSiteDetails = (field, value) => setSiteDetails((current) => ({ ...current, [field]: value }))
   const t = dashTabs.find((x) => x[0] === cur)
   const View = views[cur]
   return (
@@ -253,10 +263,10 @@ export default function DashboardApp() {
         <div className="p-5 md:p-8 min-w-0">
           <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
             <div><h3 className="font-serif text-2xl md:text-3xl">{t[3]}</h3><p className="text-sm text-stone-500 mt-0.5">{t[4]}</p></div>
-            <span className="inline-flex items-center gap-2 text-xs font-semibold bg-emerald-50 text-emerald-700 rounded-full px-3 py-1.5"><span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />sarahthorne.com is live</span>
+            <span className="inline-flex items-center gap-2 text-xs font-semibold bg-emerald-50 text-emerald-700 rounded-full px-3 py-1.5"><span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />Preview · {siteDetails.websiteName || 'Author site'}</span>
           </div>
           <div className="min-h-[460px] transition-all duration-300" style={{ opacity: fade ? 0 : 1, transform: fade ? 'translateY(8px)' : 'none' }}>
-            <View key={cur} />
+            <View key={cur} siteDetails={siteDetails} onSiteDetailsChange={updateSiteDetails} />
           </div>
         </div>
       </div>

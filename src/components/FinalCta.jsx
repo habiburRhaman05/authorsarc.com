@@ -24,7 +24,7 @@ export default function FinalCta() {
           <p className="text-white/70 text-base md:text-lg mt-4 max-w-lg mx-auto leading-relaxed">Launch a captivating, reader-focused website that grows with your literary career - live in minutes, from $9.97/month.</p>
           <div className="mt-7 flex flex-col sm:flex-row gap-3 justify-center items-center">
             <a href="/get-started" className="btn-gold magnetic rounded-full pl-7 pr-2.5 py-2.5 text-sm font-semibold inline-flex items-center gap-3 group">Build my author site <span className="w-9 h-9 rounded-full bg-ink text-gold grid place-items-center transition-transform group-hover:translate-x-1"><span className="material-symbols-outlined text-[18px]">arrow_forward</span></span></a>
-            <a href="#pricing" className="glass rounded-full px-6 py-3.5 text-sm font-medium hover:bg-white/15 transition">View pricing</a>
+            <a href="/pricing" className="glass rounded-full px-6 py-3.5 text-sm font-medium hover:bg-white/15 transition">View pricing</a>
           </div>
           <div className="mt-6 flex flex-wrap justify-center gap-x-5 gap-y-2 text-[11px] text-white/50"><span>✓ No setup fee</span><span>✓ 14-day guarantee</span><span>✓ Cancel anytime</span></div>
         </div>
