@@ -7,6 +7,8 @@ import HowItWorks from '@/pages/HowItWorks'
 import Contact from '@/pages/Contact'
 import OurStory from '@/pages/OurStory'
 const GetStarted = lazy(() => import('@/pages/GetStarted'))
+const Login = lazy(() => import('@/pages/Login'))
+const PrivacyPolicy = lazy(() => import('@/pages/PrivacyPolicy'))
 
 function ScrollToTop() {
   const { pathname, hash } = useLocation()
@@ -23,6 +25,8 @@ export default function App() {
       <Routes>
         <Route path="/" element={<Landing />} />
         <Route path="/get-started" element={<Suspense fallback={<div className="min-h-screen bg-paper" />}><GetStarted /></Suspense>} />
+        <Route path="/login" element={<Suspense fallback={<div className="min-h-screen bg-paper" />}><Login /></Suspense>} />
+        <Route path="/privacy-policy" element={<Suspense fallback={<div className="min-h-screen bg-paper" />}><PrivacyPolicy /></Suspense>} />
         <Route path="/pricing" element={<Pricing />} />
         <Route path="/how-it-works" element={<HowItWorks />} />
         <Route path="/contact" element={<Contact />} />

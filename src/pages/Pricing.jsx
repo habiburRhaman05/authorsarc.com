@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { ArrowRight, Check, ChevronDown, Globe, Library, LifeBuoy, Mail, ShieldCheck, Sparkles } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { GsFooter, GsHeader } from '@/components/getstarted/Chrome'
+import SectionCta from '@/components/SectionCta'
 import useReveal from '@/hooks/useReveal'
 import { cn } from '@/lib/utils'
 
@@ -70,7 +71,7 @@ export default function Pricing() {
       {/* hero */}
       <section className="relative px-6 pb-14 pt-36 text-center md:pt-44">
         <div className="pointer-events-none absolute -left-32 -top-40 size-[520px] rounded-full bg-rust/15 blur-[120px]" />
-        <div className="pointer-events-none absolute -right-24 top-10 size-[420px] rounded-full bg-forest/10 blur-[120px]" />
+        <div className="pointer-events-none absolute -right-32 -top-40 size-[520px] rounded-full bg-rust/15 blur-[120px]" />
         <div className="relative mx-auto max-w-3xl">
           <span className="reveal inline-flex items-center gap-2 rounded-full border border-sand bg-white px-3.5 py-1.5 text-xs font-semibold text-muted-foreground shadow-sm"><Sparkles className="size-3.5 text-primary" />Transparent pricing</span>
           <h1 className="reveal mt-5 font-serif text-[40px] leading-[1.08] tracking-tight md:text-6xl" style={{ '--d': '.05s' }}>One simple foundation.<br /><span className="text-primary">Build from there.</span></h1>
@@ -177,18 +178,14 @@ export default function Pricing() {
         </div>
       </section>
 
-      {/* cta */}
-      <section className="px-6 pb-24">
-        <div className="reveal relative mx-auto max-w-4xl overflow-hidden rounded-[2rem] bg-ink px-6 py-14 text-center text-white md:px-14">
-          <div className="pointer-events-none absolute -left-20 -top-20 size-72 rounded-full bg-primary/30 blur-[90px]" />
-          <h2 className="relative font-serif text-4xl tracking-tight md:text-5xl">You wrote the book.<br />Let’s build what comes next.</h2>
-          <p className="relative mx-auto mt-4 max-w-xl text-white/70">Launch your reader-focused website in minutes, from $9.97 a month.</p>
-          <div className="relative mt-8 flex flex-col justify-center gap-3 sm:flex-row">
-            <Button asChild size="lg"><a href="/get-started">Build my author site <ArrowRight /></a></Button>
-            <Button asChild size="lg" variant="outline" className="border-white/20 bg-transparent text-white hover:bg-white/10"><a href="/how-it-works">See how it works</a></Button>
-          </div>
-        </div>
-      </section>
+      <SectionCta
+        eyebrow="One simple plan"
+        title="You wrote the book."
+        accent="Let’s build what comes next."
+        description="Launch your reader-focused website in minutes, from $9.97 a month."
+        secondaryLabel="See how it works"
+        secondaryHref="/how-it-works"
+      />
 
       <GsFooter />
     </div>

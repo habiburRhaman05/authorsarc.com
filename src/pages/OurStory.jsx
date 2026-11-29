@@ -1,9 +1,9 @@
-import { ArrowRight, BookOpen, Feather, HeartHandshake, KeyRound, Quote, Scale, Sparkles } from 'lucide-react'
-import { Button } from '@/components/ui/button'
+import { BookOpen, Feather, KeyRound, Quote, Scale, Sparkles } from 'lucide-react'
 import { GsFooter, SiteHeader } from '@/components/getstarted/Chrome'
+import SectionCta from '@/components/SectionCta'
 import useReveal from '@/hooks/useReveal'
 
-const FOUNDER_IMG = 'https://lh3.googleusercontent.com/aida-public/AB6AXuAB557KYC421qUGuPBKn4fJ65p4SpUWjy1diN86POHzcwj2NB71EUUeLwTASXcIMIOtQG4jesDKobmWQy9nuryfgyroQXeOzEj8jiG0e3rc8dEwtAPzu2SBLVyTEZti9HhPDoNrZg3EJbAaAdnuBQpGEjm6ZmsiXrYLJPk7tSV00ymNg8GX72DXOZ2SYI0jeF_lHgRGUX9prabaGYSJJrE6MoxzbfEMBxxl2b46uz4'
+const FOUNDER_IMG = '/founder.webp'
 
 const CHAPTERS = [
   {
@@ -46,7 +46,7 @@ export default function OurStory() {
       {/* hero */}
       <section className="relative px-6 pb-20 pt-36 text-center md:pt-44">
         <div className="pointer-events-none absolute -left-32 -top-40 size-[520px] rounded-full bg-rust/15 blur-[120px]" />
-        <div className="pointer-events-none absolute -right-24 top-20 size-[420px] rounded-full bg-forest/10 blur-[120px]" />
+        <div className="pointer-events-none absolute -right-32 -top-40 size-[520px] rounded-full bg-rust/15 blur-[120px]" />
         <div className="relative mx-auto max-w-3xl">
           <span className="reveal inline-flex items-center gap-2 rounded-full border border-sand bg-white px-3.5 py-1.5 text-xs font-semibold text-muted-foreground shadow-sm"><BookOpen className="size-3.5 text-primary" />Our story</span>
           <h1 className="reveal mt-5 font-serif text-[40px] leading-[1.08] tracking-tight md:text-6xl" style={{ '--d': '.05s' }}>Built by an author,<br /><span className="text-primary">for authors.</span></h1>
@@ -58,10 +58,9 @@ export default function OurStory() {
       <section className="px-6 pb-24">
         <div className="mx-auto grid max-w-5xl items-center gap-10 md:grid-cols-12 md:gap-14">
           <div className="reveal-l md:col-span-5">
-            <div className="relative">
-              <div className="absolute -inset-3 rounded-[2rem] bg-gradient-to-br from-gold/50 to-rust/30 blur-xl" />
-              <img src={FOUNDER_IMG} alt="Paul Stryer, author and founder of AuthorsARC" className="relative aspect-[4/5] w-full rounded-[2rem] border border-sand object-cover shadow-xl" />
-              <div className="absolute -bottom-5 left-6 right-6 rounded-2xl border border-sand bg-white/95 px-5 py-4 shadow-xl backdrop-blur">
+            <div className="relative overflow-hidden rounded-[2rem] border border-rust/15 bg-rust/[0.04] p-2 sm:p-3">
+              <img src={FOUNDER_IMG} alt="Paul Stryer, author and founder of AuthorsARC" className="aspect-[2/3] w-full object-contain drop-shadow-sm" />
+              <div className="mt-4 rounded-2xl border border-sand bg-white/95 px-5 py-4 shadow-xl backdrop-blur">
                 <p className="font-serif text-lg leading-tight">Paul Stryer</p>
                 <p className="text-xs text-muted-foreground">Author &amp; Founder of AuthorsARC</p>
               </div>
@@ -129,18 +128,13 @@ export default function OurStory() {
         </div>
       </section>
 
-      {/* cta */}
-      <section className="px-6 py-24">
-        <div className="reveal mx-auto max-w-3xl text-center">
-          <HeartHandshake className="mx-auto size-10 text-primary" />
-          <h2 className="mt-5 font-serif text-4xl tracking-tight md:text-5xl">Your next chapter starts here.</h2>
-          <p className="mx-auto mt-4 max-w-xl text-muted-foreground">Join thousands of authors who spend their time writing, not wrestling with websites.</p>
-          <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
-            <Button asChild size="lg"><a href="/get-started">Build my author site <ArrowRight /></a></Button>
-            <Button asChild size="lg" variant="outline"><a href="/contact">Say hello</a></Button>
-          </div>
-        </div>
-      </section>
+      <SectionCta
+        eyebrow="Start your story with AuthorsARC"
+        title="Your next chapter"
+        accent="starts here."
+        description="Join authors who spend their time writing, not wrestling with websites."
+        secondaryLabel="Say hello"
+      />
 
       <GsFooter />
     </div>

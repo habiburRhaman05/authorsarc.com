@@ -38,7 +38,7 @@ export function SiteHeader({ overlay = false }) {
             {nav.map(([t, h]) => <NavLink key={t} to={h} end className={linkCls}>{t}</NavLink>)}
           </nav>
           <div className="flex items-center gap-1">
-            <Link to="/get-started" className="hidden px-3 text-[13px] font-medium text-ink/70 hover:text-ink sm:inline">Log in</Link>
+            <Link to="/login" className="hidden px-3 text-[13px] font-medium text-ink/70 hover:text-ink sm:inline">Log in</Link>
             <Link to="/get-started" className="btn-gold flex items-center gap-1.5 rounded-full px-5 py-2.5 text-[13px] font-semibold">Get Started <ArrowRight className="size-4" /></Link>
             <button onClick={() => setOpen((o) => !o)} aria-label="Menu" aria-expanded={open} className="grid size-10 place-items-center rounded-full text-ink hover:bg-ink/5 lg:hidden">{open ? <X className="size-5" /> : <Menu className="size-5" />}</button>
           </div>
@@ -48,7 +48,7 @@ export function SiteHeader({ overlay = false }) {
             {nav.map(([t, h]) => (
               <NavLink key={t} to={h} end className={({ isActive }) => cn('rounded-xl px-4 py-3 text-[15px] font-medium text-ink hover:bg-secondary', isActive && 'bg-accent text-rustdeep')}>{t}</NavLink>
             ))}
-            <Link to="/get-started" className="rounded-xl px-4 py-3 text-[15px] font-medium text-ink hover:bg-secondary">Log in</Link>
+            <Link to="/login" className="rounded-xl px-4 py-3 text-[15px] font-medium text-ink hover:bg-secondary">Log in</Link>
           </div>
         )}
       </div>
@@ -89,7 +89,7 @@ export function GsFooter() {
       </div>
       <div className="relative mx-auto flex max-w-6xl flex-col justify-between gap-3 border-t border-white/10 px-6 py-6 text-xs sm:flex-row">
         <p>© 2026 AuthorsARC Inc. All rights reserved.</p>
-        <p className="flex gap-4"><a href="#" className="hover:text-white">Terms of Service</a><span className="text-white/20">|</span><a href="#" className="hover:text-white">Privacy Policy</a></p>
+        <p className="flex gap-4"><a href="#" className="hover:text-white">Terms of Service</a><span className="text-white/20">|</span><a href="/privacy-policy" className="hover:text-white">Privacy Policy</a></p>
       </div>
     </footer>
   )

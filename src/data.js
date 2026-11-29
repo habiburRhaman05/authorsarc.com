@@ -45,8 +45,6 @@ export const dashTabs = [
   ['fans', 'groups', 'Fan list', 'Fan list', 'Everyone who joined your reader circle.'],
   ['books', 'auto_stories', 'Books', 'Books', 'Your catalog, editions and retailer links.'],
   ['versions', 'history', 'Versions', 'Site versions', 'Preview and restore any previous version of your site.'],
-  ['community', 'forum', 'Community', 'Community', 'Your reader circle - posts, comments and events.'],
-  ['campaigns', 'campaign', 'Campaigns', 'Email campaigns', 'Send updates to your fans and track results.'],
   ['settings', 'tune', 'Settings', 'Site settings', 'Style, domain and discovery options.'],
 ]
 export const fans = [
@@ -82,19 +80,15 @@ export const dashToggles = [
 
 // ---------- Reviews ----------
 export const reviews = [
-  ['Sarah Thorne', 'Historical fiction author', 'ST', 'I launched my site over a weekend and had my first newsletter signups by Monday. It looks like it cost thousands - it cost less than a paperback a month.'],
-  ['Marcus Reid', 'Contemporary novelist', 'MR', 'Finally, a website that treats my books like a bookstore would. Readers click straight through to Amazon and Bookshop. Sales links just work.'],
-  ['Elena Vance', 'Memoirist & essayist', 'EV', 'The Minimalist style is exactly the quiet, literary feel I wanted. No plugins, no maintenance, no stress. I just write.'],
-  ['Jaxson Cross', 'Epic fantasy author', 'JC', 'The Bold style makes my saga look cinematic. My reader list doubled in two months thanks to the built-in signup.'],
-  ['Priya Nair', 'Romance author', 'PN', "I'm not technical at all. I sent my cover and ISBN and had a gorgeous site back the same day. Support answered every question."],
-  ['Daniel Okafor', 'Thriller writer', 'DO', 'Switching styles took one click when I rebranded. My books, bio and subscribers all moved with me. Unbelievably smooth.'],
-  ['Hannah Berg', "Children's book author", 'HB', 'Parents land on my page, see the book, and buy. Clean, fast and mobile-perfect. Best $10 I spend each month.'],
-  ['Tomás Rivera', 'Narrative nonfiction', 'TR', "My agent asked who built my site. I told her I did - in five minutes. That's the whole pitch right there."],
+  ['Sarah Thorne', 'Historical fiction author', 'ST', 'I launched my site over a weekend and had my first newsletter signups by Monday. It looks like it cost thousands - it cost less than a paperback a month.', '/reviews/women-44.jpg'],
+  ['Marcus Reid', 'Contemporary novelist', 'MR', 'Finally, a website that treats my books like a bookstore would. Readers click straight through to Amazon and Bookshop. Sales links just work.', '/reviews/men-32.jpg'],
+  ['Elena Vance', 'Memoirist & essayist', 'EV', 'The Minimalist style is exactly the quiet, literary feel I wanted. No plugins, no maintenance, no stress. I just write.', '/reviews/women-68.jpg'],
+  ['Jaxson Cross', 'Epic fantasy author', 'JC', 'The Bold style makes my saga look cinematic. My reader list doubled in two months thanks to the built-in signup.', '/reviews/men-46.jpg'],
+  ['Priya Nair', 'Romance author', 'PN', "I'm not technical at all. I sent my cover and ISBN and had a gorgeous site back the same day. Support answered every question.", '/reviews/women-12.jpg'],
+  ['Daniel Okafor', 'Thriller writer', 'DO', 'Switching styles took one click when I rebranded. My books, bio and subscribers all moved with me. Unbelievably smooth.', '/reviews/men-75.jpg'],
+  ['Hannah Berg', "Children's book author", 'HB', 'Parents land on my page, see the book, and buy. Clean, fast and mobile-perfect. Best $10 I spend each month.', '/reviews/women-21.jpg'],
+  ['Tomás Rivera', 'Narrative nonfiction', 'TR', "My agent asked who built my site. I told her I did - in five minutes. That's the whole pitch right there.", '/reviews/men-83.jpg'],
 ]
-export const reviewGrads = [
-  'from-[#D25045] to-[#F08B81]', 'from-[#14284B] to-[#E0675C]', 'from-[#B93E34] to-[#F5ACA4]', 'from-[#A93C33] to-[#F08B81]',
-]
-
 // ---------- Hero corner books (popular, public-domain-of-cover-art via Open Library) ----------
 export const heroBooks = [
   { src: '/books/atomic-habits.jpg', w: 215, ry: 24, rx: 6, pos: 'left-[1.5%] top-[15%]', bd: '0s' },

@@ -1,8 +1,8 @@
-import { ArrowRight, Check, Clock, FileText, Globe, Layers, LifeBuoy, Mail, MessageCircle, Palette, Rocket, ShieldCheck, ShoppingCart, Wand2 } from 'lucide-react'
-import { Button } from '@/components/ui/button'
+import { Check, Clock, FileText, Globe, Layers, LifeBuoy, Mail, Palette, Rocket, ShieldCheck, ShoppingCart, Wand2 } from 'lucide-react'
 import { GsFooter, GsHeader } from '@/components/getstarted/Chrome'
+import { TemplateSlider } from '@/components/Templates'
+import SectionCta from '@/components/SectionCta'
 import useReveal from '@/hooks/useReveal'
-import { styleOptions } from '@/data'
 
 const STEPS = [
   {
@@ -56,6 +56,7 @@ export default function HowItWorks() {
       {/* hero */}
       <section className="relative px-6 pb-16 pt-36 text-center md:pt-44">
         <div className="pointer-events-none absolute -left-32 top-0 size-[520px] rounded-full bg-rust/15 blur-[120px]" />
+        <div className="pointer-events-none absolute -right-32 top-0 size-[520px] rounded-full bg-rust/15 blur-[120px]" />
         <div className="relative mx-auto max-w-3xl">
           <span className="reveal inline-flex items-center gap-2 rounded-full border border-sand bg-white px-3.5 py-1.5 text-xs font-semibold text-muted-foreground shadow-sm"><Wand2 className="size-3.5 text-primary" />From manuscript to website</span>
           <h1 className="reveal mt-5 font-serif text-[40px] leading-[1.08] tracking-tight md:text-6xl" style={{ '--d': '.05s' }}>Live in <span className="text-primary">three</span> simple steps.</h1>
@@ -103,16 +104,8 @@ export default function HowItWorks() {
             <span className="font-mono text-[11px] font-semibold uppercase tracking-[.2em] text-primary">Step two, up close</span>
             <h2 className="mt-3 font-serif text-4xl tracking-tight md:text-5xl">Five looks for every genre</h2>
           </div>
-          <div className="mt-12 grid grid-cols-2 gap-4 md:grid-cols-5">
-            {styleOptions.map((s, i) => (
-              <a key={s.id} href={s.demo} target="_blank" rel="noopener" className="reveal group overflow-hidden rounded-2xl border border-sand bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-xl" style={{ '--d': `${i * 0.05}s` }}>
-                <span className="block aspect-[4/3] overflow-hidden bg-secondary"><img src={s.img} alt={`${s.name} template`} loading="lazy" className="size-full object-cover transition-transform duration-700 group-hover:scale-110" /></span>
-                <span className="block p-3.5">
-                  <span className="block text-sm font-bold">{s.name}</span>
-                  <span className="block text-[11px] text-muted-foreground">{s.blurb}</span>
-                </span>
-              </a>
-            ))}
+          <div className="mt-12">
+            <TemplateSlider />
           </div>
         </div>
       </section>
@@ -156,17 +149,12 @@ export default function HowItWorks() {
         </div>
       </section>
 
-      {/* cta */}
-      <section className="px-6 py-24">
-        <div className="reveal mx-auto max-w-3xl text-center">
-          <h2 className="font-serif text-4xl tracking-tight md:text-5xl">Ready when you are.</h2>
-          <p className="mx-auto mt-4 max-w-xl text-muted-foreground">Start with the form, or talk to a real person first. Either way, we’ll help you get there.</p>
-          <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
-            <Button asChild size="lg"><a href="/get-started">Start my website <ArrowRight /></a></Button>
-            <Button asChild size="lg" variant="outline"><a href="/contact"><MessageCircle />Talk to us</a></Button>
-          </div>
-        </div>
-      </section>
+      <SectionCta
+        eyebrow="Your next chapter"
+        title="Ready when you are."
+        description="Start with the form, or talk to a real person first. Either way, we’ll help you get there."
+        primaryLabel="Start my website"
+      />
 
       <GsFooter />
     </div>

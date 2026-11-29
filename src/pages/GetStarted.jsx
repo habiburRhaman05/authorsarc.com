@@ -107,7 +107,7 @@ function Success({ values, onReset }) {
         <div className="pointer-events-none absolute -top-24 left-1/2 size-72 -translate-x-1/2 rounded-full bg-rust/15 blur-3xl" />
         <div className="relative mx-auto grid size-20 place-items-center rounded-full bg-emerald-500 text-white shadow-xl shadow-emerald-500/30 animate-in zoom-in-50 duration-700"><PartyPopper className="size-9" /></div>
         <h2 className="relative mt-6 font-serif text-4xl leading-tight">Thank you, {first}!</h2>
-        <p className="relative mx-auto mt-3 max-w-md text-muted-foreground">We’ve got everything we need. Your author website is on its way - we’ll email <b className="text-foreground">{values.email}</b> with your private preview link.</p>
+        <p className="relative mx-auto mt-3 max-w-md text-muted-foreground">This preview did not send your details to AuthorsARC or create a live website. Your demo details are shown here for this session only. For help, email <a className="font-semibold text-primary hover:underline" href="mailto:plottwist@authorsarc.com">plottwist@authorsarc.com</a>.</p>
 
         <dl className="relative mx-auto mt-8 divide-y divide-sand rounded-2xl border border-sand bg-paper/60 text-left text-sm">
           {rows.map(([k, v]) => (
@@ -196,10 +196,7 @@ export default function GetStarted() {
     setSubmitting(true)
     try {
       // TODO: replace with your real endpoint, e.g. await fetch('/api/get-started', { method: 'POST', body })
-      const body = new FormData()
-      Object.entries(data).forEach(([k, v]) => { if (v !== undefined && v !== '') body.append(k, v) })
       await new Promise((r) => setTimeout(r, 1400))
-      console.info('AuthorsARC get-started submission', Object.fromEntries(body.entries()))
       localStorage.removeItem(DRAFT_KEY)
       setDone(data)
       window.scrollTo({ top: 0, behavior: 'smooth' })
@@ -234,10 +231,12 @@ export default function GetStarted() {
         ) : (
           <>
             <div ref={topRef} className="scroll-mt-28">
-              <div className="max-w-3xl animate-in fade-in slide-in-from-bottom-3 duration-700">
+              <div className="mx-auto max-w-3xl animate-in fade-in slide-in-from-bottom-3 text-center duration-700">
                 <span className="inline-flex items-center gap-2 rounded-full border border-sand bg-white px-3.5 py-1.5 text-xs font-semibold text-muted-foreground shadow-sm"><Wand2 className="size-3.5 text-primary" />Get started · free preview in minutes</span>
-                <h1 className="mt-5 font-serif text-[40px] leading-[1.08] tracking-tight sm:text-5xl md:text-[60px]">You wrote the book.<br /><span className="text-primary">We help with what comes next.</span></h1>
-                <p className="mt-5 max-w-2xl text-lg leading-relaxed text-muted-foreground">Tell us about you and your book, pick a style you love, and we’ll build your author website - no code, no plugins.</p>
+                <h1 className="mt-5 font-serif text-[40px] leading-[1.08] tracking-tight sm:text-5xl md:text-[60px]">You wrote the book.<br /><span className="text-primary">We help you publish and promote what comes next.</span></h1>
+                
+
+                <p className="mx-auto mt-5 max-w-2xl text-lg leading-relaxed text-muted-foreground">Tell us about you and your book, pick a style you love, and we’ll build your author website - no code, no plugins.</p>
               </div>
 
               <div className="mt-9 flex flex-col items-center text-center">
@@ -335,7 +334,7 @@ export default function GetStarted() {
                       </div>
                     </div>
                   </div>
-                  <p className="mt-5 text-center text-xs text-muted-foreground">By submitting you agree to the <a href="#" className="font-medium text-foreground underline underline-offset-2">Terms of Service</a> and <a href="#" className="font-medium text-foreground underline underline-offset-2">Privacy Policy</a>.</p>
+                  <p className="mt-5 text-center text-xs text-muted-foreground">By submitting you agree to the <a href="#" className="font-medium text-foreground underline underline-offset-2">Terms of Service</a> and <Link to="/privacy-policy" className="font-medium text-foreground underline underline-offset-2">Privacy Policy</Link>.</p>
                 </div>
               </form>
             </Form>

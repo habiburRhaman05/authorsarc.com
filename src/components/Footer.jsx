@@ -35,7 +35,7 @@ export default function Footer() {
         <div className="select-none text-center font-serif font-light tracking-tighter leading-none text-[16vw] md:text-[11rem] pb-10 bg-gradient-to-b from-white/30 via-white/10 to-transparent bg-clip-text text-transparent">AuthorsARC</div>
         <div className="relative pt-6 border-t border-white/10 flex flex-col sm:flex-row justify-between gap-3 text-xs">
           <p>© 2026 AuthorsARC Inc. All rights reserved.</p>
-          <div className="flex gap-5"><a href="#" className="hover:text-white">Terms</a><a href="#" className="hover:text-white">Privacy</a><a href="#" className="hover:text-white">Cookies</a></div>
+          <div className="flex gap-5"><a href="#" className="hover:text-white">Terms</a><a href="/privacy-policy" className="hover:text-white">Privacy Policy</a><a href="#" className="hover:text-white">Cookies</a></div>
         </div>
       </div>
     </footer>

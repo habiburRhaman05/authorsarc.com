@@ -96,7 +96,7 @@ const featureCards = [
   ['swap_horiz', 'Switch anytime', 'Change styles with one click, no rebuild.', '0.25s'],
 ]
 
-export default function Templates() {
+export function TemplateSlider({ onSelectionChange }) {
   const [cur, setCur] = useState(0)
   const timer = useRef(null)
   const reduce = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -110,7 +110,36 @@ export default function Templates() {
 
   const go = (i) => { setCur((i + D.length) % D.length); start() }
   const d = D[cur]
-  const x = X[cur]
+
+  useEffect(() => { onSelectionChange?.(cur) }, [cur, onSelectionChange])
+
+  return (
+    <>
+      <div className="flex flex-wrap justify-center gap-2 mb-10 reveal">
+        {D.map((t, i) => (
+          <button key={t.style} onClick={() => go(i)} className={'px-5 py-2 rounded-full text-sm font-medium border transition ' + (i === cur ? 'bg-ink text-white border-ink' : 'bg-white border-sand hover:border-ink')}>{t.style}</button>
+        ))}
+      </div>
+
+      <Coverflow cur={cur} go={go} />
+
+      <div className="mt-10 flex flex-col sm:flex-row items-center justify-center gap-4">
+        <div className="flex items-center gap-2">
+          {D.map((t, j) => (
+            <button key={t.style} aria-label={t.style} onClick={() => go(j)} className={'h-2 rounded-full transition-all ' + (j === cur ? 'w-8 bg-rust' : 'w-2 bg-stone-300 hover:bg-stone-400')} />
+          ))}
+        </div>
+        <span className="font-mono text-xs text-stone-500">{cur + 1} / {D.length}</span>
+        <span className="hidden sm:block w-24 h-1 rounded-full bg-sand overflow-hidden" aria-hidden="true"><span key={cur} className="cf-progress block h-full rounded-full bg-rust" style={{ animationDuration: `${AUTO_MS}ms` }} /></span>
+        <a href={d.demo} target="_blank" rel="noopener" className="rounded-full bg-ink text-white px-6 py-3 text-sm font-semibold hover:bg-forest transition flex items-center gap-2">Open live template <span className="material-symbols-outlined text-[16px]">arrow_outward</span></a>
+      </div>
+    </>
+  )
+}
+
+export default function Templates() {
+  const [selectedStyle, setSelectedStyle] = useState(0)
+  const x = X[selectedStyle]
 
   return (
     <section id="styles-slider" className="relative bg-paper pt-8 pb-28 px-6 overflow-hidden">
@@ -126,24 +155,7 @@ export default function Templates() {
           </div>
         </div>
 
-        <div className="flex flex-wrap justify-center gap-2 mb-10 reveal">
-          {D.map((t, i) => (
-            <button key={t.style} onClick={() => go(i)} className={'px-5 py-2 rounded-full text-sm font-medium border transition ' + (i === cur ? 'bg-ink text-white border-ink' : 'bg-white border-sand hover:border-ink')}>{t.style}</button>
-          ))}
-        </div>
-
-        <Coverflow cur={cur} go={go} />
-
-        <div className="mt-10 flex flex-col sm:flex-row items-center justify-center gap-4">
-          <div className="flex items-center gap-2">
-            {D.map((t, j) => (
-              <button key={t.style} aria-label={t.style} onClick={() => go(j)} className={'h-2 rounded-full transition-all ' + (j === cur ? 'w-8 bg-rust' : 'w-2 bg-stone-300 hover:bg-stone-400')} />
-            ))}
-          </div>
-          <span className="font-mono text-xs text-stone-500">{cur + 1} / {D.length}</span>
-          <span className="hidden sm:block w-24 h-1 rounded-full bg-sand overflow-hidden" aria-hidden="true"><span key={cur} className="cf-progress block h-full rounded-full bg-rust" style={{ animationDuration: `${AUTO_MS}ms` }} /></span>
-          <a href={d.demo} target="_blank" rel="noopener" className="rounded-full bg-ink text-white px-6 py-3 text-sm font-semibold hover:bg-forest transition flex items-center gap-2">Open live template <span className="material-symbols-outlined text-[16px]">arrow_outward</span></a>
-        </div>
+        <TemplateSlider onSelectionChange={setSelectedStyle} />
 
         {/* style details */}
         <div className="mt-16 grid lg:grid-cols-3 gap-5 max-w-5xl mx-auto">

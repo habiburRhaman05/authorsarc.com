@@ -34,12 +34,12 @@ const schema = z.object({
 
 const defaults = { name: '', email: '', phone: '', topic: '', message: '' }
 
-function Success({ name, email, onReset }) {
+function Success({ name, onReset }) {
   return (
     <div className="flex h-full flex-col items-center justify-center rounded-[2rem] border border-sand bg-white p-10 text-center shadow-[0_40px_100px_-40px_rgba(11,20,38,.35)] animate-in fade-in zoom-in-95 duration-700">
       <div className="grid size-20 place-items-center rounded-full bg-emerald-500 text-white shadow-xl shadow-emerald-500/30 animate-in zoom-in-50 duration-700"><CheckCircle2 className="size-10" /></div>
-      <h2 className="mt-6 font-serif text-4xl">Message sent, {name.split(' ')[0]}!</h2>
-      <p className="mx-auto mt-3 max-w-sm text-muted-foreground">Thanks for reaching out. A real person will reply to <b className="text-foreground">{email}</b> within one business day.</p>
+      <h2 className="mt-6 font-serif text-4xl">Thanks for trying our contact preview, {name.split(' ')[0]}!</h2>
+      <p className="mx-auto mt-3 max-w-sm text-muted-foreground">This demo did not send or store your message. To reach us, email <a className="font-semibold text-primary hover:underline" href="mailto:plottwist@authorsarc.com">plottwist@authorsarc.com</a>.</p>
       <Button variant="outline" className="mt-8" onClick={onReset}>Send another message</Button>
     </div>
   )
@@ -55,7 +55,6 @@ export default function Contact() {
   const onSubmit = async (data) => {
     // TODO: connect to your email / helpdesk endpoint, e.g. await fetch('/api/contact', { method: 'POST', body: JSON.stringify(data) })
     await new Promise((r) => setTimeout(r, 1200))
-    console.info('AuthorsARC contact submission', data)
     setDone(data)
   }
 
@@ -99,7 +98,7 @@ export default function Contact() {
           {/* form column */}
           <div className="reveal" style={{ '--d': '.1s' }}>
             {done ? (
-              <Success name={done.name} email={done.email} onReset={() => { reset(defaults); setDone(null) }} />
+              <Success name={done.name} onReset={() => { reset(defaults); setDone(null) }} />
             ) : (
               <div className="rounded-[2rem] border border-sand bg-white p-6 shadow-[0_30px_90px_-40px_rgba(11,20,38,.35)] md:p-9">
                 <h2 className="font-serif text-3xl">Send us a message</h2>

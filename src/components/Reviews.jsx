@@ -14,7 +14,7 @@ export default function Reviews() {
       <div className="relative max-w-6xl mx-auto px-6">
         <div className="text-center max-w-3xl mx-auto reveal">
           <span className="font-mono text-[11px] uppercase tracking-[.2em] text-rust">Author reviews</span>
-          <h2 className="font-serif text-4xl md:text-6xl tracking-tight mt-3 font-light">Loved by <span className="text-rust">writers</span> of every genre.</h2>
+          <h2 className="font-serif text-4xl md:text-6xl tracking-tight mt-3 font-light">Loved by <span className="text-rust">writers</span> of every genre across the entire globe</h2>
           <p className="text-stone-600 mt-4 text-lg">Thousands of authors trust AuthorsARC as the home for their books. Here's what they say.</p>
         </div>
         <div className="mt-10 flex flex-wrap items-center justify-center gap-4 reveal">

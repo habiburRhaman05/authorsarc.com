@@ -44,24 +44,6 @@ export default function Landing() {
 
 
 
-    // scroll progress
-
-    const prog = document.getElementById('progress')
-
-    const onScroll = () => {
-
-      const h = document.documentElement.scrollHeight - innerHeight
-
-      prog.style.width = (h > 0 ? (scrollY / h) * 100 : 0) + '%'
-
-    }
-
-    addEventListener('scroll', onScroll, { passive: true }); onScroll()
-
-    cleanups.push(() => removeEventListener('scroll', onScroll))
-
-
-
     // reveal on scroll
 
     const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target) } }), { threshold: 0.12 })
@@ -154,8 +136,6 @@ export default function Landing() {
 
     <>
 
-      <div id="progress" />
-
       <SiteHeader overlay />
 
       <main id="top">
@@ -174,7 +154,7 @@ export default function Landing() {
 
         <Dashboard />
 
-        <Gallery />
+        {/* <Gallery /> */}
 
         <Founder />
 

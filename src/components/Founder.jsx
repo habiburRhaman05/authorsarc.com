@@ -11,9 +11,8 @@ export default function Founder() {
     <section id="story" className="bg-paper py-28 px-6">
       <div className="max-w-5xl mx-auto grid md:grid-cols-12 gap-10 items-center">
         <div className="md:col-span-4 reveal-l">
-          <div className="relative">
-            <div className="absolute -inset-3 rounded-3xl bg-gradient-to-br from-gold/50 to-rust/30 blur-xl"></div>
-            <img className="relative aspect-square w-full object-cover rounded-3xl border border-sand shadow-xl" alt="Paul Stryer, Founder" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAB557KYC421qUGuPBKn4fJ65p4SpUWjy1diN86POHzcwj2NB71EUUeLwTASXcIMIOtQG4jesDKobmWQy9nuryfgyroQXeOzEj8jiG0e3rc8dEwtAPzu2SBLVyTEZti9HhPDoNrZg3EJbAaAdnuBQpGEjm6ZmsiXrYLJPk7tSV00ymNg8GX72DXOZ2SYI0jeF_lHgRGUX9prabaGYSJJrE6MoxzbfEMBxxl2b46uz4" />
+          <div className="relative overflow-hidden rounded-3xl border border-rust/15 bg-rust/[0.04] p-2 sm:p-3">
+            <img className="aspect-[2/3] w-full object-contain drop-shadow-sm" alt="Paul Stryer, Founder" src="/founder.webp" />
           </div>
         </div>
         <div className="md:col-span-8 reveal-r">
