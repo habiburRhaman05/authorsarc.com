@@ -51,7 +51,7 @@ npx vercel --prod # production deploy
 
 What the config does:
 - **Client-side routes** (`/pricing`, `/how-it-works`, `/our-story`, `/contact`, `/get-started`) are served by `index.html`, so refreshing or sharing a deep link works.
-- **Files with an extension** (images, fonts, video) are never rewritten, so a missing file returns a real 404.
+- **Real files** (JS, CSS, images, video) are always served first; only URLs with no matching file fall back to `index.html`.
 - **Hashed build assets** in `/assets` are cached for a year. Book covers, fonts and the hero video are cached for a week.
 - **Node 18.18+** is required (`engines` in `package.json`, `.nvmrc` = 20).
 
