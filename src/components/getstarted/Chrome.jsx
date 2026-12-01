@@ -19,7 +19,7 @@ const nav = [
  * The one site header used on every page.
  * Always floats over the page so each hero's background runs behind it seamlessly.
  */
-export function SiteHeader({ overlay = false }) {
+export function SiteHeader({ overlay = false, shadow = true }) {
   const [open, setOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
   useEffect(() => {
@@ -32,7 +32,11 @@ export function SiteHeader({ overlay = false }) {
   return (
     <header className={cn('fixed inset-x-0 top-0', 'z-50 px-3 pt-3 transition-all duration-300 sm:px-6', scrolled && 'pt-2')}>
       <div className="mx-auto max-w-6xl">
-        <div className={cn('flex items-center justify-between rounded-full border bg-white/90 py-2 pl-5 pr-2 backdrop-blur-xl transition-all duration-300', scrolled ? 'border-sand shadow-[0_18px_45px_-20px_rgba(11,20,38,.35)]' : 'border-white/70 shadow-[0_8px_30px_-16px_rgba(11,20,38,.25)]')}>
+        <div className={cn(
+          'flex items-center justify-between rounded-full border bg-white/90 py-2 pl-5 pr-2 backdrop-blur-xl transition-all duration-300',
+          scrolled ? 'border-sand' : 'border-white/70',
+          shadow && (scrolled ? 'shadow-[0_18px_45px_-20px_rgba(11,20,38,.35)]' : 'shadow-[0_8px_30px_-16px_rgba(11,20,38,.25)]'),
+        )}>
           <Link to="/" aria-label="AuthorsARC home"><img src={LOGO} alt="AuthorsARC" className="h-8 w-auto md:h-9" /></Link>
           <nav className="hidden items-center gap-8 text-[13px] font-medium text-ink/70 lg:flex">
             {nav.map(([t, h]) => <NavLink key={t} to={h} end className={linkCls}>{t}</NavLink>)}

@@ -4,7 +4,7 @@ import { Link, useSearchParams } from 'react-router-dom'
 import { toast } from 'sonner'
 import {
   ArrowLeft, ArrowRight, BadgeCheck, BookOpen, Calendar, Check, CheckCircle2, Clock, Globe, Hash, Layers,
-  Loader2, Lock, Mail, PartyPopper, Phone, PenLine, Rocket, ShoppingCart, Sparkles, Tag, User, Wand2,
+  Loader2, Lock, Mail, Phone, PenLine, ShoppingCart, Sparkles, Tag, User, Wand2,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
@@ -13,8 +13,8 @@ import { Facebook, Instagram, Twitter } from '@/components/getstarted/BrandIcons
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { FileField, SelectField, StylePicker, TextAreaField, TextField } from '@/components/getstarted/Fields'
 import { GsFooter, GsHeader } from '@/components/getstarted/Chrome'
+import DashboardRedirectLoader from '@/components/DashboardRedirectLoader'
 import { GENRES, STEP_FIELDS, defaultValues, requiredFields, resolver } from '@/lib/schema'
-import { styleOptions } from '@/data'
 
 const DRAFT_KEY = 'authorsarc-get-started-draft-v1'
 const FILE_KEYS = ['photo', 'cover']
@@ -90,53 +90,13 @@ function Rail({ step, setStep, maxStep, percent, saved }) {
   )
 }
 
-/* ---------------- Success ---------------- */
-function Success({ values, onReset }) {
-  const style = styleOptions.find((s) => s.id === values.style)
-  const first = values.fullName.trim().split(' ')[0]
-  const rows = [
-    ['Author', values.fullName],
-    ['Email', values.email],
-    ['Book', values.bookTitle || 'To be added'],
-    ['Status', values.mode === 'published' ? 'Published' : 'Pre-published'],
-    ['Website style', style?.name],
-  ]
-  return (
-    <div className="mx-auto max-w-2xl animate-in fade-in zoom-in-95 duration-700">
-      <div className="relative overflow-hidden rounded-[2rem] border border-sand bg-white p-8 text-center shadow-[0_40px_100px_-40px_rgba(11,20,38,.4)] md:p-12">
-        <div className="pointer-events-none absolute -top-24 left-1/2 size-72 -translate-x-1/2 rounded-full bg-rust/15 blur-3xl" />
-        <div className="relative mx-auto grid size-20 place-items-center rounded-full bg-emerald-500 text-white shadow-xl shadow-emerald-500/30 animate-in zoom-in-50 duration-700"><PartyPopper className="size-9" /></div>
-        <h2 className="relative mt-6 font-serif text-4xl leading-tight">Thank you, {first}!</h2>
-        <p className="relative mx-auto mt-3 max-w-md text-muted-foreground">This preview did not send your details to AuthorsARC or create a live website. Your demo details are shown here for this session only. For help, email <a className="font-semibold text-primary hover:underline" href="mailto:plottwist@authorsarc.com">plottwist@authorsarc.com</a>.</p>
-
-        <dl className="relative mx-auto mt-8 divide-y divide-sand rounded-2xl border border-sand bg-paper/60 text-left text-sm">
-          {rows.map(([k, v]) => (
-            <div key={k} className="flex items-center justify-between gap-4 px-5 py-3"><dt className="text-muted-foreground">{k}</dt><dd className="truncate font-semibold">{v}</dd></div>
-          ))}
-        </dl>
-
-        <ol className="relative mx-auto mt-8 grid gap-3 text-left sm:grid-cols-3">
-          {[[Rocket, 'We build', 'Within 1 business day'], [Mail, 'You review', 'Private preview link'], [BadgeCheck, 'We publish', 'Hosting & SSL included']].map(([Icon, t, d]) => (
-            <li key={t} className="rounded-2xl border border-sand bg-white p-4"><Icon className="size-5 text-primary" /><p className="mt-2 text-sm font-bold">{t}</p><p className="text-xs text-muted-foreground">{d}</p></li>
-          ))}
-        </ol>
-
-        <div className="relative mt-9 flex flex-col justify-center gap-3 sm:flex-row">
-          <Button asChild size="lg"><Link to="/">Back to AuthorsARC <ArrowRight /></Link></Button>
-          <Button variant="outline" size="lg" onClick={onReset}>Submit another book</Button>
-        </div>
-      </div>
-    </div>
-  )
-}
-
 /* ---------------- Page ---------------- */
 export default function GetStarted() {
   const [params] = useSearchParams()
   const [step, setStep] = useState(0)
   const [maxStep, setMaxStep] = useState(0)
   const [submitting, setSubmitting] = useState(false)
-  const [done, setDone] = useState(null)
+  const [redirecting, setRedirecting] = useState(false)
   const [saved, setSaved] = useState(false)
   const topRef = useRef(null)
 
@@ -151,7 +111,7 @@ export default function GetStarted() {
   }, [])
 
   const form = useForm({ resolver, defaultValues: initial, mode: 'onTouched', reValidateMode: 'onChange', shouldFocusError: true })
-  const { control, handleSubmit, trigger, setValue, clearErrors, reset, getValues } = form
+  const { control, handleSubmit, trigger, setValue, clearErrors, getValues } = form
   const values = useWatch({ control })
   const mode = values.mode
 
@@ -192,14 +152,13 @@ export default function GetStarted() {
     toast.error('A few details still need fixing', { description: 'We’ve taken you to the first field that needs attention.' })
   }
 
-  const onSubmit = async (data) => {
+  const onSubmit = async () => {
     setSubmitting(true)
     try {
       // TODO: replace with your real endpoint, e.g. await fetch('/api/get-started', { method: 'POST', body })
       await new Promise((r) => setTimeout(r, 1400))
       localStorage.removeItem(DRAFT_KEY)
-      setDone(data)
-      window.scrollTo({ top: 0, behavior: 'smooth' })
+      setRedirecting(true)
     } catch {
       toast.error('Something went wrong', { description: 'Please try again, or email plottwist@authorsarc.com.' })
     } finally {
@@ -207,13 +166,11 @@ export default function GetStarted() {
     }
   }
 
-  const resetAll = () => {
-    reset({ ...defaultValues })
-    setDone(null); setStep(0); setMaxStep(0); setSaved(false)
-    window.scrollTo({ top: 0 })
-  }
-
   const published = mode === 'published'
+
+  if (redirecting) {
+    return <DashboardRedirectLoader message="Your author details are ready. Opening your sample dashboard…" />
+  }
 
   return (
     <div className="min-h-screen overflow-x-clip bg-paper text-foreground">
@@ -226,10 +183,7 @@ export default function GetStarted() {
       </div>
 
       <main className="relative z-10 mx-auto max-w-6xl px-4 pb-8 pt-32 sm:px-6 md:pt-40">
-        {done ? (
-          <Success values={done} onReset={resetAll} />
-        ) : (
-          <>
+        <>
             <div ref={topRef} className="scroll-mt-28">
               <div className="mx-auto max-w-3xl animate-in fade-in slide-in-from-bottom-3 text-center duration-700">
                 <span className="inline-flex items-center gap-2 rounded-full border border-sand bg-white px-3.5 py-1.5 text-xs font-semibold text-muted-foreground shadow-sm"><Wand2 className="size-3.5 text-primary" />Get started · free preview in minutes</span>
@@ -338,8 +292,7 @@ export default function GetStarted() {
                 </div>
               </form>
             </Form>
-          </>
-        )}
+        </>
       </main>
 
       <GsFooter />

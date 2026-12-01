@@ -1,9 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import Book3D from './Book3D'
 import { heroBooks } from '../data'
 
 
 export default function Hero() {
+
+  const navigate = useNavigate()
 
   const heroRef = useRef(null)
 
@@ -67,7 +70,7 @@ export default function Hero() {
 
     const q = new URLSearchParams({ isbn: isbnRef.current.value.trim(), instagram: instaRef.current.value.trim().replace(/^@/, '') })
 
-    window.location.href = '/get-started?' + q.toString()
+    navigate('/builder?' + q.toString())
 
   }
 

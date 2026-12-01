@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowRight, Eye, EyeOff, LockKeyhole, Mail, Sparkles } from 'lucide-react'
 import { SiteHeader } from '@/components/getstarted/Chrome'
+import DashboardRedirectLoader from '@/components/DashboardRedirectLoader'
 
 function NoticeDialog({ notice, onClose }) {
   const dialogRef = useRef(null)
@@ -36,11 +37,7 @@ function NoticeDialog({ notice, onClose }) {
 export default function Login() {
   const [showPassword, setShowPassword] = useState(false)
   const [notice, setNotice] = useState(null)
-
-  const showDevelopmentNotice = () => setNotice({
-    title: 'Your dashboard is on its way',
-    message: 'The AuthorsARC dashboard and account sign-in are still in development. This preview does not authenticate you, send your details, or save your password.',
-  })
+  const [redirecting, setRedirecting] = useState(false)
 
   const showPasswordResetNotice = () => setNotice({
     title: 'Password reset is coming soon',
@@ -49,7 +46,11 @@ export default function Login() {
 
   const handleSubmit = (event) => {
     event.preventDefault()
-    showDevelopmentNotice()
+    setRedirecting(true)
+  }
+
+  if (redirecting) {
+    return <DashboardRedirectLoader message="Signing you in to the sample author dashboard…" />
   }
 
   return (
@@ -63,7 +64,7 @@ export default function Login() {
         <section className="relative mx-auto w-full max-w-md">
           <div className="mb-5 flex items-center gap-3 rounded-2xl border border-rust/15 bg-rust/[0.05] px-4 py-3 text-sm text-rustdeep">
             <Sparkles className="size-4 shrink-0" />
-            <p><b>Development preview:</b> sign-in is not enabled yet.</p>
+            <p><b>Demo sign-in:</b> continue to a sample author dashboard.</p>
           </div>
 
           <div className="rounded-[2rem] border border-sand bg-white/90 p-6 shadow-[0_30px_90px_-45px_rgba(11,20,38,.35)] backdrop-blur sm:p-9">
@@ -138,7 +139,7 @@ export default function Login() {
           </div>
 
           <p className="mt-5 text-center text-xs leading-relaxed text-muted-foreground">
-            This is a preview form only. Your entries are not sent or stored.
+            This demo does not authenticate or store your credentials.
           </p>
         </section>
       </main>

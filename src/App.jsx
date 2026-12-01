@@ -10,6 +10,7 @@ const GetStarted = lazy(() => import('@/pages/GetStarted'))
 const Login = lazy(() => import('@/pages/Login'))
 const PrivacyPolicy = lazy(() => import('@/pages/PrivacyPolicy'))
 const Dashboard = lazy(() => import('@/pages/Dashboard'))
+const Builder = lazy(() => import('@/pages/Builder'))
 
 function ScrollToTop() {
   const { pathname, hash } = useLocation()
@@ -26,6 +27,7 @@ export default function App() {
       <Routes>
         <Route path="/" element={<Landing />} />
         <Route path="/get-started" element={<Suspense fallback={<div className="min-h-screen bg-paper" />}><GetStarted /></Suspense>} />
+        <Route path="/builder" element={<Suspense fallback={<div className="min-h-screen bg-paper" />}><Builder /></Suspense>} />
         <Route path="/login" element={<Suspense fallback={<div className="min-h-screen bg-paper" />}><Login /></Suspense>} />
         <Route path="/privacy-policy" element={<Suspense fallback={<div className="min-h-screen bg-paper" />}><PrivacyPolicy /></Suspense>} />
         <Route path="/dashboard" element={<Suspense fallback={<div className="min-h-screen bg-paper" />}><Dashboard /></Suspense>} />
