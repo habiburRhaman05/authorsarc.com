@@ -47,7 +47,7 @@ const imageFile = z
 
 const todayStr = () => new Date().toISOString().slice(0, 10)
 
-export const STYLES = ['classic', 'creative', 'minimalist', 'modern', 'bold']
+export const STYLES = ['classic', 'creative', 'minimalist', 'modern', 'bold', 'literary', 'minimal']
 export const GENRES = [
   'Literary fiction', 'Historical fiction', 'Mystery & thriller', 'Romance', 'Science fiction & fantasy', 'Young adult',
   "Children's", 'Memoir & biography', 'Self-help & personal growth', 'Business & finance', 'Health & wellness',

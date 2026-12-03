@@ -11,6 +11,10 @@ const Login = lazy(() => import('@/pages/Login'))
 const PrivacyPolicy = lazy(() => import('@/pages/PrivacyPolicy'))
 const Dashboard = lazy(() => import('@/pages/Dashboard'))
 const Builder = lazy(() => import('@/pages/Builder'))
+const ChoosePlan = lazy(() => import('@/pages/ChoosePlan'))
+const Building = lazy(() => import('@/pages/Building'))
+const AdminPlans = lazy(() => import('@/pages/AdminPlans'))
+const EditSite = lazy(() => import('@/pages/EditSite'))
 
 function ScrollToTop() {
   const { pathname, hash } = useLocation()
@@ -31,6 +35,10 @@ export default function App() {
         <Route path="/login" element={<Suspense fallback={<div className="min-h-screen bg-paper" />}><Login /></Suspense>} />
         <Route path="/privacy-policy" element={<Suspense fallback={<div className="min-h-screen bg-paper" />}><PrivacyPolicy /></Suspense>} />
         <Route path="/dashboard" element={<Suspense fallback={<div className="min-h-screen bg-paper" />}><Dashboard /></Suspense>} />
+        <Route path="/choose-plan" element={<Suspense fallback={null}><ChoosePlan /></Suspense>} />
+        <Route path="/building" element={<Suspense fallback={null}><Building /></Suspense>} />
+        <Route path="/edit-site" element={<Suspense fallback={null}><EditSite /></Suspense>} />
+        <Route path="/admin/plans" element={<Suspense fallback={null}><AdminPlans /></Suspense>} />
         <Route path="/pricing" element={<Pricing />} />
         <Route path="/how-it-works" element={<HowItWorks />} />
         <Route path="/contact" element={<Contact />} />

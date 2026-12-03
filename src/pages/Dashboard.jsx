@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { Link, useSearchParams } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import Building from '@/pages/Building'
+import { getSession, setSession } from '@/lib/api'
 import {
   ArrowLeft, Bell, BookOpen, ChevronRight, CreditCard, ExternalLink, LayoutDashboard, LifeBuoy, Menu, Plus, Search, Settings2, UserPlus, Users, X,
 } from 'lucide-react'
@@ -88,7 +90,7 @@ function Sidebar({ cur, go, siteName, onNavigate }) {
   )
 }
 
-export default function Dashboard() {
+function DashboardHome() {
   const [params, setParams] = useSearchParams()
   const valid = dashTabs.map((t) => t[0])
   const cur = valid.includes(params.get('tab')) ? params.get('tab') : 'overview'
@@ -209,4 +211,15 @@ export default function Dashboard() {
       </div>
     </div>
   )
+}
+
+/** After payment GHL sends the author here: show the live build first, then the site editor. */
+export default function Dashboard() {
+  const [params] = useSearchParams()
+  const navigate = useNavigate()
+  const session = getSession()
+  if (session?.email && !session.built && params.get('view') !== 'home') {
+    return <Building onReady={() => { setSession({ ...session, built: true }); navigate('/edit-site', { replace: true }) }} />
+  }
+  return <DashboardHome />
 }

@@ -14,7 +14,8 @@ import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { FileField, SelectField, StylePicker, TextAreaField, TextField } from '@/components/getstarted/Fields'
 import { GsFooter, GsHeader } from '@/components/getstarted/Chrome'
 import DashboardRedirectLoader from '@/components/DashboardRedirectLoader'
-import { GENRES, STEP_FIELDS, defaultValues, requiredFields, resolver } from '@/lib/schema'
+import { submitGetStarted, lookupIsbn, setSession } from '@/lib/api'
+import { isValidIsbn, GENRES, STEP_FIELDS, defaultValues, requiredFields, resolver } from '@/lib/schema'
 
 const DRAFT_KEY = 'authorsarc-get-started-draft-v1'
 const FILE_KEYS = ['photo', 'cover']
@@ -152,16 +153,36 @@ export default function GetStarted() {
     toast.error('A few details still need fixing', { description: 'We’ve taken you to the first field that needs attention.' })
   }
 
-  const onSubmit = async () => {
+  // ISBN lookup: fills empty book fields once a valid ISBN is typed
+  const isbnValue = values.isbn
+  useEffect(() => {
+    const raw = (isbnValue || '').trim()
+    if (!raw || !isValidIsbn(raw)) return
+    let cancelled = false
+    const id = setTimeout(async () => {
+      try {
+        const d = await lookupIsbn(raw)
+        if (cancelled || !d?.found) return
+        const fill = (k, v) => { if (v && !String(getValues(k) ?? '').trim()) setValue(k, v, { shouldDirty: true }) }
+        fill('bookTitle', d.title); fill('subtitle', d.subtitle); fill('publisher', d.publisher); fill('description', d.description)
+        if (/^\d{4}-\d{2}-\d{2}$/.test(d.publishedDate || '')) fill('publicationDate', d.publishedDate)
+        const g = GENRES.find((x) => d.genre && String(x.label ?? x).toLowerCase().includes(String(d.genre).toLowerCase()))
+        if (g) fill('genre', g.value ?? g)
+        toast.success('Book details found', { description: 'We filled in what we could - please check them.' })
+      } catch { /* lookup is optional */ }
+    }, 600)
+    return () => { cancelled = true; clearTimeout(id) }
+  }, [isbnValue, getValues, setValue])
+
+  const onSubmit = async (data) => {
     setSubmitting(true)
     try {
-      // TODO: replace with your real endpoint, e.g. await fetch('/api/get-started', { method: 'POST', body })
-      await new Promise((r) => setTimeout(r, 1400))
+      const res = await submitGetStarted(data)
+      setSession({ email: res.email, token: res.token, style: res.style })
       localStorage.removeItem(DRAFT_KEY)
-      setRedirecting(true)
-    } catch {
-      toast.error('Something went wrong', { description: 'Please try again, or email plottwist@authorsarc.com.' })
-    } finally {
+      window.location.assign('/choose-plan')
+    } catch (e) {
+      toast.error('Something went wrong', { description: e.message || 'Please try again, or email plottwist@authorsarc.com.' })
       setSubmitting(false)
     }
   }
