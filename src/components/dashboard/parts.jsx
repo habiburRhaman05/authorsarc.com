@@ -104,4 +104,4 @@ export function useClickOutside(ref, onOutside, active = true) {
   }, [ref, onOutside, active])
 }
 
-export const initials = (name) => name.split(' ').map((w) => w[0]).slice(0, 2).join('').toUpperCase()
+export const initials = (name) => (name.match(/\p{L}+/gu) || ['?']).map((w) => w[0]).slice(0, 2).join('').toUpperCase()
