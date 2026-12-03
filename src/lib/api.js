@@ -1,17 +1,37 @@
 const BASE = (import.meta.env.VITE_API_URL || 'http://localhost:3141').replace(/\/$/, '')
-const SESSION_KEY = 'authorsarc-session-v1'
+const SESSION_KEY = 'authorsarc-session-v1' // sign-up in progress: { email, token (one-time setup), style }
+const AUTH_KEY = 'authorsarc-auth-v1' // signed in: { token, user: { email, role, name } }
 
-export const getSession = () => { try { return JSON.parse(localStorage.getItem(SESSION_KEY) || 'null') } catch { return null } }
+const read = (key) => { try { return JSON.parse(localStorage.getItem(key) || 'null') } catch { return null } }
+
+export const getSession = () => read(SESSION_KEY)
 export const setSession = (s) => localStorage.setItem(SESSION_KEY, JSON.stringify(s))
+export const clearSession = () => localStorage.removeItem(SESSION_KEY)
 
-async function req(path, opts = {}) {
-  const res = await fetch(`${BASE}${path}`, opts)
+export const getAuth = () => read(AUTH_KEY)
+export const setAuth = (a) => { localStorage.setItem(AUTH_KEY, JSON.stringify(a)); window.dispatchEvent(new Event('authorsarc-auth')) }
+export const clearAuth = () => { localStorage.removeItem(AUTH_KEY); window.dispatchEvent(new Event('authorsarc-auth')) }
+
+async function req(path, { method = 'GET', body, auth = false, form } = {}) {
+  const headers = {}
+  if (body !== undefined) headers['content-type'] = 'application/json'
+  if (auth) {
+    const token = getAuth()?.token
+    if (token) headers.authorization = `Bearer ${token}`
+  }
+  const res = await fetch(`${BASE}${path}`, { method, headers, body: form ?? (body !== undefined ? JSON.stringify(body) : undefined) })
   let data = null
   try { data = await res.json() } catch { /* no body */ }
-  if (!res.ok) { const e = new Error(data?.error || `Request failed (${res.status})`); e.status = res.status; throw e }
+  if (!res.ok) {
+    if (auth && res.status === 401) clearAuth()
+    const e = new Error(data?.error || `Request failed (${res.status})`)
+    e.status = res.status
+    throw e
+  }
   return data
 }
 
+// ---- Public ----
 export const fetchPlans = (email) => req(`/api/plans${email ? `?email=${encodeURIComponent(email)}` : ''}`)
 export const lookupIsbn = (isbn) => req(`/api/isbn/${encodeURIComponent(isbn.replace(/[\s-]/g, ''))}`)
 export const buildStatus = ({ email, token }) => req(`/api/build-status?email=${encodeURIComponent(email)}${token ? `&t=${encodeURIComponent(token)}` : ''}`)
@@ -24,16 +44,44 @@ export function submitGetStarted(values) {
     if (v instanceof File) fd.append(k, v, v.name)
     else fd.append(k, String(v))
   })
-  return req('/api/get-started', { method: 'POST', body: fd })
+  return req('/api/get-started', { method: 'POST', form: fd })
 }
 
-export const getSite = ({ email, token }) => req(`/api/site?email=${encodeURIComponent(email)}&t=${encodeURIComponent(token || '')}`)
-export const saveSite = ({ email, token }, values) =>
-  req('/api/site', { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email, t: token, values }) })
+// ---- Login ----
+export async function login(email, password) {
+  const d = await req('/api/auth/login', { method: 'POST', body: { email, password } })
+  setAuth(d)
+  return d.user
+}
+export async function setPassword(email, token, password) {
+  const d = await req('/api/auth/set-password', { method: 'POST', body: { email, token, password } })
+  setAuth(d)
+  clearSession()
+  return d.user
+}
+export async function logout() {
+  try { await req('/api/auth/logout', { method: 'POST', auth: true }) } finally { clearAuth() }
+}
+export const me = () => req('/api/auth/me', { auth: true })
+export const changePassword = (currentPassword, newPassword) =>
+  req('/api/auth/change-password', { method: 'POST', auth: true, body: { currentPassword, newPassword } })
 
-const adminHeaders =(key) => ({ 'x-admin-key': key, 'content-type': 'application/json' })
-export const adminPlans = (key) => req('/admin/plans', { headers: adminHeaders(key) })
-export const adminSetLink = (key, planId, interval, paymentUrl) =>
-  req(`/admin/plan-links/${planId}`, { method: 'PUT', headers: adminHeaders(key), body: JSON.stringify({ interval, paymentUrl }) })
-export const adminDeleteLink = (key, planId, interval) =>
-  req(`/admin/plan-links/${planId}/${interval}`, { method: 'DELETE', headers: adminHeaders(key) })
+// ---- Author dashboard ----
+export const myOverview = () => req('/api/me/overview', { auth: true })
+export const mySite = () => req('/api/me/site', { auth: true })
+export const saveMySite = (values) => req('/api/me/site', { method: 'PUT', auth: true, body: { values } })
+export const myFans = (page = 1, q = '') => req(`/api/me/fans?page=${page}${q ? `&q=${encodeURIComponent(q)}` : ''}`, { auth: true })
+export const addBook = (book) => req('/api/me/books', { method: 'POST', auth: true, body: book })
+export const editBook = (id, book) => req(`/api/me/books/${id}`, { method: 'PUT', auth: true, body: book })
+export const removeBook = (id) => req(`/api/me/books/${id}`, { method: 'DELETE', auth: true })
+
+// ---- Owner panel ----
+export const ownerStats = () => req('/api/owner/stats', { auth: true })
+export const ownerAuthors = ({ q = '', status = '', page = 1 } = {}) =>
+  req(`/api/owner/authors?page=${page}${q ? `&q=${encodeURIComponent(q)}` : ''}${status ? `&status=${encodeURIComponent(status)}` : ''}`, { auth: true })
+export const ownerAuthor = (email) => req(`/api/owner/authors/${encodeURIComponent(email)}`, { auth: true })
+export const ownerLoginLink = (email) => req(`/api/owner/authors/${encodeURIComponent(email)}/login-link`, { method: 'POST', auth: true, body: {} })
+export const ownerSetLogin = (email, disabled) => req(`/api/owner/authors/${encodeURIComponent(email)}/login`, { method: 'POST', auth: true, body: { disabled } })
+export const adminPlans = () => req('/admin/plans', { auth: true })
+export const adminSetLink = (planId, interval, paymentUrl) => req(`/admin/plan-links/${planId}`, { method: 'PUT', auth: true, body: { interval, paymentUrl } })
+export const adminDeleteLink = (planId, interval) => req(`/admin/plan-links/${planId}/${interval}`, { method: 'DELETE', auth: true })

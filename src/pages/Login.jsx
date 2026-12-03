@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link } from 'react-router-dom'
-import { ArrowRight, Eye, EyeOff, LockKeyhole, Mail, Sparkles } from 'lucide-react'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import { ArrowRight, Eye, EyeOff, Loader2, LockKeyhole, Mail, Sparkles } from 'lucide-react'
+import { login } from '@/lib/api'
 import { SiteHeader } from '@/components/getstarted/Chrome'
-import DashboardRedirectLoader from '@/components/DashboardRedirectLoader'
 
 function NoticeDialog({ notice, onClose }) {
   const dialogRef = useRef(null)
@@ -37,20 +37,30 @@ function NoticeDialog({ notice, onClose }) {
 export default function Login() {
   const [showPassword, setShowPassword] = useState(false)
   const [notice, setNotice] = useState(null)
-  const [redirecting, setRedirecting] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  const navigate = useNavigate()
+  const [params] = useSearchParams()
 
   const showPasswordResetNotice = () => setNotice({
-    title: 'Password reset is coming soon',
-    message: 'Account recovery will be available when AuthorsARC sign-in launches. No reset email has been sent.',
+    title: 'Reset your password',
+    message: 'Email plottwist@authorsarc.com from the address you signed up with and we will send you a secure link to choose a new password.',
   })
 
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault()
-    setRedirecting(true)
-  }
-
-  if (redirecting) {
-    return <DashboardRedirectLoader message="Signing you in to the sample author dashboard…" />
+    const form = new FormData(event.currentTarget)
+    setBusy(true); setError('')
+    try {
+      const user = await login(String(form.get('email') || ''), String(form.get('password') || ''))
+      const next = params.get('next') || ''
+      const safeNext = next.startsWith('/') && !next.startsWith('//') ? next : ''
+      const home = user.role === 'owner' ? '/owner' : '/dashboard'
+      navigate(safeNext && safeNext.startsWith(home) ? safeNext : home, { replace: true })
+    } catch (e) {
+      setError(e.message)
+      setBusy(false)
+    }
   }
 
   return (
@@ -62,10 +72,6 @@ export default function Login() {
         <div className="pointer-events-none absolute -right-36 bottom-10 size-[380px] rounded-full bg-gold/10 blur-[110px]" />
 
         <section className="relative mx-auto w-full max-w-md">
-          <div className="mb-5 flex items-center gap-3 rounded-2xl border border-rust/15 bg-rust/[0.05] px-4 py-3 text-sm text-rustdeep">
-            <Sparkles className="size-4 shrink-0" />
-            <p><b>Demo sign-in:</b> continue to a sample author dashboard.</p>
-          </div>
 
           <div className="rounded-[2rem] border border-sand bg-white/90 p-6 shadow-[0_30px_90px_-45px_rgba(11,20,38,.35)] backdrop-blur sm:p-9">
             <div className="mb-8">
@@ -123,13 +129,10 @@ export default function Login() {
                 </div>
               </div>
 
-              <label className="flex items-center gap-2.5 text-sm text-muted-foreground">
-                <input type="checkbox" className="size-4 rounded border-input text-primary focus:ring-primary/30" />
-                Remember me
-              </label>
+              {error && <p role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p>}
 
-              <button type="submit" className="btn-gold flex w-full items-center justify-center gap-2 rounded-xl px-5 py-3.5 text-sm font-semibold">
-                Sign in <ArrowRight className="size-4" />
+              <button type="submit" disabled={busy} className="btn-gold flex w-full items-center justify-center gap-2 rounded-xl px-5 py-3.5 text-sm font-semibold disabled:opacity-70">
+                {busy ? <Loader2 className="size-4 animate-spin" /> : <>Sign in <ArrowRight className="size-4" /></>}
               </button>
             </form>
 
@@ -138,9 +141,6 @@ export default function Login() {
             </p>
           </div>
 
-          <p className="mt-5 text-center text-xs leading-relaxed text-muted-foreground">
-            This demo does not authenticate or store your credentials.
-          </p>
         </section>
       </main>
 

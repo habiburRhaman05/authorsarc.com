@@ -1,0 +1,81 @@
+import { useState } from 'react'
+import { toast } from 'sonner'
+import { BookOpen, Loader2, Pencil, Trash2 } from 'lucide-react'
+import { addBook, editBook, removeBook } from '@/lib/api'
+import { Modal, Panel } from '../parts'
+
+const EMPTY = { title: '', subtitle: '', isbn: '', amazonUrl: '', coverUrl: '', description: '', genre: '', status: 'published', releaseDate: '' }
+const clean = (b) => Object.fromEntries(Object.entries(EMPTY).map(([k]) => [k, (b[k] ?? '').toString()]))
+
+function BookForm({ initial, onDone }) {
+  const [v, setV] = useState(initial)
+  const [busy, setBusy] = useState(false)
+  const set = (k) => (e) => setV({ ...v, [k]: e.target.value })
+  const input = 'w-full rounded-xl border border-input px-3 py-2 text-sm outline-none focus:border-primary focus:ring-4 focus:ring-primary/10'
+  const submit = async (e) => {
+    e.preventDefault()
+    setBusy(true)
+    try {
+      const body = Object.fromEntries(Object.entries(v).map(([k, x]) => [k, x.trim()]))
+      if (initial.id) await editBook(initial.id, body); else await addBook(body)
+      toast.success(initial.id ? 'Book updated' : 'Book added')
+      onDone(true)
+    } catch (err) {
+      toast.error('Could not save the book', { description: err.message })
+      setBusy(false)
+    }
+  }
+  return (
+    <form onSubmit={submit} className="space-y-3">
+      <input required maxLength={160} placeholder="Title *" value={v.title} onChange={set('title')} className={input} />
+      <input maxLength={200} placeholder="Subtitle" value={v.subtitle} onChange={set('subtitle')} className={input} />
+      <div className="grid gap-3 sm:grid-cols-2">
+        <select value={v.status} onChange={set('status')} className={input}>
+          <option value="published">Published</option><option value="preorder">Pre-order</option><option value="draft">Draft</option>
+        </select>
+        <input type="date" value={v.releaseDate} onChange={set('releaseDate')} className={input} aria-label="Release date" />
+        <input maxLength={20} placeholder="ISBN" value={v.isbn} onChange={set('isbn')} className={input} />
+        <input maxLength={80} placeholder="Genre" value={v.genre} onChange={set('genre')} className={input} />
+      </div>
+      <input type="url" pattern="https://.*" placeholder="Amazon link (https://…)" value={v.amazonUrl} onChange={set('amazonUrl')} className={input} />
+      <input type="url" pattern="https://.*" placeholder="Cover image link (https://…)" value={v.coverUrl} onChange={set('coverUrl')} className={input} />
+      <textarea rows={4} maxLength={2500} placeholder="Description" value={v.description} onChange={set('description')} className={input} />
+      <button type="submit" disabled={busy} className="flex h-11 w-full items-center justify-center rounded-xl bg-primary text-sm font-semibold text-white disabled:opacity-60">
+        {busy ? <Loader2 className="size-4 animate-spin" /> : 'Save book'}
+      </button>
+    </form>
+  )
+}
+
+export default function LiveBooks({ books, addOpen, setAddOpen, reload }) {
+  const [editing, setEditing] = useState(null)
+  const close = (changed) => { setEditing(null); setAddOpen(false); if (changed) reload() }
+  const del = async (b) => {
+    if (!window.confirm(`Delete “${b.title}”?`)) return
+    try { await removeBook(b.id); toast.success('Book deleted'); reload() } catch (e) { toast.error(e.message) }
+  }
+  return (
+    <>
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        {books.length === 0 && <Panel className="p-8 text-sm text-muted-foreground">No books yet. Add your first one.</Panel>}
+        {books.map((b) => (
+          <Panel key={b.id} className="flex gap-4 p-4">
+            {b.coverUrl ? <img src={b.coverUrl} alt="" className="h-28 w-20 shrink-0 rounded-lg object-cover" /> : <span className="grid h-28 w-20 shrink-0 place-items-center rounded-lg bg-sand"><BookOpen className="size-5 text-muted-foreground" /></span>}
+            <div className="flex min-w-0 flex-1 flex-col">
+              <p className="font-serif text-lg leading-tight">{b.title}</p>
+              {b.subtitle && <p className="mt-0.5 line-clamp-2 text-xs text-muted-foreground">{b.subtitle}</p>}
+              <span className="mt-2 w-fit rounded-full bg-secondary px-2 py-0.5 text-[11px] font-semibold capitalize">{b.status}</span>
+              <div className="mt-auto flex gap-2 pt-3">
+                <button type="button" onClick={() => setEditing(b)} className="inline-flex h-8 items-center gap-1 rounded-full border border-sand px-3 text-xs font-semibold"><Pencil className="size-3" />Edit</button>
+                <button type="button" onClick={() => del(b)} className="inline-flex h-8 items-center gap-1 rounded-full border border-sand px-3 text-xs font-semibold text-red-600"><Trash2 className="size-3" />Delete</button>
+              </div>
+            </div>
+          </Panel>
+        ))}
+      </div>
+      <Modal open={addOpen || Boolean(editing)} onClose={() => close(false)} title={editing ? 'Edit book' : 'Add a book'} desc="Saved to your catalog.">
+        {(addOpen || editing) && <BookForm key={editing?.id ?? 'new'} initial={editing ? { ...clean(editing), id: editing.id } : EMPTY} onDone={close} />}
+      </Modal>
+    </>
+  )
+}

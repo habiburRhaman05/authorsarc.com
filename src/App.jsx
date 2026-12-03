@@ -1,5 +1,6 @@
 import { Suspense, lazy, useEffect } from 'react'
-import { Route, Routes, useLocation } from 'react-router-dom'
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
+import { RequireRole } from '@/lib/auth'
 import { Toaster } from 'sonner'
 import Landing from '@/pages/Landing'
 import Pricing from '@/pages/Pricing'
@@ -13,8 +14,8 @@ const Dashboard = lazy(() => import('@/pages/Dashboard'))
 const Builder = lazy(() => import('@/pages/Builder'))
 const ChoosePlan = lazy(() => import('@/pages/ChoosePlan'))
 const Building = lazy(() => import('@/pages/Building'))
-const AdminPlans = lazy(() => import('@/pages/AdminPlans'))
-const EditSite = lazy(() => import('@/pages/EditSite'))
+const SetPassword = lazy(() => import('@/pages/SetPassword'))
+const Owner = lazy(() => import('@/pages/Owner'))
 
 function ScrollToTop() {
   const { pathname, hash } = useLocation()
@@ -37,8 +38,10 @@ export default function App() {
         <Route path="/dashboard" element={<Suspense fallback={<div className="min-h-screen bg-paper" />}><Dashboard /></Suspense>} />
         <Route path="/choose-plan" element={<Suspense fallback={null}><ChoosePlan /></Suspense>} />
         <Route path="/building" element={<Suspense fallback={null}><Building /></Suspense>} />
-        <Route path="/edit-site" element={<Suspense fallback={null}><EditSite /></Suspense>} />
-        <Route path="/admin/plans" element={<Suspense fallback={null}><AdminPlans /></Suspense>} />
+        <Route path="/edit-site" element={<Navigate to="/dashboard?tab=website" replace />} />
+        <Route path="/set-password" element={<Suspense fallback={null}><SetPassword /></Suspense>} />
+        <Route path="/owner" element={<Suspense fallback={null}><RequireRole role="owner"><Owner /></RequireRole></Suspense>} />
+        <Route path="/admin/plans" element={<Navigate to="/owner?tab=plans" replace />} />
         <Route path="/pricing" element={<Pricing />} />
         <Route path="/how-it-works" element={<HowItWorks />} />
         <Route path="/contact" element={<Contact />} />

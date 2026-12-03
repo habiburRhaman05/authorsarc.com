@@ -61,7 +61,7 @@ export default function Building({ onReady }) {
         {ready && (
           <div className="mt-8 flex flex-col gap-3">
             {s.previewUrl && <a href={s.previewUrl} className="rounded-xl bg-white px-5 py-3 text-center font-semibold text-ink">View my website</a>}
-            <Link to="/edit-site" className="rounded-xl border border-white/25 px-5 py-3 text-center">Edit my website</Link>
+            <Link to="/set-password" className="rounded-xl border border-white/25 px-5 py-3 text-center">Create my login &amp; edit my website</Link>
           </div>
         )}
       </section>
