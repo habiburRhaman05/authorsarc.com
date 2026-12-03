@@ -2,7 +2,8 @@ import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
 import { Globe, Loader2, LogOut } from 'lucide-react'
-import { cancelMySubscription, changePassword, logout, saveMyDomain } from '@/lib/api'
+import { cancelMySubscription, changePassword, logout } from '@/lib/api'
+import DomainConnect from './DomainConnect'
 import { trialInfo } from '@/lib/trial'
 import { Panel, PanelHead } from '../parts'
 
@@ -14,8 +15,7 @@ export default function Account({ user, billing, domain, onChanged }) {
   const [next, setNext] = useState('')
   const [busy, setBusy] = useState(false)
   const [confirming, setConfirming] = useState(false)
-  const [host, setHost] = useState(domain?.name || '')
-  const [domainBusy, setDomainBusy] = useState(false)
+  const [domainOpen, setDomainOpen] = useState(false)
   const trial = trialInfo(billing)
   const input = 'w-full rounded-xl border border-input px-3 py-2.5 text-sm outline-none focus:border-primary focus:ring-4 focus:ring-primary/10'
 
@@ -36,16 +36,6 @@ export default function Account({ user, billing, domain, onChanged }) {
       toast.success('Subscription cancelled', { description: 'Your website has been switched off.' })
       onChanged?.()
     } catch (err) { toast.error(err.message) } finally { setBusy(false) }
-  }
-  const onDomain = async (e) => {
-    e.preventDefault()
-    setDomainBusy(true)
-    try {
-      const d = await saveMyDomain(host)
-      setHost(d.name)
-      toast.success(d.name ? 'Domain request saved' : 'Domain removed', { description: d.name ? 'We will connect it and email you when it is live.' : undefined })
-      onChanged?.()
-    } catch (err) { toast.error(err.message) } finally { setDomainBusy(false) }
   }
   const onLogout = async () => { await logout(); navigate('/login', { replace: true }) }
 
@@ -86,13 +76,14 @@ export default function Account({ user, billing, domain, onChanged }) {
         )}
       </Panel>
       <Panel className="p-6">
-        <PanelHead title="Custom domain" desc="Use your own address, like books.yourname.com" />
-        <form onSubmit={onDomain} className="mt-4 space-y-3">
-          <div className="relative"><Globe className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" /><input value={host} onChange={(e) => setHost(e.target.value)} placeholder="books.yourname.com" className={`${input} pl-9`} /></div>
-          {domain?.name && <p className="text-xs text-muted-foreground">Status: <b>{domain.status === 'connected' ? 'Connected' : 'Requested, we are connecting it'}</b></p>}
-          <button type="submit" disabled={domainBusy} className="inline-flex h-10 items-center gap-2 rounded-full bg-primary px-5 text-sm font-semibold text-white disabled:opacity-60">{domainBusy && <Loader2 className="size-4 animate-spin" />}{domain?.name ? 'Update domain' : 'Request domain'}</button>
-          <p className="text-xs text-muted-foreground">After you save, we send the DNS records to add at your domain provider and connect it to your site.</p>
-        </form>
+        <PanelHead title="Custom domain" desc="Use your own address, like yourname.com" />
+        {domain?.name ? (
+          <p className="mt-4 text-sm"><span className="font-semibold">{domain.name}</span><span className="ml-2 rounded-full bg-secondary px-2 py-0.5 text-xs">{domain.status === 'connected' ? 'Connected' : 'Requested, we are connecting it'}</span></p>
+        ) : (
+          <p className="mt-4 text-sm text-muted-foreground">Your site lives at an AuthorsARC address now. Connect your own domain in a few minutes.</p>
+        )}
+        <button type="button" onClick={() => setDomainOpen(true)} className="mt-4 inline-flex h-10 items-center gap-2 rounded-full bg-primary px-5 text-sm font-semibold text-white"><Globe className="size-4" />{domain?.name ? 'Manage domain' : 'Connect domain'}</button>
+        {domainOpen && <DomainConnect domain={domain} onClose={() => setDomainOpen(false)} onSaved={() => onChanged?.()} />}
       </Panel>
       <Panel className="p-6">
         <PanelHead title="Change password" desc="At least 10 characters, with a number" />
