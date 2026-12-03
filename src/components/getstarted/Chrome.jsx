@@ -3,6 +3,7 @@ import { Link, NavLink } from 'react-router-dom'
 import { ArrowRight, Menu, X } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import SocialLinks from '@/components/SocialLinks'
+import { getAuth } from '@/lib/api'
 
 export const LOGO = 'https://assets.cdn.filesafe.space/LtcjOt33PCXFEbu8fs7a/media/6ac84b63195f9172ed0210d0.png'
 
@@ -21,6 +22,8 @@ const nav = [
  */
 export function SiteHeader({ overlay = false, shadow = true }) {
   const [open, setOpen] = useState(false)
+  const auth = getAuth()
+  const home = auth?.user?.role === 'owner' ? '/owner' : '/dashboard'
   const [scrolled, setScrolled] = useState(false)
   useEffect(() => {
     const on = () => setScrolled(window.scrollY > 8)
@@ -42,8 +45,14 @@ export function SiteHeader({ overlay = false, shadow = true }) {
             {nav.map(([t, h]) => <NavLink key={t} to={h} end className={linkCls}>{t}</NavLink>)}
           </nav>
           <div className="flex items-center gap-1">
-            <Link to="/login" className="hidden px-3 text-[13px] font-medium text-ink/70 hover:text-ink sm:inline">Log in</Link>
-            <Link to="/get-started" className="btn-gold flex items-center gap-1.5 rounded-full px-5 py-2.5 text-[13px] font-semibold">Get Started <ArrowRight className="size-4" /></Link>
+            {auth?.token ? (
+              <Link to={home} className="btn-gold flex items-center gap-1.5 rounded-full px-5 py-2.5 text-[13px] font-semibold">Dashboard <ArrowRight className="size-4" /></Link>
+            ) : (
+              <>
+                <Link to="/login" className="hidden px-3 text-[13px] font-medium text-ink/70 hover:text-ink sm:inline">Log in</Link>
+                <Link to="/get-started" className="btn-gold flex items-center gap-1.5 rounded-full px-5 py-2.5 text-[13px] font-semibold">Get Started <ArrowRight className="size-4" /></Link>
+              </>
+            )}
             <button onClick={() => setOpen((o) => !o)} aria-label="Menu" aria-expanded={open} className="grid size-10 place-items-center rounded-full text-ink hover:bg-ink/5 lg:hidden">{open ? <X className="size-5" /> : <Menu className="size-5" />}</button>
           </div>
         </div>
@@ -52,7 +61,7 @@ export function SiteHeader({ overlay = false, shadow = true }) {
             {nav.map(([t, h]) => (
               <NavLink key={t} to={h} end className={({ isActive }) => cn('rounded-xl px-4 py-3 text-[15px] font-medium text-ink hover:bg-secondary', isActive && 'bg-accent text-rustdeep')}>{t}</NavLink>
             ))}
-            <Link to="/login" className="rounded-xl px-4 py-3 text-[15px] font-medium text-ink hover:bg-secondary">Log in</Link>
+            <Link to={auth?.token ? home : '/login'} className="rounded-xl px-4 py-3 text-[15px] font-medium text-ink hover:bg-secondary">{auth?.token ? 'Dashboard' : 'Log in'}</Link>
           </div>
         )}
       </div>
