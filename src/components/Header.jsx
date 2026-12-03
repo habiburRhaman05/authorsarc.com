@@ -1,9 +1,12 @@
 import { useEffect, useState } from 'react'
+import { getAuth } from '@/lib/api'
 
 
 export default function Header() {
 
   const [open, setOpen] = useState(false)
+  const auth = getAuth()
+  const home = auth?.user?.role === 'owner' ? '/owner' : '/dashboard'
 
   const [scrolled, setScrolled] = useState(false)
 
@@ -45,14 +48,20 @@ export default function Header() {
             <a className="navlink hover:text-ink" href="#faq">FAQ</a>
           </nav>
           <div className="flex items-center gap-2">
-            <a href="/login" className="hidden sm:inline text-[13px] font-medium text-ink/70 hover:text-ink px-3">Log in</a>
-            <a href="/get-started" className="btn-gold rounded-full px-5 py-2.5 text-[13px] font-semibold flex items-center gap-1.5">Get Started <span className="material-symbols-outlined text-[16px]">arrow_forward</span></a>
+            {auth?.token ? (
+              <a href={home} className="btn-gold rounded-full px-5 py-2.5 text-[13px] font-semibold flex items-center gap-1.5">Dashboard <span className="material-symbols-outlined text-[16px]">arrow_forward</span></a>
+            ) : (
+              <>
+                <a href="/login" className="hidden sm:inline text-[13px] font-medium text-ink/70 hover:text-ink px-3">Log in</a>
+                <a href="/get-started" className="btn-gold rounded-full px-5 py-2.5 text-[13px] font-semibold flex items-center gap-1.5">Get Started <span className="material-symbols-outlined text-[16px]">arrow_forward</span></a>
+              </>
+            )}
             <button id="menuBtn" onClick={() => setOpen((o) => !o)} aria-label="Menu" className="lg:hidden w-10 h-10 rounded-full grid place-items-center text-ink hover:bg-ink/5"><span className="material-symbols-outlined">menu</span></button>
           </div>
         </div>
         <div id="mobileMenu" className={(open ? '' : 'hidden ') + 'lg:hidden mt-2 rounded-3xl p-5 bg-white text-ink shadow-xl'}>
           <div className="flex flex-col gap-4 text-base" onClick={() => setOpen(false)}>
-            <a href="#styles-slider">Website Styles</a><a href="#features">Features</a><a href="#how-it-works">How It Works</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a><a href="/login">Log in</a>
+            <a href="#styles-slider">Website Styles</a><a href="#features">Features</a><a href="#how-it-works">How It Works</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a>{auth?.token ? <a href={home}>Dashboard</a> : <a href="/login">Log in</a>}
           </div>
         </div>
       </div>

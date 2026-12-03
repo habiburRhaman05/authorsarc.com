@@ -85,6 +85,7 @@ function AuthorDrawer({ email, onClose }) {
                 <div><dt className="text-xs text-muted-foreground">Style</dt><dd className="capitalize">{a.template || '—'}</dd></div>
                 <div><dt className="text-xs text-muted-foreground">Trial ends</dt><dd>{a.trialEndAt || '—'}</dd></div>
                 <div className="col-span-2"><dt className="text-xs text-muted-foreground">Sub-account</dt><dd className="font-mono text-xs">{a.locationId || 'not created yet'}</dd></div>
+                {a.customDomain && <div className="col-span-2"><dt className="text-xs text-muted-foreground">Domain request</dt><dd className="font-mono text-xs">{a.customDomain} <span className="text-muted-foreground">({a.domainStatus})</span></dd></div>}
                 {a.error && <div className="col-span-2"><dt className="text-xs text-muted-foreground">Last error</dt><dd className="text-red-700">{a.error}</dd></div>}
                 {a.buildState?.previewUrl && <div className="col-span-2"><a href={a.buildState.previewUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-sm font-semibold text-primary">Open site preview <ExternalLink className="size-3.5" /></a></div>}
               </dl>

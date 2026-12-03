@@ -11,6 +11,7 @@ import WebsiteEditor from '@/components/dashboard/live/WebsiteEditor'
 import LiveFans from '@/components/dashboard/live/LiveFans'
 import LiveBooks from '@/components/dashboard/live/LiveBooks'
 import Account from '@/components/dashboard/live/Account'
+import { trialInfo } from '@/lib/trial'
 import { getSession, logout, myFans, myOverview } from '@/lib/api'
 import { RequireRole, useAuth } from '@/lib/auth'
 
@@ -64,7 +65,13 @@ function Sidebar({ cur, go, data, onNavigate, onLogout }) {
         <div className="p-4">
           <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-forest to-ink p-4 text-white">
             <p className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-gold"><CreditCard className="size-3.5" />{BILLING[data.billing.status] ?? data.billing.status}</p>
-            {data.billing.trialEndsAt && data.billing.status === 'trial' && <p className="mt-1.5 text-xs text-white/70">Trial ends {data.billing.trialEndsAt}</p>}
+            {trialInfo(data.billing) && (
+              <div className="mt-2">
+                <p className="text-2xl font-semibold leading-none">{trialInfo(data.billing).daysLeft}<span className="ml-1 text-xs font-normal text-white/70">{trialInfo(data.billing).daysLeft === 1 ? 'day left' : 'days left'}</span></p>
+                <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-white/15"><div className="h-full rounded-full bg-gold" style={{ width: `${trialInfo(data.billing).percent}%` }} /></div>
+                <p className="mt-1.5 text-[11px] text-white/60">Trial ends {data.billing.trialEndsAt}</p>
+              </div>
+            )}
             <Link to="/pricing" className="mt-3 flex items-center justify-between rounded-xl bg-white/10 px-3 py-2 text-xs font-semibold hover:bg-white/20">Plans &amp; add-ons <ChevronRight className="size-3.5" /></Link>
           </div>
         </div>
@@ -145,7 +152,7 @@ function AuthorDashboard() {
                 {cur === 'website' && <WebsiteEditor />}
                 {cur === 'fans' && <LiveFans query={query} setQuery={setQuery} />}
                 {cur === 'books' && <LiveBooks books={data.books} addOpen={addOpen} setAddOpen={setAddOpen} reload={load} />}
-                {cur === 'account' && <Account user={auth?.user} billing={data.billing} />}
+                {cur === 'account' && <Account user={auth?.user} billing={data.billing} domain={data.domain} onChanged={load} />}
               </div>
             )}
           </div>
