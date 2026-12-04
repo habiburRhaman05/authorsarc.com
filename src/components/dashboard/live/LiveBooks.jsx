@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom'
 import { useState } from 'react'
 import { toast } from 'sonner'
 import { BookOpen, Loader2, Pencil, Trash2 } from 'lucide-react'
@@ -47,7 +48,7 @@ function BookForm({ initial, onDone }) {
   )
 }
 
-export default function LiveBooks({ books, addOpen, setAddOpen, reload }) {
+export default function LiveBooks({ books, limit, interval, addOpen, setAddOpen, reload }) {
   const [editing, setEditing] = useState(null)
   const close = (changed) => { setEditing(null); setAddOpen(false); if (changed) reload() }
   const del = async (b) => {
@@ -56,6 +57,12 @@ export default function LiveBooks({ books, addOpen, setAddOpen, reload }) {
   }
   return (
     <>
+      {limit < 50 && (
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-sand bg-white px-4 py-3 text-sm">
+          <span><b>{books.length} of {limit}</b> books used on the {interval === 'month' ? 'monthly' : 'current'} plan.{books.length >= limit && ' Switch to a yearly plan for unlimited books.'}</span>
+          <Link to="/dashboard?tab=account" className="font-semibold text-rust underline">Plans</Link>
+        </div>
+      )}
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {books.length === 0 && <Panel className="p-8 text-sm text-muted-foreground">No books yet. Add your first one.</Panel>}
         {books.map((b) => (

@@ -1,8 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom'
-import {
-  ArrowLeft, BookOpen, ChevronRight, CreditCard, ExternalLink, Globe, LayoutDashboard, LifeBuoy, Loader2, LogOut, Menu, Plus, Settings2, Users, X,
-} from 'lucide-react'
+import { ArrowLeft, BookOpen, ChevronRight, CreditCard, ExternalLink, Globe, LayoutDashboard, LifeBuoy, Loader2, LogOut, Menu, Plus, Settings2, Users, X, PanelLeftClose, PanelLeftOpen } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { LOGO } from '@/components/getstarted/Chrome'
 import Building from '@/pages/Building'
@@ -109,10 +107,12 @@ function AuthorDashboard() {
   useEffect(() => { document.title = `${tab[2]} · AuthorsARC` }, [tab])
   const onLogout = async () => { await logout(); navigate('/login', { replace: true }) }
 
+  const [collapsed, setCollapsed] = useState(() => localStorage.getItem('authorsarc-sidebar') === 'closed')
+  const toggleSidebar = () => setCollapsed((c) => { localStorage.setItem('authorsarc-sidebar', c ? 'open' : 'closed'); return !c })
   const firstName = (data?.profile.name || '').split(' ')[0]
   return (
     <div className="min-h-screen bg-paper text-foreground">
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-[272px] border-r border-sand bg-[#F2EEE6]/80 backdrop-blur lg:block">
+      <aside className={`fixed inset-y-0 left-0 z-30 hidden w-[272px] border-r border-sand bg-[#F2EEE6]/80 backdrop-blur transition-transform duration-300 lg:block ${collapsed ? '-translate-x-full' : ''}`}>
         <Sidebar cur={cur} go={go} data={data} onLogout={onLogout} />
       </aside>
       {drawer && (
@@ -124,10 +124,11 @@ function AuthorDashboard() {
           </aside>
         </div>
       )}
-      <div className="lg:pl-[272px]">
+      <div className={`transition-[padding] duration-300 ${collapsed ? 'lg:pl-0' : 'lg:pl-[272px]'}`}>
         <header className="sticky top-0 z-20 border-b border-sand/80 bg-paper/80 backdrop-blur-xl">
           <div className="flex h-16 items-center gap-3 px-4 sm:px-6 lg:px-8">
             <button type="button" onClick={() => setDrawer(true)} aria-label="Open menu" className="grid size-10 place-items-center rounded-full hover:bg-white lg:hidden"><Menu className="size-5" /></button>
+            <button type="button" onClick={toggleSidebar} aria-label={collapsed ? 'Show sidebar' : 'Hide sidebar'} title={collapsed ? 'Show sidebar' : 'Hide sidebar'} className="hidden size-10 place-items-center rounded-full hover:bg-white lg:grid">{collapsed ? <PanelLeftOpen className="size-5" /> : <PanelLeftClose className="size-5" />}</button>
             <nav aria-label="Breadcrumb" className="hidden items-center gap-1.5 text-sm sm:flex">
               <span className="text-muted-foreground">Dashboard</span><ChevronRight className="size-3.5 text-muted-foreground" /><span className="font-semibold">{tab[2]}</span>
             </nav>
@@ -136,13 +137,13 @@ function AuthorDashboard() {
           </div>
         </header>
         <main className="px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
-          <div className="mx-auto max-w-[1240px]">
+          <div className={`mx-auto ${collapsed ? 'max-w-[1600px]' : 'max-w-[1240px]'}`}>
             <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
               <div>
                 <h1 className="font-serif text-3xl tracking-tight sm:text-4xl">{cur === 'overview' ? `Welcome back${firstName ? `, ${firstName}` : ''}` : tab[2]}</h1>
                 <p className="mt-1 text-sm text-muted-foreground">{tab[3]}</p>
               </div>
-              {cur === 'books' && <button type="button" onClick={() => setAddOpen(true)} className="inline-flex h-10 items-center gap-1.5 rounded-full bg-primary px-4 text-sm font-semibold text-white"><Plus className="size-4" />Add book</button>}
+              {cur === 'books' && <button type="button" disabled={data.books.length >= (data.bookLimit ?? 3)} title={data.books.length >= (data.bookLimit ?? 3) ? 'Book limit reached for your plan' : undefined} onClick={() => setAddOpen(true)} className="inline-flex h-10 items-center gap-1.5 rounded-full bg-primary px-4 text-sm font-semibold text-white disabled:opacity-50"><Plus className="size-4" />Add book</button>}
             </div>
             {error && <p className="rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">{error}</p>}
             {!data && !error && <div className="flex justify-center p-20"><Loader2 className="size-6 animate-spin text-muted-foreground" /></div>}
@@ -151,7 +152,7 @@ function AuthorDashboard() {
                 {cur === 'overview' && <LiveOverview data={data} fansTotal={fansTotal} goTo={go} />}
                 {cur === 'website' && <WebsiteEditor />}
                 {cur === 'fans' && <LiveFans query={query} setQuery={setQuery} />}
-                {cur === 'books' && <LiveBooks books={data.books} addOpen={addOpen} setAddOpen={setAddOpen} reload={load} />}
+                {cur === 'books' && <LiveBooks books={data.books} limit={data.bookLimit ?? 3} interval={data.billing.interval} addOpen={addOpen} setAddOpen={setAddOpen} reload={load} />}
                 {cur === 'account' && <Account user={auth?.user} billing={data.billing} domain={data.domain} onChanged={load} />}
               </div>
             )}
