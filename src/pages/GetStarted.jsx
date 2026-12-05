@@ -15,7 +15,7 @@ import { FileField, SelectField, StylePicker, TextAreaField, TextField } from '@
 import { GsFooter, GsHeader } from '@/components/getstarted/Chrome'
 import DashboardRedirectLoader from '@/components/DashboardRedirectLoader'
 import { submitGetStarted, lookupIsbn, setSession } from '@/lib/api'
-import { isValidIsbn, GENRES, STEP_FIELDS, defaultValues, requiredFields, resolver } from '@/lib/schema'
+import { isValidIsbn, GENRES, STEP_FIELDS, defaultValues, requiredFields, hiddenFields, resolver } from '@/lib/schema'
 
 const DRAFT_KEY = 'authorsarc-get-started-draft-v1'
 const FILE_KEYS = ['photo', 'cover']
@@ -112,9 +112,19 @@ export default function GetStarted() {
   }, [])
 
   const form = useForm({ resolver, defaultValues: initial, mode: 'onTouched', reValidateMode: 'onChange', shouldFocusError: true })
-  const { control, handleSubmit, trigger, setValue, clearErrors, getValues } = form
+  const { control, handleSubmit, trigger, setValue, setError, clearErrors, getValues } = form
   const values = useWatch({ control })
   const mode = values.mode
+
+  // Switching published / pre-published: drop the old mode's errors, re-check only what the author already touched.
+  const firstMode = useRef(true)
+  useEffect(() => {
+    if (firstMode.current) { firstMode.current = false; return }
+    clearErrors(STEP_FIELDS[1])
+    const touched = STEP_FIELDS[1].filter((k) => form.getFieldState(k).isTouched && !hiddenFields(mode).includes(k))
+    if (touched.length) trigger(touched)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [mode])
 
   // progress = required fields filled
   const percent = useMemo(() => {
@@ -177,12 +187,23 @@ export default function GetStarted() {
   const onSubmit = async (data) => {
     setSubmitting(true)
     try {
-      const res = await submitGetStarted(data)
+      const send = { ...data }
+      hiddenFields(data.mode).forEach((k) => delete send[k])
+      const res = await submitGetStarted(send)
       setSession({ email: res.email, token: res.token, style: res.style })
       localStorage.removeItem(DRAFT_KEY)
       window.location.assign('/choose-plan')
     } catch (e) {
-      toast.error('Something went wrong', { description: e.message || 'Please try again, or email plottwist@authorsarc.com.' })
+      const issues = e.data?.issues
+      if (Array.isArray(issues) && issues.length) {
+        issues.forEach((i) => setError(i.field, { type: 'server', message: i.message }, { shouldFocus: false }))
+        const bad = STEP_FIELDS.findIndex((fields) => issues.some((i) => fields.includes(i.field)))
+        if (bad >= 0) goTo(bad)
+        toast.error('A few details still need fixing', { description: issues[0].message })
+        setSubmitting(false)
+        return
+      }
+      toast.error(e.data?.error && e.status !== 503 ? e.message : 'Something went wrong', { description: e.message || 'Please try again, or email plottwist@authorsarc.com.' })
       setSubmitting(false)
     }
   }

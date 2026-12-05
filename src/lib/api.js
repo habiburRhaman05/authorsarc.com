@@ -25,6 +25,7 @@ async function req(path, { method = 'GET', body, auth = false, form } = {}) {
   if (!res.ok) {
     if (auth && res.status === 401) clearAuth()
     const e = new Error(data?.error || `Request failed (${res.status})`)
+    e.data = data
     e.status = res.status
     throw e
   }

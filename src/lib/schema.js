@@ -21,6 +21,9 @@ const hostIs = (v, domains) => {
   return domains.some((d) => h === d || h.endsWith(`.${d}`))
 }
 
+// 7-15 digits, optional leading +, spaces ( ) . - allowed between
+export const isValidPhone = (v) => /^\+?[\d\s().-]+$/.test(v) && /^\d{7,15}$/.test(v.replace(/\D/g, '')) && !/^[^\d+(]/.test(v)
+const EMAIL_RE = /^[^\s@]+@[^\s@.]+(\.[^\s@.]+)+$/
 const isHandle = (v) => /^@?[A-Za-z0-9._]{1,30}$/.test(v)
 
 const AMAZON = ['amazon.com', 'amazon.co.uk', 'amazon.ca', 'amazon.de', 'amazon.fr', 'amazon.es', 'amazon.it', 'amazon.in', 'amazon.com.au', 'amazon.co.jp', 'amazon.com.br', 'amazon.com.mx', 'amazon.nl', 'amazon.se', 'amazon.pl', 'amazon.ae', 'amazon.sg', 'amzn.to', 'amzn.com', 'amzn.eu', 'amzn.in', 'a.co']
@@ -42,6 +45,7 @@ const optionalText = (max, label) => z.string().trim().max(max, `${label} is too
 const optionalCheck = (test, message) => z.string().trim().refine((v) => v === '' || test(v), message)
 const imageFile = z
   .any()
+  .optional()
   .refine((f) => !f || ['image/jpeg', 'image/png'].includes(f.type), 'Please use a JPG or PNG image')
   .refine((f) => !f || f.size <= MAX_IMG, 'Image must be 10 MB or smaller')
 
@@ -63,9 +67,9 @@ export const makeSchema = (mode) => {
     mode: z.enum(['published', 'prepublished']),
 
     // Step 1 · About you
-    fullName: z.string().trim().min(2, 'Please enter your full name').max(80, 'That name is a little long'),
-    email: z.string().trim().min(1, 'Your email is required').email('That email address doesn’t look right'),
-    phone: optionalCheck((v) => /^[+()\d\s.-]{7,20}$/.test(v), 'Enter a valid phone number, e.g. +1 555 123 4567'),
+    fullName: z.string().trim().min(2, 'Please enter your full name').max(80, 'That name is a little long').refine((v) => /\p{L}/u.test(v), 'Please enter your name using letters'),
+    email: z.string().trim().min(1, 'Your email is required').max(200, 'That email is too long').refine((v) => EMAIL_RE.test(v), 'That email address doesn’t look right, e.g. you@example.com'),
+    phone: optionalCheck(isValidPhone, 'Enter a valid phone number with 7-15 digits, e.g. +1 555 123 4567'),
     bio: z.string().trim().min(40, 'Tell us a little more - at least 40 characters').max(1500, 'Please keep your bio under 1,500 characters'),
     photo: imageFile,
     website: optionalCheck((v) => !!parseUrl(v), 'Enter a valid website, e.g. yourname.com'),
@@ -78,12 +82,12 @@ export const makeSchema = (mode) => {
     subtitle: optionalText(200, 'Subtitle'),
     genre: published ? z.string().min(1, 'Choose the genre that fits best') : z.string(),
     publisher: published ? z.string().trim().min(2, 'Publisher is required - “Self-published” is fine') : optionalText(120, 'Publisher'),
-    publicationDate: optionalCheck(
-      (v) => /^\d{4}-\d{2}-\d{2}$/.test(v) && (published ? v <= todayStr() : true),
-      published ? 'A published book can’t have a future publication date' : 'Enter a valid date',
-    ),
-    expectedDate: optionalCheck((v) => /^\d{4}-\d{2}-\d{2}$/.test(v), 'Enter a valid date'),
-    isbn: optionalCheck(isValidIsbn, 'That ISBN doesn’t look right - check the digits (10 or 13)'),
+    // Fields hidden in the current mode are not checked (they are dropped on submit).
+    publicationDate: published
+      ? optionalCheck((v) => /^\d{4}-\d{2}-\d{2}$/.test(v) && v <= todayStr(), 'A published book can’t have a future publication date')
+      : z.any(),
+    expectedDate: published ? z.any() : optionalCheck((v) => /^\d{4}-\d{2}-\d{2}$/.test(v), 'Enter a valid date'),
+    isbn: published ? optionalCheck(isValidIsbn, 'That ISBN doesn’t look right - check the digits (10 or 13)') : z.any(),
     amazonUrl: published
       ? z.string().trim().min(1, 'Your Amazon book link is required').refine((v) => hostIs(v, AMAZON), 'Paste the link from your Amazon book page (amazon.com/dp/…)')
       : optionalCheck((v) => hostIs(v, AMAZON), 'Paste the link from your Amazon page (amazon.com/dp/…)'),
@@ -109,6 +113,9 @@ export const STEP_FIELDS = [
   ['bookTitle', 'subtitle', 'genre', 'publisher', 'publicationDate', 'expectedDate', 'isbn', 'amazonUrl', 'description', 'cover'],
   ['style', 'tagline', 'extra'],
 ]
+
+/** Fields that are not shown (so not sent) in a mode. */
+export const hiddenFields = (mode) => (mode === 'published' ? ['expectedDate'] : ['publicationDate', 'isbn'])
 
 export const requiredFields = (mode) => [
   'fullName', 'email', 'bio',
