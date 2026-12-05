@@ -143,7 +143,7 @@ function AuthorDashboard() {
                 <h1 className="font-serif text-3xl tracking-tight sm:text-4xl">{cur === 'overview' ? `Welcome back${firstName ? `, ${firstName}` : ''}` : tab[2]}</h1>
                 <p className="mt-1 text-sm text-muted-foreground">{tab[3]}</p>
               </div>
-              {cur === 'books' && <button type="button" disabled={data.books.length >= (data.bookLimit ?? 3)} title={data.books.length >= (data.bookLimit ?? 3) ? 'Book limit reached for your plan' : undefined} onClick={() => setAddOpen(true)} className="inline-flex h-10 items-center gap-1.5 rounded-full bg-primary px-4 text-sm font-semibold text-white disabled:opacity-50"><Plus className="size-4" />Add book</button>}
+              {cur === 'books' && data && <button type="button" disabled={data.books.length >= (data.bookLimit ?? 3)} title={data.books.length >= (data.bookLimit ?? 3) ? 'Book limit reached for your plan' : undefined} onClick={() => setAddOpen(true)} className="inline-flex h-10 items-center gap-1.5 rounded-full bg-primary px-4 text-sm font-semibold text-white disabled:opacity-50"><Plus className="size-4" />Add book</button>}
             </div>
             {error && <p className="rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">{error}</p>}
             {!data && !error && <div className="flex justify-center p-20"><Loader2 className="size-6 animate-spin text-muted-foreground" /></div>}
