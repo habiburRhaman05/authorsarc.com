@@ -153,7 +153,7 @@ function AuthorDashboard() {
                 {cur === 'website' && <WebsiteEditor />}
                 {cur === 'fans' && <LiveFans query={query} setQuery={setQuery} />}
                 {cur === 'books' && <LiveBooks books={data.books} limit={data.bookLimit ?? 3} interval={data.billing.interval} addOpen={addOpen} setAddOpen={setAddOpen} reload={load} />}
-                {cur === 'account' && <Account user={auth?.user} billing={data.billing} domain={data.domain} onChanged={load} />}
+                {cur === 'account' && <Account user={auth?.user} billing={data.billing} plan={data.plan} domain={data.domain} onChanged={load} />}
               </div>
             )}
           </div>

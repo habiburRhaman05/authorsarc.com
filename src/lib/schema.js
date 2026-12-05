@@ -98,7 +98,7 @@ export const makeSchema = (mode) => {
 
     // Step 3 · Your website
     style: z.enum(STYLES, { error: 'Pick a website style to continue' }),
-    tagline: optionalText(120, 'Tagline'),
+    tagline: optionalText(140, 'Tagline'),
     extra: optionalText(1500, 'This note'),
   })
 }
@@ -116,6 +116,13 @@ export const STEP_FIELDS = [
 
 /** Fields that are not shown (so not sent) in a mode. */
 export const hiddenFields = (mode) => (mode === 'published' ? ['expectedDate'] : ['publicationDate', 'isbn'])
+
+export const FIELD_LABELS = {
+  fullName: 'Full name', email: 'Email', phone: 'Phone', bio: 'Author biography', photo: 'Author photo', website: 'Author website',
+  facebook: 'Facebook', instagram: 'Instagram', twitter: 'X / Twitter', bookTitle: 'Book title', subtitle: 'Book subtitle', genre: 'Genre',
+  publisher: 'Publisher', publicationDate: 'Publication date', expectedDate: 'Expected release date', isbn: 'ISBN', amazonUrl: 'Amazon link',
+  description: 'Book description', cover: 'Book cover', style: 'Website style', tagline: 'Tagline', extra: 'Additional information',
+}
 
 export const requiredFields = (mode) => [
   'fullName', 'email', 'bio',

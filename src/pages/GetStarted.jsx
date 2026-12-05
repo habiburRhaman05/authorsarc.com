@@ -15,7 +15,7 @@ import { FileField, SelectField, StylePicker, TextAreaField, TextField } from '@
 import { GsFooter, GsHeader } from '@/components/getstarted/Chrome'
 import DashboardRedirectLoader from '@/components/DashboardRedirectLoader'
 import { submitGetStarted, lookupIsbn, setSession } from '@/lib/api'
-import { isValidIsbn, GENRES, STEP_FIELDS, defaultValues, requiredFields, hiddenFields, resolver } from '@/lib/schema'
+import { isValidIsbn, GENRES, STEP_FIELDS, defaultValues, requiredFields, hiddenFields, FIELD_LABELS, resolver } from '@/lib/schema'
 
 const DRAFT_KEY = 'authorsarc-get-started-draft-v1'
 const FILE_KEYS = ['photo', 'cover']
@@ -153,14 +153,20 @@ export default function GetStarted() {
   const next = async () => {
     const ok = await trigger(STEP_FIELDS[step], { shouldFocus: true })
     if (ok) return goTo(step + 1)
-    const n = STEP_FIELDS[step].filter((k) => form.getFieldState(k).invalid).length
-    toast.error(`Please fix ${n} ${n === 1 ? 'field' : 'fields'} to continue`, { description: 'The highlighted fields need your attention.' })
+    const bad = STEP_FIELDS[step].filter((k) => form.getFieldState(k).invalid)
+    const first = form.getFieldState(bad[0]).error?.message
+    toast.error(`Please check: ${bad.map((k) => FIELD_LABELS[k] || k).join(', ')}`, { description: first, id: 'gs-invalid' })
   }
 
-  const onInvalid = (errors) => {
-    const bad = STEP_FIELDS.findIndex((fields) => fields.some((k) => errors[k]))
+  const onInvalid = async (errors) => {
+    const keys = Object.keys(errors).filter((k) => !hiddenFields(mode).includes(k))
+    // Errors only on fields this mode doesn't show: nothing for the author to fix, so send the form.
+    if (keys.length === 0) return onSubmit(getValues())
+    const bad = STEP_FIELDS.findIndex((fields) => fields.some((k) => keys.includes(k)))
     if (bad >= 0 && bad !== step) goTo(bad)
-    toast.error('A few details still need fixing', { description: 'We’ve taken you to the first field that needs attention.' })
+    const firstKey = (STEP_FIELDS[bad] || []).find((k) => keys.includes(k)) || keys[0]
+    setTimeout(() => { try { form.setFocus(firstKey) } catch { /* not focusable */ } }, 350)
+    toast.error(`Please check: ${keys.map((k) => FIELD_LABELS[k] || k).join(', ')}`, { description: errors[firstKey]?.message, id: 'gs-invalid' })
   }
 
   // ISBN lookup: fills empty book fields once a valid ISBN is typed

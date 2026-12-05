@@ -9,7 +9,7 @@ import { Panel, PanelHead } from '../parts'
 
 const BILLING = { trial: 'Free trial', active: 'Active', cancelled: 'Cancelled', pending: 'Waiting for payment' }
 
-export default function Account({ user, billing, domain, onChanged }) {
+export default function Account({ user, billing, plan, domain, onChanged }) {
   const navigate = useNavigate()
   const [cur, setCur] = useState('')
   const [next, setNext] = useState('')
@@ -45,13 +45,25 @@ export default function Account({ user, billing, domain, onChanged }) {
         <PanelHead title="Account" desc="Your login and plan" />
         <dl className="mt-4 space-y-3 text-sm">
           <div className="flex justify-between gap-3"><dt className="text-muted-foreground">Email</dt><dd className="font-medium">{user?.email}</dd></div>
-          {billing && <div className="flex justify-between gap-3"><dt className="text-muted-foreground">Plan</dt><dd className="font-medium">{BILLING[billing.status] ?? billing.status}</dd></div>}
+          <div className="flex justify-between gap-3"><dt className="text-muted-foreground">Plan</dt><dd className="font-medium">{plan ? `${plan.style} · ${plan.interval === 'year' ? 'Yearly' : 'Monthly'}` : '-'}</dd></div>
+          {plan && <div className="flex justify-between gap-3"><dt className="text-muted-foreground">Price</dt><dd className="font-medium">{plan.label}</dd></div>}
+          {billing && <div className="flex justify-between gap-3"><dt className="text-muted-foreground">Status</dt><dd className="font-medium">{BILLING[billing.status] ?? billing.status}</dd></div>}
+          <div className="flex justify-between gap-3"><dt className="text-muted-foreground">Books</dt><dd className="font-medium">{plan?.interval === 'year' ? 'Unlimited' : 'Up to 3'}</dd></div>
           {billing?.trialEndsAt && <div className="flex justify-between gap-3"><dt className="text-muted-foreground">Trial ends</dt><dd className="font-medium">{billing.trialEndsAt}</dd></div>}
         </dl>
         <button type="button" onClick={onLogout} className="mt-6 inline-flex h-10 items-center gap-2 rounded-full border border-sand px-4 text-sm font-semibold"><LogOut className="size-4" />Sign out</button>
       </Panel>
       <Panel className="p-6">
         <PanelHead title="Subscription" desc="Your plan, trial and billing" />
+        {plan && (
+          <div className="mt-4 flex items-center justify-between gap-3 rounded-2xl border border-sand p-4">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-wider text-primary">Current plan</p>
+              <p className="mt-0.5 font-serif text-xl">{plan.style} <span className="font-sans text-sm font-semibold text-muted-foreground">· {plan.label}</span></p>
+            </div>
+            <span className="rounded-full bg-secondary px-3 py-1 text-xs font-semibold">{plan.interval === 'year' ? 'Unlimited books' : 'Up to 3 books'}</span>
+          </div>
+        )}
         {trial && (
           <div className="mt-4 rounded-2xl bg-secondary p-4">
             <p className="text-3xl font-semibold leading-none">{trial.daysLeft}<span className="ml-1.5 text-sm font-normal text-muted-foreground">{trial.daysLeft === 1 ? 'day' : 'days'} left in your free trial</span></p>

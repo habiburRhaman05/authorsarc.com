@@ -197,7 +197,7 @@ export function StylePicker() {
             <Meta required />
           </div>
           <FormControl>
-            <RadioGroup value={field.value ?? ''} onValueChange={(v) => { field.onChange(v); field.onBlur() }} className="grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+            <RadioGroup value={field.value ?? ''} onValueChange={(v) => { field.onChange(v); field.onBlur() }} className="grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
               {styleOptions.map((s) => {
                 const on = value === s.id
                 return (

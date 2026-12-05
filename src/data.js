@@ -23,12 +23,7 @@ export const galleryDesc = [
   'High-contrast editorial headlines with warm rust accents for genre fiction.',
 ]
 export const galleryIdx = [1, 2, 3, 4]
-export const galleryImg = [
-  'https://lh3.googleusercontent.com/aida-public/AB6AXuCtW__bf1XY7SYz7t1zOkQLJt7-EQDr1oJRWIltanU63pdQS1LTVpNcd8xC1i9f61EDfDc40e6befwmsI507L7XhqHfkFg0lfpQBr0CV5Z5IsjZFRqp23BARDE_hxzHqH49h3gbHxh7ZotBNdM4eUG0piEXMuDp_vds7zLXU0BBOPPU0rg34LTsS8M3a9k6OUFk-zrTLJb_CbbNqy7h4bv-bXKOexy4DVSjMirnzn8',
-  'https://lh3.googleusercontent.com/aida-public/AB6AXuBXmkEG3M0VuBrKduDVlXChESYUbdnL2SGVPAuUTtxH4GBXDQ9IhW4yReCJg2KW0xyS_ST8SWm3ol9GdI_-v6KkWogDEZP2Nc3ZHN4AddO5l5Y-hq9pVAYaIeWe-8o9Bkvuy9Lu9o--mHtN2N2aykikinouXAXSuMsrNsmySK9V51pjZaUzmX2f9QU06cMdYkFSpKpVwO-jkkqfTp8yNg8PiAFkdLLD1HOOk42ajf8',
-  'https://lh3.googleusercontent.com/aida-public/AB6AXuCJFYHaDxnyOe5ApYCixoKlFNnQKLI5Sqmk_cp0_gxAoOL33iVAhGT-qqCzvX9xWJzVER8Or9-OEh4zY-i47Sf12HiEEgptIMavLUzSDghviZA3Rz3HaGoFkd_EEFvx3FVlS19NzYbEkVlGTW1NFRvngak2IouNb0koa5fsdgudiqyXbPMryPIsQIAhrRb8bdNPb5ZGbM9I5fiw6SpiPgrvTa23Ca_JcKRzjuefYog',
-  'https://lh3.googleusercontent.com/aida-public/AB6AXuC67kpg7ylinyP7rVEh7qVb_78Ln34JiKT4QjYExmSqehhUpm0ga8w6_DGV2_RuQUv75U8BnTFYsjpV6zuAZVL0Xj4HT2WpvrZrlAO8LBHMS1eM9ks4CoCkNTuk9D_P1BmrSkpAOw9Y29yHOxfcgn0ogzokK8IThJpWsJlurS9o1wp7Bj8Bx9G3PaQnUEDaxb_5eL9mAwtViO_-qP5LjIBfNhK92UFf3_iW3jLS2VU',
-]
+export const galleryImg = ['/templates/creative.webp', '/templates/minimalist.webp', '/templates/modern.webp', '/templates/bold.webp']
 
 // ---------- FAQ ----------
 export const faqs = [
@@ -91,11 +86,13 @@ export const heroBooks = [
 ]
 
 // ---------- Get-started: website style picker ----------
-export const CLASSIC_IMG = 'https://lh3.googleusercontent.com/aida-public/AB6AXuDdEejArRnpV5-O0e02mpLdP5E1Ym00B1YPP47V1Pp701nshaezOZViYeFp2dLHp9BN_yAZdJsh6sE82hzrMy0U1Hosuf1deKfeB8fU_eopT6vffJPCdeb6cQRns99pAU3O_Vcrskym0CqY7tZZNjTdyE9ohcBuRVg85hLOYrjkzJJKWwM5A9uYjGyxJe-s2SwDNWq6IunOY3jOX1p1zEPkQeqP-BWaY8n07dRmK4w'
+export const CLASSIC_IMG = '/templates/classic.webp'
 export const styleOptions = [
   { id: 'classic', name: 'Classic', blurb: 'Timeless & trusted', img: CLASSIC_IMG, demo: 'https://authorsarc.com/classic-home', best: 'Historical fiction, literary novels, narrative nonfiction', pal: ['#F3E9D2', '#7E432D', '#1A1A18'] },
   { id: 'creative', name: 'Creative', blurb: 'Expressive & artistic', img: galleryImg[0], demo: 'https://authorsarc.com/authorsarc-creative', best: 'Contemporary fiction, essays, authors with an active newsletter', pal: ['#FFFFFF', '#E8553D', '#222222'] },
   { id: 'minimalist', name: 'Minimalist', blurb: 'Clean & airy', img: galleryImg[1], demo: 'https://authorsarc.com/authorsarc-minimalist', best: 'Memoir, poetry and quiet literary work', pal: ['#FAFAF7', '#BDBDB5', '#111111'] },
   { id: 'modern', name: 'Modern', blurb: 'Clean & friendly', img: galleryImg[2], demo: 'https://authorsarc.com/modern-5236', best: 'Thrillers, sci-fi, business and how-to books', pal: ['#233F32', '#0F1A14', '#CFE3D6'] },
   { id: 'bold', name: 'Bold', blurb: 'Loud & confident', img: galleryImg[3], demo: 'https://authorsarc.com/authorsarc-bold', best: 'Epic fantasy, horror and big-voice genre fiction', pal: ['#161412', '#B4623F', '#F5EBDD'] },
+  { id: 'literary', name: 'Literary', blurb: 'Elegant & bookish', img: '/templates/literary.webp', demo: 'https://authorsarc.com/literary', best: 'Literary and historical fiction, book-club reads', pal: ['#FAF7F0', '#1F3A4A', '#1A1A18'] },
+  { id: 'minimal', name: 'Minimal', blurb: 'Simple & focused', img: '/templates/minimal.webp', demo: 'https://authorsarc.com/minimal', best: 'Debut authors who want one clean page for one book', pal: ['#FFFFFF', '#F2F2F2', '#111111'] },
 ]

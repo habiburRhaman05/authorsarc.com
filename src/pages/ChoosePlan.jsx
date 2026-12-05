@@ -1,60 +1,194 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Check, Loader2 } from 'lucide-react'
+import { ArrowUpRight, BookOpen, Check, Eye, Loader2, X } from 'lucide-react'
 import { GsFooter, GsHeader } from '@/components/getstarted/Chrome'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
-import { fetchPlans, getSession } from '@/lib/api'
+import { fetchPlans, getAuth, getSession, myOverview } from '@/lib/api'
+import { styleOptions } from '@/data'
+
+const MONTHLY_BOOKS = 3
+const styleMeta = (style) => styleOptions.find((s) => s.id === String(style).toLowerCase())
+
+function savings(plan) {
+  const m = plan.prices.find((p) => p.interval === 'month')?.amount
+  const y = plan.prices.find((p) => p.interval === 'year')?.amount
+  if (!m || !y || y >= m * 12) return 0
+  return Math.round(((m * 12 - y) / (m * 12)) * 100)
+}
+
+/** Side panel: the website this plan gives you. */
+function Preview({ plan, interval, action, onClose }) {
+  const meta = styleMeta(plan.style)
+  const price = plan.prices.find((p) => p.interval === interval) ?? plan.prices[0]
+  useEffect(() => {
+    const onKey = (e) => e.key === 'Escape' && onClose()
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [onClose])
+  return (
+    <div className="fixed inset-0 z-50 flex justify-end">
+      <button type="button" aria-label="Close preview" onClick={onClose} className="absolute inset-0 bg-ink/40 backdrop-blur-sm animate-in fade-in" />
+      <aside className="relative flex h-full w-full max-w-2xl flex-col overflow-y-auto bg-white shadow-2xl animate-in slide-in-from-right duration-300">
+        <div className="sticky top-0 z-10 flex items-center justify-between border-b border-sand bg-white/95 px-6 py-4 backdrop-blur">
+          <div>
+            <p className="text-[11px] font-semibold uppercase tracking-[.18em] text-primary">Website preview</p>
+            <h3 className="font-serif text-2xl">{plan.style}{meta && <span className="text-muted-foreground"> · {meta.blurb}</span>}</h3>
+          </div>
+          <button type="button" onClick={onClose} aria-label="Close" className="grid size-10 place-items-center rounded-full hover:bg-secondary"><X className="size-5" /></button>
+        </div>
+        <div className="space-y-6 p-6">
+          {meta?.img && (
+            <div className="overflow-hidden rounded-2xl border border-sand shadow-lg">
+              <div className="flex items-center gap-1.5 border-b border-sand bg-secondary px-3 py-2"><span className="size-2.5 rounded-full bg-[#F87171]" /><span className="size-2.5 rounded-full bg-[#FBBF24]" /><span className="size-2.5 rounded-full bg-[#34D399]" /><span className="ml-3 truncate text-xs text-muted-foreground">yourname.com</span></div>
+              <img src={meta.img} alt={`${plan.style} website template`} className="w-full" />
+            </div>
+          )}
+          {meta && (
+            <div className="flex flex-wrap items-center justify-between gap-4">
+              <p className="text-sm text-muted-foreground"><b className="text-foreground">Best for:</b> {meta.best}</p>
+              <div className="flex gap-2">{meta.pal.map((c) => <span key={c} className="size-7 rounded-full border border-black/10" style={{ background: c }} />)}</div>
+            </div>
+          )}
+          <div className="rounded-2xl bg-secondary p-5">
+            <p className="text-2xl font-bold">{price.label}</p>
+            {plan.trialDays > 0 && <p className="mt-1 text-sm text-muted-foreground">{plan.trialDays}-day free trial, cancel any time</p>}
+            <ul className="mt-4 grid gap-2 text-sm sm:grid-cols-2">
+              <li className="flex gap-2"><BookOpen className="mt-0.5 size-4 shrink-0 text-primary" />{interval === 'year' ? 'Unlimited books' : `Up to ${MONTHLY_BOOKS} books`}</li>
+              {plan.includes?.map((f) => <li key={f} className="flex gap-2"><Check className="mt-0.5 size-4 shrink-0 text-forest" />{f}</li>)}
+            </ul>
+          </div>
+          <div className="flex flex-wrap gap-3">
+            {action}
+            {meta?.demo && <a href={meta.demo} target="_blank" rel="noopener" className="inline-flex h-10 items-center gap-1.5 rounded-full border border-sand px-5 text-sm font-semibold hover:bg-secondary">Open the live template <ArrowUpRight className="size-4" /></a>}
+          </div>
+        </div>
+      </aside>
+    </div>
+  )
+}
 
 export default function ChoosePlan() {
   const session = getSession()
+  const auth = getAuth()
+  const isAuthor = auth?.token && auth?.user?.role === 'author'
   const [plans, setPlans] = useState(null)
+  const [mine, setMine] = useState(null) // overview of a signed-in author: { plan, upgradeUrl, billing }
   const [error, setError] = useState('')
   const [interval, setInterval] = useState('month')
+  const [preview, setPreview] = useState(null)
 
   useEffect(() => {
-    fetchPlans(session?.email).then((d) => setPlans(d.plans ?? d)).catch((e) => setError(e.message))
-  }, [session?.email])
+    fetchPlans(session?.email || auth?.user?.email).then((d) => setPlans(d.plans ?? d)).catch((e) => setError(e.message))
+    if (isAuthor) myOverview().then((d) => { setMine(d); if (d.plan?.interval) setInterval(d.plan.interval) }).catch(() => {})
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
-  const chosen = session?.style?.toLowerCase()
+  const current = mine?.plan
+  const subscribed = Boolean(current) && mine?.billing?.status !== 'cancelled'
+  const chosen = (session?.style || current?.style || '').toLowerCase()
   const visible = (plans || []).filter((p) => p.prices.some((x) => x.interval === interval))
+  const bestSaving = Math.max(0, ...(plans || []).map(savings))
+
+  const actionFor = (p, price, big = false) => {
+    const isCurrent = subscribed && current.planId === p.id && current.interval === interval
+    const cls = cn('w-full', big && 'h-11')
+    if (isCurrent) return <Button disabled className={cls}>Your current plan</Button>
+    // Already subscribed: another payment link would create a second sub-account and a second charge.
+    if (subscribed) {
+      return mine?.upgradeUrl
+        ? <Button asChild className={cls}><a href={mine.upgradeUrl} target="_blank" rel="noopener">Switch in billing <ArrowUpRight /></a></Button>
+        : <Button disabled className={cls}>Contact support to switch</Button>
+    }
+    return price?.paymentUrl
+      ? <Button asChild className={cls}><a href={price.paymentUrl}>Start free trial</a></Button>
+      : <Button disabled className={cls}>Coming soon</Button>
+  }
 
   return (
     <div className="min-h-screen bg-paper text-foreground">
       <GsHeader />
       <main className="mx-auto max-w-6xl px-4 pb-16 pt-32 sm:px-6 md:pt-40">
-        <h1 className="text-center font-serif text-4xl md:text-5xl">Choose your plan</h1>
-        <p className="mx-auto mt-3 max-w-xl text-center text-muted-foreground">Your details are saved. Pick a style plan and pay securely - your website is built right after.</p>
-        <div className="mt-8 flex justify-center gap-2">
-          {['month', 'year'].map((i) => (
-            <button key={i} onClick={() => setInterval(i)} className={cn('rounded-full border px-5 py-2 text-sm font-semibold', interval === i ? 'border-ink bg-ink text-white' : 'border-sand bg-white')}>
-              {i === 'month' ? 'Monthly' : 'Yearly'}
-            </button>
-          ))}
+        <h1 className="text-center font-serif text-4xl md:text-5xl">{subscribed ? 'Your plan' : 'Choose your plan'}</h1>
+        <p className="mx-auto mt-3 max-w-xl text-center text-muted-foreground">
+          {subscribed
+            ? 'Every plan includes your author website. The style decides how it looks; yearly plans add unlimited books.'
+            : 'Your details are saved. Pick the look you love and start your free trial - your website is built right after.'}
+        </p>
+
+        {subscribed && (
+          <div className="mx-auto mt-8 flex max-w-2xl flex-wrap items-center justify-between gap-4 rounded-2xl border border-primary/30 bg-white p-5 shadow-sm">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-wider text-primary">Current plan</p>
+              <p className="mt-1 font-serif text-2xl">{current.style} <span className="font-sans text-base font-semibold text-muted-foreground">· {current.label}</span></p>
+              <p className="text-sm text-muted-foreground">{current.status === 'trialing' ? 'Free trial' : current.status === 'active' ? 'Active' : current.status}{' · '}{current.interval === 'year' ? 'Unlimited books' : `Up to ${MONTHLY_BOOKS} books`}</p>
+            </div>
+            <p className="max-w-xs text-xs text-muted-foreground">To switch plan or go yearly, use <b>Switch in billing</b>. Your website, books and fans stay as they are.</p>
+          </div>
+        )}
+
+        <div className="mt-8 flex justify-center">
+          <div className="inline-flex rounded-full border border-sand bg-white p-1">
+            {['month', 'year'].map((i) => (
+              <button key={i} type="button" onClick={() => setInterval(i)} className={cn('rounded-full px-5 py-2 text-sm font-semibold transition', interval === i ? 'bg-ink text-white' : 'text-muted-foreground hover:text-foreground')}>
+                {i === 'month' ? 'Monthly' : 'Yearly'}
+                {i === 'year' && bestSaving > 0 && <span className={cn('ml-2 rounded-full px-2 py-0.5 text-[10px]', interval === i ? 'bg-white/20' : 'bg-forest/10 text-forest')}>Save {bestSaving}%</span>}
+              </button>
+            ))}
+          </div>
         </div>
+
         {error && <p className="mt-10 text-center text-red-600">Could not load plans: {error}</p>}
         {!plans && !error && <div className="mt-16 flex justify-center"><Loader2 className="size-6 animate-spin" /></div>}
-        <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+
+        <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {visible.map((p) => {
             const price = p.prices.find((x) => x.interval === interval)
-            const mine = chosen && p.style.toLowerCase() === chosen
+            const meta = styleMeta(p.style)
+            const isCurrent = subscribed && current.planId === p.id && current.interval === interval
+            const highlight = isCurrent || (!subscribed && chosen && p.style.toLowerCase() === chosen)
+            const extra = (p.includes ?? []).length - 5
             return (
-              <div key={p.id} className={cn('flex flex-col rounded-3xl border bg-white p-6 shadow-sm', mine ? 'border-primary ring-2 ring-primary/30' : 'border-sand')}>
-                {mine && <span className="mb-2 w-fit rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">Your chosen style</span>}
-                <h2 className="font-serif text-2xl">{p.style}</h2>
-                <p className="mt-1 text-3xl font-bold">{price.label}</p>
-                {p.trialDays > 0 && <p className="mt-1 text-sm text-muted-foreground"><Check className="mr-1 inline size-4 text-forest" />{p.trialDays}-day free trial</p>}
-                {p.description && <p className="mt-3 flex-1 text-sm text-muted-foreground">{p.description}</p>}
-                {price.paymentUrl
-                  ? <Button asChild className="mt-5"><a href={price.paymentUrl}>Choose {p.style}</a></Button>
-                  : <Button disabled className="mt-5">Coming soon</Button>}
+              <div key={p.id} className={cn('group flex flex-col overflow-hidden rounded-3xl border bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-xl', highlight ? 'border-primary ring-2 ring-primary/30' : 'border-sand')}>
+                <button type="button" onClick={() => setPreview(p)} className="relative block aspect-[3/2] overflow-hidden bg-secondary text-left" aria-label={`Preview the ${p.style} website`}>
+                  {meta?.img && <img src={meta.img} alt="" loading="lazy" className="size-full object-cover object-top transition-transform duration-700 group-hover:scale-105" />}
+                  <span className="absolute inset-0 flex items-center justify-center bg-ink/0 opacity-0 transition group-hover:bg-ink/35 group-hover:opacity-100"><span className="inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-2 text-sm font-semibold"><Eye className="size-4" />Preview website</span></span>
+                  {highlight && <span className="absolute left-3 top-3 rounded-full bg-primary px-3 py-1 text-xs font-semibold text-white shadow">{isCurrent ? 'Current plan' : 'Your chosen style'}</span>}
+                </button>
+                <div className="flex flex-1 flex-col p-6">
+                  <div className="flex items-baseline justify-between gap-2">
+                    <h2 className="font-serif text-2xl">{p.style}</h2>
+                    {meta && <span className="text-xs text-muted-foreground">{meta.blurb}</span>}
+                  </div>
+                  <p className="mt-2 text-3xl font-bold">{price.label.split('/')[0]}<span className="text-base font-medium text-muted-foreground">/{interval === 'year' ? 'year' : 'month'}</span></p>
+                  {interval === 'year' && savings(p) > 0 && <p className="text-xs font-semibold text-forest">Save {savings(p)}% vs monthly</p>}
+                  {p.trialDays > 0 && <p className="mt-1 text-sm text-muted-foreground">{p.trialDays}-day free trial</p>}
+                  {p.description && <p className="mt-3 text-sm text-muted-foreground">{p.description}</p>}
+                  <ul className="mt-4 flex-1 space-y-2 border-t border-sand pt-4 text-sm">
+                    <li className="flex gap-2 font-semibold"><BookOpen className="mt-0.5 size-4 shrink-0 text-primary" />{interval === 'year' ? 'Unlimited books' : `Up to ${MONTHLY_BOOKS} books`}</li>
+                    {(p.includes ?? []).slice(0, 5).map((f) => <li key={f} className="flex gap-2"><Check className="mt-0.5 size-4 shrink-0 text-forest" />{f}</li>)}
+                    {extra > 0 && <li><button type="button" onClick={() => setPreview(p)} className="text-xs font-semibold text-primary hover:underline">+ {extra} more</button></li>}
+                  </ul>
+                  <div className="mt-5 grid gap-2">
+                    {actionFor(p, price)}
+                    <button type="button" onClick={() => setPreview(p)} className="text-sm font-semibold text-muted-foreground hover:text-foreground">Preview website</button>
+                  </div>
+                </div>
               </div>
             )
           })}
         </div>
-        <p className="mt-10 text-center text-sm text-muted-foreground">Already paid? <Link className="underline" to="/building">See your build progress</Link></p>
+        {!subscribed && <p className="mt-10 text-center text-sm text-muted-foreground">Already paid? <Link className="underline" to="/building">See your build progress</Link></p>}
       </main>
       <GsFooter />
+      {preview && (
+        <Preview
+          plan={preview}
+          interval={interval}
+          onClose={() => setPreview(null)}
+          action={<div className="min-w-[200px]">{actionFor(preview, preview.prices.find((x) => x.interval === interval) ?? preview.prices[0], true)}</div>}
+        />
+      )}
     </div>
   )
 }
