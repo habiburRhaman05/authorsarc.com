@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
-import { Globe, Loader2, LogOut } from 'lucide-react'
+import { Globe, Loader2, LogOut, ArrowUpRight } from 'lucide-react'
 import { cancelMySubscription, changePassword, logout } from '@/lib/api'
 import DomainConnect from './DomainConnect'
 import { trialInfo } from '@/lib/trial'
@@ -9,7 +9,7 @@ import { Panel, PanelHead } from '../parts'
 
 const BILLING = { trial: 'Free trial', active: 'Active', cancelled: 'Cancelled', pending: 'Waiting for payment' }
 
-export default function Account({ user, billing, plan, domain, onChanged }) {
+export default function Account({ user, billing, plan, style, upgradeUrl, domain, onChanged }) {
   const navigate = useNavigate()
   const [cur, setCur] = useState('')
   const [next, setNext] = useState('')
@@ -45,6 +45,7 @@ export default function Account({ user, billing, plan, domain, onChanged }) {
         <PanelHead title="Account" desc="Your login and plan" />
         <dl className="mt-4 space-y-3 text-sm">
           <div className="flex justify-between gap-3"><dt className="text-muted-foreground">Email</dt><dd className="font-medium">{user?.email}</dd></div>
+          <div className="flex justify-between gap-3"><dt className="text-muted-foreground">Website style</dt><dd className="font-medium capitalize">{style || '-'}</dd></div>
           <div className="flex justify-between gap-3"><dt className="text-muted-foreground">Plan</dt><dd className="font-medium">{plan ? `${plan.style} · ${plan.interval === 'year' ? 'Yearly' : 'Monthly'}` : '-'}</dd></div>
           {plan && <div className="flex justify-between gap-3"><dt className="text-muted-foreground">Price</dt><dd className="font-medium">{plan.label}</dd></div>}
           {billing && <div className="flex justify-between gap-3"><dt className="text-muted-foreground">Status</dt><dd className="font-medium">{BILLING[billing.status] ?? billing.status}</dd></div>}
@@ -73,13 +74,16 @@ export default function Account({ user, billing, plan, domain, onChanged }) {
         )}
         {billing?.status === 'cancelled' && <p className="mt-4 rounded-2xl bg-secondary p-4 text-sm">Your subscription is cancelled and your website is switched off. Pick a plan to bring it back.</p>}
         <div className="mt-4 flex flex-wrap gap-2">
-          <Link to="/choose-plan" className="inline-flex h-10 items-center rounded-full bg-primary px-5 text-sm font-semibold text-white">{billing?.status === 'cancelled' ? 'Choose a plan' : 'Change plan'}</Link>
+          {plan && upgradeUrl && billing?.status !== 'cancelled'
+            ? <a href={upgradeUrl} target="_blank" rel="noopener" className="inline-flex h-10 items-center gap-1.5 rounded-full bg-primary px-5 text-sm font-semibold text-white">Change plan<ArrowUpRight className="size-4" /></a>
+            : <Link to="/choose-plan" className="inline-flex h-10 items-center rounded-full bg-primary px-5 text-sm font-semibold text-white">{billing?.status === 'cancelled' ? 'Choose a plan' : 'Change plan'}</Link>}
           {billing?.status !== 'cancelled' && !confirming && <button type="button" onClick={() => setConfirming(true)} className="inline-flex h-10 items-center rounded-full border border-sand px-5 text-sm font-semibold text-destructive">Cancel subscription</button>}
         </div>
         {confirming && (
           <div className="mt-4 rounded-2xl border border-destructive/30 p-4 text-sm">
             <p className="font-semibold">Cancel your subscription?</p>
             <p className="mt-1 text-muted-foreground">Your website is switched off straight away. You can come back any time by choosing a plan.</p>
+            <p className="mt-2 rounded-xl bg-secondary p-3 text-xs text-muted-foreground"><b className="text-foreground">Billing:</b> to stop future charges, also cancel in your billing page{upgradeUrl ? <> - <a href={upgradeUrl} target="_blank" rel="noopener" className="font-semibold text-primary underline">open billing</a>, then choose "Want to modify / cancel the subscription?"</> : '.'}</p>
             <div className="mt-3 flex gap-2">
               <button type="button" disabled={busy} onClick={onCancel} className="inline-flex h-9 items-center gap-2 rounded-full bg-destructive px-4 text-sm font-semibold text-white disabled:opacity-60">{busy && <Loader2 className="size-4 animate-spin" />}Yes, cancel</button>
               <button type="button" onClick={() => setConfirming(false)} className="inline-flex h-9 items-center rounded-full border border-sand px-4 text-sm font-semibold">Keep my website</button>

@@ -38,7 +38,7 @@ function Sidebar({ cur, go, data, onNavigate, onLogout }) {
             <p className="truncate text-sm font-semibold">{name}</p>
             <p className={cn('flex items-center gap-1.5 text-[11px]', data?.site.ready ? 'text-emerald-700' : 'text-amber-700')}>
               <span className={cn('size-1.5 rounded-full', data?.site.ready ? 'animate-pulse bg-emerald-500' : 'bg-amber-500')} />
-              {data?.site.ready ? 'Live' : 'Building'}{data?.profile.style ? ` · ${data.profile.style}` : ''}
+              {data?.site.ready ? 'Live' : 'Building'}{data?.plan ? ` · ${data.plan.style} ${data.plan.interval === 'year' ? 'yearly' : 'monthly'}` : ''}
             </p>
           </div>
         </div>
@@ -153,7 +153,7 @@ function AuthorDashboard() {
                 {cur === 'website' && <WebsiteEditor />}
                 {cur === 'fans' && <LiveFans query={query} setQuery={setQuery} />}
                 {cur === 'books' && <LiveBooks books={data.books} limit={data.bookLimit ?? 3} interval={data.billing.interval} addOpen={addOpen} setAddOpen={setAddOpen} reload={load} />}
-                {cur === 'account' && <Account user={auth?.user} billing={data.billing} plan={data.plan} domain={data.domain} onChanged={load} />}
+                {cur === 'account' && <Account user={auth?.user} billing={data.billing} plan={data.plan} style={data.profile.style} upgradeUrl={data.upgradeUrl} domain={data.domain} onChanged={load} />}
               </div>
             )}
           </div>
