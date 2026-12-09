@@ -24,6 +24,11 @@ async function req(path, { method = 'GET', body, auth = false, form } = {}) {
   try { data = await res.json() } catch { /* no body */ }
   if (!res.ok) {
     if (auth && res.status === 401) clearAuth()
+    // Subscription cancelled: the dashboard is closed. Sign out and explain on the login page.
+    if (auth && res.status === 403 && data?.cancelled) {
+      clearAuth()
+      if (!window.location.pathname.startsWith('/login')) window.location.assign('/login?cancelled=1')
+    }
     const e = new Error(data?.error || `Request failed (${res.status})`)
     e.data = data
     e.status = res.status
@@ -72,6 +77,10 @@ export const myOverview = () => req('/api/me/overview', { auth: true })
 export const mySite = () => req('/api/me/site', { auth: true })
 export const saveMySite = (values) => req('/api/me/site', { method: 'PUT', auth: true, body: { values } })
 export const myFans = (page = 1, q = '') => req(`/api/me/fans?page=${page}${q ? `&q=${encodeURIComponent(q)}` : ''}`, { auth: true })
+export const myConversations = (q = '') => req(`/api/me/conversations${q ? `?q=${encodeURIComponent(q)}` : ''}`, { auth: true })
+export const myConversation = (id) => req(`/api/me/conversations/${encodeURIComponent(id)}`, { auth: true })
+export const replyConversation = (id, message) => req(`/api/me/conversations/${encodeURIComponent(id)}/reply`, { method: 'POST', auth: true, body: { message } })
+export const joinNewsletter = (name, email) => req('/api/newsletter', { method: 'POST', body: { name, email } })
 export const cancelMySubscription = () => req('/api/me/cancel', { method: 'POST', auth: true })
 export const saveMyDomain = (domain) => req('/api/me/domain', { method: 'PUT', auth: true, body: { domain } })
 export const addBook = (book) => req('/api/me/books', { method: 'POST', auth: true, body: book })

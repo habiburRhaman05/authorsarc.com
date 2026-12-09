@@ -129,6 +129,7 @@ export default function Login() {
                 </div>
               </div>
 
+              {params.get('cancelled') === '1' && !error && <p role="status" className="rounded-xl border border-sand bg-paper px-4 py-3 text-sm text-ink">Your AuthorsARC subscription has been cancelled, so your dashboard is closed. Want to come back? Email <a className="font-semibold text-rust underline" href="mailto:plottwist@authorsarc.com">plottwist@authorsarc.com</a>.</p>}
               {error && <p role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p>}
 
               <button type="submit" disabled={busy} className="btn-gold flex w-full items-center justify-center gap-2 rounded-xl px-5 py-3.5 text-sm font-semibold disabled:opacity-70">

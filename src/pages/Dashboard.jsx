@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom'
-import { ArrowLeft, BookOpen, ChevronRight, CreditCard, ExternalLink, Globe, LayoutDashboard, LifeBuoy, Loader2, LogOut, Menu, Plus, Settings2, Users, X, PanelLeftClose, PanelLeftOpen } from 'lucide-react'
+import { ArrowLeft, BookOpen, ChevronRight, CreditCard, ExternalLink, Globe, LayoutDashboard, LifeBuoy, MessagesSquare, Loader2, LogOut, Menu, Plus, Settings2, Users, X, PanelLeftClose, PanelLeftOpen } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { LOGO } from '@/components/getstarted/Chrome'
 import Building from '@/pages/Building'
 import LiveOverview from '@/components/dashboard/live/LiveOverview'
 import WebsiteEditor from '@/components/dashboard/live/WebsiteEditor'
 import LiveFans from '@/components/dashboard/live/LiveFans'
+import LiveConversations from '@/components/dashboard/live/LiveConversations'
 import LiveBooks from '@/components/dashboard/live/LiveBooks'
 import Account from '@/components/dashboard/live/Account'
 import { trialInfo } from '@/lib/trial'
@@ -17,6 +18,7 @@ const TABS = [
   ['overview', LayoutDashboard, 'Overview', 'Your website, books and readers at a glance.'],
   ['website', Globe, 'Website', 'Change any text on your site, then save - it goes live right away.'],
   ['fans', Users, 'Fans', 'Everyone who joined your reader list.'],
+  ['conversations', MessagesSquare, 'Conversations', 'Messages from your readers. Read and reply here.'],
   ['books', BookOpen, 'Books', 'Your catalog.'],
   ['account', Settings2, 'Account', 'Login and plan.'],
 ]
@@ -152,6 +154,7 @@ function AuthorDashboard() {
                 {cur === 'overview' && <LiveOverview data={data} fansTotal={fansTotal} goTo={go} />}
                 {cur === 'website' && <WebsiteEditor />}
                 {cur === 'fans' && <LiveFans query={query} setQuery={setQuery} />}
+                {cur === 'conversations' && <LiveConversations />}
                 {cur === 'books' && <LiveBooks books={data.books} limit={data.bookLimit ?? 3} interval={data.billing.interval} addOpen={addOpen} setAddOpen={setAddOpen} reload={load} />}
                 {cur === 'account' && <Account user={auth?.user} billing={data.billing} plan={data.plan} style={data.profile.style} upgradeUrl={data.upgradeUrl} domain={data.domain} onChanged={load} />}
               </div>
