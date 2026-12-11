@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 600">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#2f4a3a"/><stop offset=".55" stop-color="#3f5b45"/><stop offset="1" stop-color="#5a3e2b"/></linearGradient>
+  </defs>
+  <rect width="400" height="600" fill="url(#bg)"/>
+  <g fill="none" stroke="#e7b44a" stroke-linecap="round">
+    <path d="M200 330V170" stroke-width="5"/>
+    <path d="M200 240c-30-12-52-36-58-70M200 210c28-10 48-30 56-62M200 272c-22-6-40-18-50-40" stroke-width="3"/>
+    <path d="M200 330c-20 40-60 60-110 76M200 330c18 44 58 66 112 80M200 330c-4 50-24 90-56 130M200 330c6 52 30 96 66 136M200 330v170" stroke-width="2.5" opacity=".75"/>
+  </g>
+  <g fill="#e7b44a" opacity=".9"><ellipse cx="140" cy="168" rx="12" ry="6" transform="rotate(-40 140 168)"/><ellipse cx="258" cy="146" rx="12" ry="6" transform="rotate(35 258 146)"/><ellipse cx="148" cy="230" rx="10" ry="5" transform="rotate(-20 148 230)"/><ellipse cx="200" cy="164" rx="10" ry="6"/></g>
+  <path d="M60 330h280" stroke="#f3e6cc" stroke-width="1" opacity=".5"/>
+  <text x="200" y="78" fill="#f3e6cc" font-family="Georgia,serif" font-size="12" letter-spacing="5" text-anchor="middle">A MEMOIR</text>
+  <text x="200" y="118" fill="#fff6e3" font-family="Georgia,serif" font-size="38" text-anchor="middle">STRONG ROOTS</text>
+  <text x="200" y="552" fill="#fff6e3" font-family="Georgia,serif" font-size="18" letter-spacing="3" text-anchor="middle">MAYA ELLIS</text>
+</svg>

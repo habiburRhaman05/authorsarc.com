@@ -81,6 +81,7 @@ export const myConversations = (q = '') => req(`/api/me/conversations${q ? `?q=$
 export const myConversation = (id) => req(`/api/me/conversations/${encodeURIComponent(id)}`, { auth: true })
 export const replyConversation = (id, message) => req(`/api/me/conversations/${encodeURIComponent(id)}/reply`, { method: 'POST', auth: true, body: { message } })
 export const joinNewsletter = (name, email) => req('/api/newsletter', { method: 'POST', body: { name, email } })
+export const sendContactMessage = (data) => req('/api/contact', { method: 'POST', body: data })
 export const cancelMySubscription = () => req('/api/me/cancel', { method: 'POST', auth: true })
 export const saveMyDomain = (domain) => req('/api/me/domain', { method: 'PUT', auth: true, body: { domain } })
 export const addBook = (book) => req('/api/me/books', { method: 'POST', auth: true, body: book })

@@ -2,8 +2,8 @@ import { useEffect, useState } from 'react'
 import { Link, NavLink } from 'react-router-dom'
 import { ArrowRight, Menu, X } from 'lucide-react'
 import { cn } from '@/lib/utils'
-import SocialLinks from '@/components/SocialLinks'
 import { getAuth } from '@/lib/api'
+import Footer from '@/components/Footer'
 
 export const LOGO = 'https://assets.cdn.filesafe.space/LtcjOt33PCXFEbu8fs7a/media/6ac84b63195f9172ed0210d0.png'
 
@@ -40,8 +40,8 @@ export function SiteHeader({ overlay = false, shadow = true }) {
           scrolled ? 'border-sand' : 'border-white/70',
           shadow && (scrolled ? 'shadow-[0_18px_45px_-20px_rgba(11,20,38,.35)]' : 'shadow-[0_8px_30px_-16px_rgba(11,20,38,.25)]'),
         )}>
-          <Link to="/" aria-label="AuthorsARC home"><img src={LOGO} alt="AuthorsARC" className="h-8 w-auto md:h-9" /></Link>
-          <nav className="hidden items-center gap-8 text-[13px] font-medium text-ink/70 lg:flex">
+          <Link to="/" aria-label="AuthorsARC home"><img src={LOGO} alt="AuthorsARC" className="h-9 w-auto md:h-11" /></Link>
+          <nav className="hidden items-center gap-7 font-serif text-[15px] font-medium text-ink/80 lg:flex">
             {nav.map(([t, h]) => <NavLink key={t} to={h} end className={linkCls}>{t}</NavLink>)}
           </nav>
           <div className="flex items-center gap-1">
@@ -72,38 +72,7 @@ export function SiteHeader({ overlay = false, shadow = true }) {
 // Kept so existing imports keep working.
 export const GsHeader = SiteHeader
 
+// Every page uses the one dark footer (styled like authorsarc.com).
 export function GsFooter() {
-  return (
-    <footer className="relative mt-24 overflow-hidden bg-ink text-white/70">
-      <div className="pointer-events-none absolute -bottom-40 left-1/2 h-80 w-[700px] -translate-x-1/2 rounded-full bg-rust/25 blur-[110px]" />
-      <div className="relative mx-auto grid max-w-6xl gap-10 px-6 pb-10 pt-16 md:grid-cols-12">
-        <div className="md:col-span-5">
-          <Link to="/" className="inline-block" aria-label="AuthorsARC home"><img src={LOGO} alt="AuthorsARC" className="h-10 w-auto" style={{ filter: 'brightness(0) invert(1)' }} /></Link>
-          <p className="mt-5 font-serif text-xl leading-snug text-white">You wrote the book.<br />We help with what comes next.</p>
-          <p className="mt-3 max-w-sm text-sm leading-relaxed">A simple author home that grows with you through every chapter of your author journey (ARC).</p>
-          <SocialLinks className="mt-6" />
-        </div>
-        <div className="md:col-span-3">
-          <h4 className="mb-4 text-[11px] font-semibold uppercase tracking-[.2em] text-gold">Explore</h4>
-          <nav className="flex flex-col gap-2.5 text-sm">
-            {[['Home', '/'], ['How It Works', '/how-it-works'], ['Author Websites', '/#features'], ['Website Styles', '/#styles-slider'], ['Pricing', '/pricing'], ['Our Story', '/our-story'], ['FAQ', '/pricing#faq']].map(([t, h]) => (
-              <a key={t} href={h} className="transition hover:translate-x-1 hover:text-white">{t}</a>
-            ))}
-          </nav>
-        </div>
-        <div className="md:col-span-4">
-          <h4 className="mb-4 text-[11px] font-semibold uppercase tracking-[.2em] text-gold">AuthorsARC</h4>
-          <nav className="flex flex-col gap-2.5 text-sm">
-            {['Contact', 'Publishing Services', 'Marketing', 'Services', 'Resources'].map((t) => <a key={t} href={t === 'Contact' ? '/contact' : 'mailto:plottwist@authorsarc.com'} className="transition hover:translate-x-1 hover:text-white">{t}</a>)}
-          </nav>
-          <h4 className="mb-2 mt-7 text-[11px] font-semibold uppercase tracking-[.2em] text-gold">Contact</h4>
-          <a href="mailto:plottwist@authorsarc.com" className="font-medium text-white hover:text-gold">plottwist@authorsarc.com</a>
-        </div>
-      </div>
-      <div className="relative mx-auto flex max-w-6xl flex-col justify-between gap-3 border-t border-white/10 px-6 py-6 text-xs sm:flex-row">
-        <p>© 2026 AuthorsARC Inc. All rights reserved.</p>
-        <p className="flex gap-4"><a href="#" className="hover:text-white">Terms of Service</a><span className="text-white/20">|</span><a href="/privacy-policy" className="hover:text-white">Privacy Policy</a></p>
-      </div>
-    </footer>
-  )
+  return <Footer />
 }

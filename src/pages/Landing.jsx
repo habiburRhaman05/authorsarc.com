@@ -2,34 +2,9 @@ import { useEffect } from 'react'
 
 import { SiteHeader } from '@/components/getstarted/Chrome'
 
-import Hero from '@/components/Hero'
-
-import Marquee from '@/components/Marquee'
-
-import Stats from '@/components/Stats'
-
+import AriaHero from '@/components/home/AriaHero'
+import { JoinTheArc, NobodyTellsYou, FirstStep, MoreThanWebsite, WarmReviews, FoundationPricing, WhyWeExist, AriaFaq, ClosingCta } from '@/components/home/Sections'
 import Templates from '@/components/Templates'
-
-import Features from '@/components/Features'
-
-import HowItWorks from '@/components/HowItWorks'
-
-import Dashboard from '@/components/Dashboard'
-
-import Gallery from '@/components/Gallery'
-
-import Founder from '@/components/Founder'
-
-import Reviews from '@/components/Reviews'
-
-import Pricing from '@/components/Pricing'
-
-import Faq from '@/components/Faq'
-
-import FinalCta from '@/components/FinalCta'
-
-import Newsletter from '@/components/Newsletter'
-
 import Footer from '@/components/Footer'
 
 
@@ -139,35 +114,17 @@ export default function Landing() {
       <SiteHeader overlay />
 
       <main id="top">
-
-        <Hero />
-
-        <Marquee />
-
-        <Stats />
-
+        <AriaHero />
+        <JoinTheArc />
+        <NobodyTellsYou />
+        <FirstStep />
         <Templates />
-
-        <Features />
-
-        <HowItWorks />
-
-        <Dashboard />
-
-        {/* <Gallery /> */}
-
-        <Founder />
-
-        <Reviews />
-
-        <Pricing />
-
-        <Faq />
-
-        <FinalCta />
-
-        <Newsletter />
-
+        <MoreThanWebsite />
+        <WarmReviews />
+        <FoundationPricing />
+        <WhyWeExist />
+        <AriaFaq />
+        <ClosingCta />
       </main>
 
       <Footer />

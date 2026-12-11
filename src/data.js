@@ -79,10 +79,10 @@ export const reviews = [
 ]
 // ---------- Hero corner book cover artwork ----------
 export const heroBooks = [
-  { src: '/books/the-quiet-coast.svg', w: 215, ry: 24, rx: 6, pos: 'left-[1.5%] top-[15%]', bd: '0s' },
-  { src: '/books/fourth-wing.jpg', w: 225, ry: -24, rx: 6, pos: 'right-[1.5%] top-[13%]', bd: '-1.6s' },
-  { src: '/books/beyond-the-amber-sky.svg', w: 190, ry: 20, rx: -4, pos: 'left-[3%] bottom-[8%]', bd: '-3.2s' },
-  { src: '/books/seven-husbands.jpg', w: 195, ry: -20, rx: -4, pos: 'right-[3%] bottom-[8%]', bd: '-4.8s' },
+  { src: '/books/the-quiet-coast.svg', w: 170, ry: 24, rx: 6, pos: 'left-[3%] top-[8%]', bd: '0s' },
+  { src: '/books/brighter-drafts.svg', w: 175, ry: -24, rx: 6, pos: 'right-[3%] top-[7%]', bd: '-1.6s' },
+  { src: '/books/beyond-the-amber-sky.svg', w: 140, ry: 20, rx: -4, pos: 'left-[7%] top-[31%]', bd: '-3.2s' },
+  { src: '/books/strong-roots.svg', w: 145, ry: -20, rx: -4, pos: 'right-[7%] top-[31%]', bd: '-4.8s' },
 ]
 
 // ---------- Get-started: website style picker ----------

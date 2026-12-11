@@ -142,12 +142,12 @@ export default function Templates() {
   const x = X[selectedStyle]
 
   return (
-    <section id="styles-slider" className="relative bg-paper pt-8 pb-28 px-6 overflow-hidden">
+    <section id="styles-slider" className="relative bg-[#F2EADD] pt-20 pb-28 px-6 overflow-hidden">
       <div className="max-w-6xl mx-auto">
         <div className="text-center max-w-4xl mx-auto mb-12 reveal">
-          <span className="font-mono text-[11px] uppercase tracking-[.2em] text-rust">Website styles · 5 live templates</span>
-          <h2 className="font-serif text-4xl md:text-6xl tracking-tight mt-3 font-light" style={{ textWrap: 'balance' }}>Five designer-made templates, <span className="text-rust">one for every genre you write.</span></h2>
-          <p className="text-stone-600 mt-5 text-lg leading-relaxed max-w-3xl mx-auto">From timeless literary fiction to bold fantasy and quiet memoir, every AuthorsARC template is built around your book - big cover, buy buttons, author bio and reader signup. These are the real, live templates, so scroll inside the centre window and explore exactly what your readers will see.</p>
+          <span className="text-[14px] font-bold uppercase tracking-[3px] text-rust md:text-[19px]">Make it yours</span>
+          <h2 className="font-serif text-[38px] md:text-[56px] lg:text-[72px] leading-[1.15] mt-2 font-semibold text-ink" style={{ textWrap: 'balance' }}>Choose a look that feels like you.</h2>
+          <p className="text-ink mt-4 text-[17px] md:text-[20px] leading-[1.5] max-w-3xl mx-auto">Start with one of our professionally designed author styles. You bring the books and your story. AuthorsARC takes care of the rest.</p>
           <div className="mt-6 flex flex-wrap justify-center gap-2.5 text-[13px] font-medium text-stone-700">
             {['Live & interactive', 'Fully responsive', 'Switch styles anytime', 'Free setup & hosting'].map((t) => (
               <span key={t} className="inline-flex items-center gap-1.5 rounded-full border border-sand bg-white px-3.5 py-1.5"><span className="material-symbols-outlined text-rust text-[16px]">check_circle</span>{t}</span>
@@ -160,19 +160,19 @@ export default function Templates() {
         {/* style details */}
         <div className="mt-16 grid lg:grid-cols-3 gap-5 max-w-5xl mx-auto">
           <div className="card spot p-7 reveal">
-            <span className="font-mono text-[11px] uppercase tracking-widest text-rust">Best for</span>
-            <h4 className="font-serif text-2xl mt-2 leading-snug">{x.best}</h4>
-            <p className="text-sm text-stone-600 mt-2 leading-relaxed">{x.sub}</p>
+            <span className="text-[12px] font-semibold uppercase tracking-[.16em] text-rust">Best for</span>
+            <h4 className="font-serif text-2xl font-semibold mt-2 leading-snug">{x.best}</h4>
+            <p className="text-sm text-ink/60 mt-2 leading-relaxed">{x.sub}</p>
           </div>
           <div className="card spot p-7 reveal" style={{ '--d': '.1s' }}>
-            <span className="font-mono text-[11px] uppercase tracking-widest text-rust">Colour palette</span>
+            <span className="text-[12px] font-semibold uppercase tracking-[.16em] text-rust">Colour palette</span>
             <div className="flex gap-3 mt-4">
               {x.pal.map((c) => <span key={c} className="w-12 h-12 rounded-full border border-stone-200 shadow-inner" style={{ background: c }} />)}
             </div>
-            <p className="text-sm text-stone-600 mt-4 leading-relaxed">{x.palSub}</p>
+            <p className="text-sm text-ink/60 mt-4 leading-relaxed">{x.palSub}</p>
           </div>
           <div className="card spot p-7 reveal" style={{ '--d': '.2s' }}>
-            <span className="font-mono text-[11px] uppercase tracking-widest text-rust">Signature touches</span>
+            <span className="text-[12px] font-semibold uppercase tracking-[.16em] text-rust">Signature touches</span>
             <ul className="mt-3 space-y-2.5 text-sm text-stone-700">
               {x.traits.map((t) => <li key={t} className="flex items-center gap-2.5"><span className="material-symbols-outlined text-forest text-[18px]">check_circle</span>{t}</li>)}
             </ul>
@@ -181,14 +181,14 @@ export default function Templates() {
 
         {/* every style includes */}
         <div className="mt-20 text-center max-w-2xl mx-auto reveal">
-          <h3 className="font-serif text-3xl md:text-4xl tracking-tight font-light">Every style includes <span className="text-rust">everything.</span></h3>
-          <p className="text-stone-600 mt-3">Switch looks any time - your books, bio and readers move with you.</p>
+          <h3 className="font-serif text-3xl md:text-[40px] font-semibold">Every style includes <span className="text-rust">everything.</span></h3>
+          <p className="text-ink/60 mt-3">Switch looks any time - your books, bio and readers move with you.</p>
         </div>
         <div className="mt-10 grid sm:grid-cols-2 lg:grid-cols-3 gap-4 max-w-5xl mx-auto">
           {featureCards.map(([icon, title, text, delay]) => (
             <div key={title} className="card spot p-5 flex gap-4 reveal" style={{ '--d': delay }}>
               <span className="shrink-0 w-11 h-11 rounded-xl bg-forest text-gold grid place-items-center"><span className="material-symbols-outlined">{icon}</span></span>
-              <div><h5 className="font-semibold text-sm">{title}</h5><p className="text-xs text-stone-600 mt-1">{text}</p></div>
+              <div><h5 className="font-semibold text-sm">{title}</h5><p className="text-xs text-ink/60 mt-1">{text}</p></div>
             </div>
           ))}
         </div>

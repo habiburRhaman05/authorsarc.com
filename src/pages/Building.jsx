@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { BookOpen, CheckCircle2, Circle, LoaderCircle } from 'lucide-react'
+import { CheckCircle2, Circle, LoaderCircle } from 'lucide-react'
 import { buildStatus, getSession, setSession } from '@/lib/api'
+import { AriaFrame, AriaSays, Eyebrow } from '@/components/home/Brand'
 
 export default function Building({ onReady }) {
   const [params] = useSearchParams()
@@ -32,39 +33,43 @@ export default function Building({ onReady }) {
   }, [email])
 
   if (!email) return (
-    <main className="grid min-h-screen place-items-center bg-ink px-6 text-center text-white">
-      <div><p>We could not find your sign-up.</p><Link className="mt-4 inline-block underline" to="/get-started">Start here</Link></div>
+    <main className="grid min-h-screen place-items-center bg-paper px-6 text-center text-ink">
+      <div><p className="font-serif text-[24px] font-semibold">We could not find your sign-up.</p><Link className="mt-4 inline-block font-serif font-semibold text-rust underline" to="/get-started">Start here</Link></div>
     </main>
   )
 
   const ready = s?.stage === 'ready'
-  const title = ready ? 'Your website is ready' : s?.stage === 'waiting_payment' ? 'Waiting for your payment' : s?.stage === 'error' ? 'We hit a snag' : 'Building your author website'
+  const title = ready ? 'Your website is ready' : s?.stage === 'waiting_payment' ? 'Waiting for your payment' : s?.stage === 'error' ? 'We hit a snag' : 'Building your author home'
+  const pill = 'rounded-full px-6 py-3.5 text-center font-serif text-[16px] font-semibold transition hover:-translate-y-0.5'
   return (
-    <main className="relative grid min-h-screen place-items-center overflow-hidden bg-ink px-6 py-16 text-white">
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_45%,rgba(210,80,69,.22),transparent_48%)]" />
-      <section className="relative w-full max-w-md" role="status" aria-live="polite">
-        <span className="mx-auto grid size-16 place-items-center rounded-2xl border border-white/15 bg-white/10"><BookOpen className="size-7 text-gold" /></span>
-        <h1 className="mt-6 text-center font-serif text-4xl">{title}</h1>
-        <div className="mt-6 h-2 overflow-hidden rounded-full bg-white/10"><div className="h-full rounded-full bg-gradient-to-r from-rust to-gold transition-all duration-700" style={{ width: `${s?.percent ?? 0}%` }} /></div>
-        <ul className="mt-6 space-y-3">
-          {(s?.steps || []).map((x) => (
-            <li key={x.label} className="flex items-center gap-3 text-sm">
-              {x.done ? <CheckCircle2 className="size-5 text-gold" /> : <Circle className="size-5 text-white/30" />}
-              <span className={x.done ? 'text-white' : 'text-white/55'}>{x.label}</span>
-            </li>
-          ))}
-        </ul>
-        {s?.stage === 'waiting_payment' && <p className="mt-6 text-center text-sm text-white/65">Haven't paid yet? <Link className="underline" to="/choose-plan">Choose a plan</Link></p>}
-        {s?.stage === 'building' && <p className="mt-6 flex items-center justify-center gap-2 text-xs text-white/50"><LoaderCircle className="size-4 animate-spin text-gold" />This usually takes a few minutes. You can keep this page open.</p>}
-        {s?.stage === 'error' && <p className="mt-6 text-center text-sm text-white/65">Our team has been notified. Email plottwist@authorsarc.com if this persists.</p>}
-        {err && <p className="mt-4 text-center text-xs text-white/50">Reconnecting…</p>}
-        {ready && (
-          <div className="mt-8 flex flex-col gap-3">
-            {s.previewUrl && <a href={s.previewUrl} className="rounded-xl bg-white px-5 py-3 text-center font-semibold text-ink">View my website</a>}
-            <Link to="/set-password" className="rounded-xl border border-white/25 px-5 py-3 text-center">Create my login &amp; edit my website</Link>
-          </div>
-        )}
-      </section>
+    <main className="min-h-screen bg-paper px-5 py-16 text-ink md:py-24">
+      <div className="mx-auto grid max-w-5xl items-center gap-12 md:grid-cols-2">
+        <AriaFrame src={ready ? '/aria/hiw-4.webp' : '/aria/hiw-3.webp'} alt="Aria building your author website" className="!opacity-100 !transform-none mx-auto w-full max-w-[420px]" bare />
+        <section className="w-full" role="status" aria-live="polite">
+          <Eyebrow>{ready ? 'Chapter four · Go live' : 'Chapter three · We build'}</Eyebrow>
+          <h1 className="mt-2 font-serif text-[36px] font-semibold leading-tight md:text-[46px]">{title}</h1>
+          <AriaSays className="mt-3">{ready ? 'One last proofread. Authors love those, right?' : 'You write books. I’ll wrestle with the website.'}</AriaSays>
+          <div className="mt-6 h-2.5 overflow-hidden rounded-full bg-[#EDE6DA]"><div className="h-full rounded-full bg-rust transition-all duration-700" style={{ width: `${s?.percent ?? 0}%` }} /></div>
+          <ul className="mt-6 space-y-3">
+            {(s?.steps || []).map((x) => (
+              <li key={x.label} className="flex items-center gap-3 text-[17px]">
+                {x.done ? <CheckCircle2 className="size-5 text-rust" /> : <Circle className="size-5 text-ink/25" />}
+                <span className={x.done ? 'text-ink' : 'text-[#6D7078]'}>{x.label}</span>
+              </li>
+            ))}
+          </ul>
+          {s?.stage === 'waiting_payment' && <p className="mt-6 text-[16px] text-[#6D7078]">Haven't paid yet? <Link className="font-semibold text-rust underline" to="/choose-plan">Choose a plan</Link></p>}
+          {s?.stage === 'building' && <p className="mt-6 flex items-center gap-2 text-[15px] text-[#6D7078]"><LoaderCircle className="size-4 animate-spin text-rust" />This usually takes a few minutes. You can keep this page open.</p>}
+          {s?.stage === 'error' && <p className="mt-6 text-[16px] text-[#6D7078]">Our team has been notified. Email plottwist@authorsarc.com if this persists.</p>}
+          {err && <p className="mt-4 text-[14px] text-[#6D7078]">Reconnecting…</p>}
+          {ready && (
+            <div className="mt-8 flex flex-col gap-3">
+              {s.previewUrl && <a href={s.previewUrl} className={pill + ' bg-rust text-white shadow-[0_10px_24px_-12px_rgba(240,91,69,.8)] hover:bg-rustdeep'}>View my website →</a>}
+              <Link to="/set-password" className={pill + ' border border-ink text-ink hover:bg-white/70'}>Create my login &amp; edit my website</Link>
+            </div>
+          )}
+        </section>
+      </div>
     </main>
   )
 }

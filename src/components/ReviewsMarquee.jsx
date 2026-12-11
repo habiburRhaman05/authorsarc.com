@@ -9,7 +9,6 @@ function Card({ r }) {
       <figcaption className="flex items-center gap-3 mt-auto pt-4 border-t border-sand">
         <img src={avatar} alt={`${name} portrait`} loading="lazy" className="w-11 h-11 shrink-0 rounded-full border border-sand object-cover" />
         <span><b className="block text-sm text-ink">{name}</b><span className="text-xs text-stone-500">{role}</span></span>
-        <span className="ml-auto inline-flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider text-forest bg-forest/10 rounded-full px-2.5 py-1"><span className="material-symbols-outlined text-[13px]">verified</span>Verified</span>
       </figcaption>
     </figure>
   )

@@ -1,140 +1,93 @@
-import { BookOpen, Feather, KeyRound, Quote, Scale, Sparkles } from 'lucide-react'
 import { GsFooter, SiteHeader } from '@/components/getstarted/Chrome'
-import SectionCta from '@/components/SectionCta'
+import { AriaFrame, AriaSays, Body, CtaButton, Eyebrow, Hl, Lead, PageHero, TextLink, Title } from '@/components/home/Brand'
 import useReveal from '@/hooks/useReveal'
+import { cn } from '@/lib/utils'
 
-const FOUNDER_IMG = '/founder.webp'
+/* Story, wording and illustrations from authorsarc.com/our-story (the client's own page). */
+const SAND = 'bg-[#F2EADD]'
+const PATH = ['Website', 'Readers', 'Email', 'More Books', 'Publishing Help', 'Marketing Help', 'Whatever Comes Next']
 
-const CHAPTERS = [
-  {
-    no: 'Chapter one',
-    title: 'The wall every author hits',
-    text: 'You pour years into a manuscript. Then, the moment you publish, the industry expects you to become a web developer, an email marketer and a DNS expert overnight. Paul watched author after author lose months to it.',
-  },
-  {
-    no: 'Chapter two',
-    title: 'Removing the tech tax',
-    text: 'Instead of another web agency or another blank-canvas builder, Paul set out to build something made only for authors: a website built around your book, with the buy buttons, bio and reader signup already in place.',
-  },
-  {
-    no: 'Chapter three',
-    title: 'A home that grows with you',
-    text: 'Today AuthorsARC gives every author a bookstore-grade website with reader capture from day one, for less than a paperback a month. It grows with you through every chapter of your author journey: your ARC.',
-  },
-]
+function Chapter({ eyebrow, title, image, alt, caption, flip, tone, children }) {
+  return (
+    <section className={cn('px-5 py-20 md:py-28', tone)}>
+      <div className="mx-auto grid max-w-6xl items-start gap-12 md:grid-cols-[.85fr_1.15fr] md:gap-16">
+        <div className={cn('md:sticky md:top-28', flip && 'md:order-2')}>
+          <AriaFrame src={image} alt={alt} caption={caption} className="mx-auto w-full max-w-[440px]" />
+        </div>
+        <div className={flip ? 'reveal-l' : 'reveal-r'}>
+          <Eyebrow>{eyebrow}</Eyebrow>
+          <Title className="mt-2">{title}</Title>
+          <div className="mt-6 space-y-4">{children}</div>
+        </div>
+      </div>
+    </section>
+  )
+}
 
-const VALUES = [
-  [Feather, 'Authors first', 'Every decision starts with one question: does this give a writer more time to write?'],
-  [Sparkles, 'Simple over clever', 'No plugins, no code and no settings you’ll never use. Just what readers need to find and buy your book.'],
-  [KeyRound, 'You own your readers', 'Your reader list is yours. Export it any time and take it wherever you go.'],
-  [Scale, 'Fair, honest pricing', 'One clear plan, no setup fee, and you keep 100% of your royalties.'],
-]
-
-const STATS = [
-  ['10,000+', 'Authors on AuthorsARC'],
-  ['5', 'Editorial website styles'],
-  ['99.9%', 'Uptime, hosting included'],
-  ['$9.97', 'Per month, all-in'],
-]
+const List = ({ items }) => (
+  <ul className="flex flex-wrap gap-2 py-1">
+    {items.map((t) => <li key={t} className="rounded-full border border-black/15 bg-white/60 px-3.5 py-1 text-[15px] text-ink md:text-[16px]">{t}</li>)}
+  </ul>
+)
 
 export default function OurStory() {
   useReveal()
   return (
-    <div className="min-h-screen overflow-x-clip bg-paper text-foreground">
+    <div className="min-h-screen overflow-x-clip bg-paper text-ink">
       <SiteHeader />
 
-      {/* hero */}
-      <section className="relative px-6 pb-20 pt-36 text-center md:pt-44">
-        <div className="pointer-events-none absolute -left-32 -top-40 size-[520px] rounded-full bg-rust/15 blur-[120px]" />
-        <div className="pointer-events-none absolute -right-32 -top-40 size-[520px] rounded-full bg-rust/15 blur-[120px]" />
-        <div className="relative mx-auto max-w-3xl">
-          <span className="reveal inline-flex items-center gap-2 rounded-full border border-sand bg-white px-3.5 py-1.5 text-xs font-semibold text-muted-foreground shadow-sm"><BookOpen className="size-3.5 text-primary" />Our story</span>
-          <h1 className="reveal mt-5 font-serif text-[40px] leading-[1.08] tracking-tight md:text-6xl" style={{ '--d': '.05s' }}>Built by an author,<br /><span className="text-primary">for authors.</span></h1>
-          <p className="reveal mx-auto mt-5 max-w-2xl text-lg leading-relaxed text-muted-foreground" style={{ '--d': '.1s' }}>AuthorsARC started with a simple frustration: great books were going unnoticed because their authors were stuck fighting technology.</p>
-        </div>
-      </section>
+      <PageHero eyebrow="Our story" title={<>You wrote the book. We help with <Hl>what comes next.</Hl></>}>
+        <Body className="mx-auto mt-5 max-w-2xl">Meet the author who kept asking “why does this have to be this hard?”, and the guide who knows exactly what it feels like on the other side of Publish.</Body>
+      </PageHero>
 
-      {/* founder */}
-      <section className="px-6 pb-24">
-        <div className="mx-auto grid max-w-5xl items-center gap-10 md:grid-cols-12 md:gap-14">
-          <div className="reveal-l md:col-span-5">
-            <div className="relative overflow-hidden rounded-[2rem] border border-rust/15 bg-rust/[0.04] p-2 sm:p-3">
-              <img src={FOUNDER_IMG} alt="Paul Stryer, author and founder of AuthorsARC" className="aspect-[2/3] w-full object-contain drop-shadow-sm" />
-              <div className="mt-4 rounded-2xl border border-sand bg-white/95 px-5 py-4 shadow-xl backdrop-blur">
-                <p className="font-serif text-lg leading-tight">Paul Stryer</p>
-                <p className="text-xs text-muted-foreground">Author &amp; Founder of AuthorsARC</p>
-              </div>
-            </div>
-          </div>
-          <div className="reveal-r md:col-span-7">
-            <Quote className="size-10 text-primary/30" />
-            <blockquote className="mt-3 font-serif text-3xl leading-tight tracking-tight md:text-4xl">I didn’t set out to build another web agency. I wanted to eliminate the <span className="text-primary">tech tax</span> on writers.</blockquote>
-            <p className="mt-6 leading-relaxed text-muted-foreground">I’m Paul, and I’m an author too. After decades in technology, I watched fellow authors hit the same wall: you pour years into your manuscript, but the second you publish, you’re expected to be a full-stack engineer, email marketer and DNS wizard.</p>
-            <p className="mt-4 leading-relaxed text-muted-foreground">AuthorsARC gives every author a stunning, bookstore-grade website with reader capture from day one — for less than a paperback a month.</p>
-          </div>
-        </div>
-      </section>
+      <Chapter eyebrow="The author" title={<>Meet <Hl>Paul.</Hl></>} image="/aria/paul.webp" alt="Paul, author and founder of AuthorsARC" caption="This is Paul. His original career plan was rock star. Fortunately for the music industry, that didn’t work out.">
+        <Body>Paul grew up in East Tennessee and picked up a guitar around age 12. For the next fourteen years or so, the plan was pretty straightforward: <span className="font-semibold text-ink">become a rock star.</span> There was just one small problem. According to Paul, he eventually realized he wasn’t nearly as good at guitar as the plan required.</Body>
+        <Body>So sometime around age 26, he traded guitar amps for computer networks. That turned into nearly four decades in networking and technology, including decades as a network engineer, technical trainer, course developer, and problem solver for a Fortune 100 technology company.</Body>
+        <Body>Somewhere along the way, Paul developed a habit. He notices things that are harder than they should be. Then he asks:</Body>
+        <Lead className="font-serif italic">“Why does this have to be this hard?”</Lead>
+        <Body>Eventually, Paul became an author too. He wrote and published books including <em>Living the Zero Life</em>, <em>Wanderlust Diaries</em>, and <em>Where-D The Money Go</em>, helped other authors bring their own books into the world, and built NextWave AI Agency.</Body>
+        <Body>Then publishing handed him another problem. After the writing, editing, formatting, cover design and publishing, he discovered something every author eventually learns: <span className="font-semibold text-ink">publishing the book does not finish the job.</span> Suddenly the author is expected to understand:</Body>
+        <List items={['websites', 'Amazon', 'reviews', 'email', 'social media', 'marketing', 'sales', 'advertising']} />
+        <Lead>The book was finished. The author journey wasn’t.</Lead>
+        <AriaSays>Forty years of networking apparently prepared him for his true calling: arguing with book formatting and author websites.</AriaSays>
+      </Chapter>
 
-      {/* chapters */}
-      <section className="bg-sand/50 px-6 py-24">
-        <div className="mx-auto max-w-5xl">
-          <div className="reveal mx-auto max-w-2xl text-center">
-            <span className="font-mono text-[11px] font-semibold uppercase tracking-[.2em] text-primary">How we got here</span>
-            <h2 className="mt-3 font-serif text-4xl tracking-tight md:text-5xl">Every story has an arc</h2>
-          </div>
-          <ol className="relative mt-14 space-y-6 before:absolute before:bottom-6 before:left-[19px] before:top-6 before:w-px before:bg-gradient-to-b before:from-primary/50 before:via-primary/30 before:to-transparent md:before:left-1/2">
-            {CHAPTERS.map((c, i) => (
-              <li key={c.no} className={`reveal relative pl-14 md:grid md:grid-cols-2 md:gap-14 md:pl-0 ${i % 2 ? '' : 'md:[&>div]:col-start-1'}`} style={{ '--d': `${i * 0.08}s` }}>
-                <span className="absolute left-0 top-6 grid size-10 place-items-center rounded-full bg-primary text-sm font-bold text-white shadow-lg shadow-primary/30 md:left-1/2 md:-translate-x-1/2">{i + 1}</span>
-                <div className={`rounded-3xl border border-sand bg-white p-7 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-xl ${i % 2 ? 'md:col-start-2' : ''}`}>
-                  <p className="text-[11px] font-semibold uppercase tracking-[.18em] text-primary">{c.no}</p>
-                  <h3 className="mt-2 font-serif text-2xl">{c.title}</h3>
-                  <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{c.text}</p>
-                </div>
-              </li>
-            ))}
-          </ol>
-        </div>
-      </section>
+      <Chapter flip tone={SAND} eyebrow="The guide" title={<>And then there was <Hl>Aria.</Hl></>} image="/aria/aria-guide.webp" alt="Aria, the fictional AuthorsARC guide" caption="Aria is AuthorsARC’s fictional guide. Her author problems, unfortunately, are very real.">
+        <Body>AuthorsARC needed a guide. Someone who understood writers. Someone who could make complicated things feel simple. Someone patient enough for publishing and sarcastic enough to survive it.</Body>
+        <Body>Curly hair. Coral-red glasses. A pencil shoved through her bun. A love of books. Enough technology knowledge to be useful, and enough sarcasm to keep everyone honest.</Body>
+        <AriaSays>I’m just the only woman in his life who lives in the Media Library.</AriaSays>
+        <Body>But Aria is more than a mascot. She represents the author AuthorsARC was built for. She wrote the book. She edited it until commas became personal enemies. She published it. She celebrated. Then she waited for readers to magically appear. <span className="font-semibold text-ink">They did not.</span></Body>
+        <Body>Suddenly she was expected to become:</Body>
+        <List items={['a web designer', 'a marketer', 'an email strategist', 'a social media manager', 'an advertising expert', 'a salesperson', 'a part-time wizard']} />
+        <Lead><span className="font-serif">“I wrote a book!”</span> became <span className="font-serif text-rust">“Wait... now what?”</span></Lead>
+        <Body>Overwhelmed author → confident author with a foundation and a path forward. That is Aria’s ARC, and it is the same ARC AuthorsARC wants for every author who comes through the door.</Body>
+        <AriaSays>Trust me. If I had known publishing came with this many side quests, I would’ve packed snacks.</AriaSays>
+      </Chapter>
 
-      {/* values */}
-      <section className="px-6 py-24">
-        <div className="mx-auto max-w-6xl">
-          <div className="reveal mx-auto max-w-2xl text-center">
-            <span className="font-mono text-[11px] font-semibold uppercase tracking-[.2em] text-primary">What we believe</span>
-            <h2 className="mt-3 font-serif text-4xl tracking-tight md:text-5xl">The principles behind every page</h2>
-          </div>
-          <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {VALUES.map(([Icon, t, d], i) => (
-              <div key={t} className="reveal rounded-3xl border border-sand bg-white p-6 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-xl" style={{ '--d': `${i * 0.07}s` }}>
-                <span className="grid size-12 place-items-center rounded-2xl bg-ink text-white"><Icon className="size-5" /></span>
-                <h3 className="mt-5 font-semibold">{t}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{d}</p>
-              </div>
-            ))}
+      <Chapter eyebrow="The ARC" title={<>That’s where AuthorsARC <Hl>began.</Hl></>} image="/aria/arc.webp" alt="Paul and Aria, the technology and the story behind AuthorsARC" caption="Paul brought the technology. You bring the story. I mostly keep everyone from making this more complicated than it needs to be.">
+        <Body>Paul had spent decades taking complicated technology and making it easier for people to understand and use. Aria represented the author standing on the other side of Publish, wondering what in the world just happened. Somewhere between those two stories, AuthorsARC started to make sense.</Body>
+        <Lead>Authors should not have to learn an entirely new profession just to give their books a chance to be discovered.</Lead>
+        <p className="font-serif text-[24px] font-semibold leading-snug text-ink md:text-[30px]">Publishing makes your book available.<br /><Hl>AuthorsARC helps make you discoverable.</Hl></p>
+        <Body>The first step is simple: give the author a professional home online. Not another technology project. Not a blank website staring back at them waiting to be designed. A real author home where their books, story, readers, and future can begin to come together.</Body>
+        <ol className="flex flex-wrap items-center gap-x-2 gap-y-2 py-2 font-serif text-[16px] font-semibold text-ink md:text-[18px]">
+          {PATH.map((t, i) => <li key={t} className="flex items-center gap-2">{i > 0 && <span className="text-rust">→</span>}<span className={cn('rounded-full px-3 py-1', i === 0 ? 'bg-rust text-white' : 'bg-white/70')}>{t}</span></li>)}
+        </ol>
+        <Body>That is why we call the first package the <span className="font-semibold text-ink">AuthorsARC Foundation</span>. The website is not supposed to be the whole journey. It is the foundation underneath it. Add what you need. Skip what you do not.</Body>
+        <Lead>Start with strong roots. Grow from there.</Lead>
+      </Chapter>
+
+      <section className={cn(SAND, 'px-5 py-20 md:py-24')}>
+        <div className="reveal mx-auto max-w-3xl text-center">
+          <Eyebrow>And we’re just getting started</Eyebrow>
+          <Body className="mt-4">AuthorsARC will keep growing alongside the authors who use it. New tools. New services. More ways to help authors publish, connect with readers, market their work, and build whatever comes next in their own ARC. But the idea underneath all of it stays the same:</Body>
+          <h2 className="mt-6 font-serif text-[34px] font-bold leading-tight text-black md:text-[48px]">Make the next part <Hl>easier.</Hl></h2>
+          <AriaSays className="mt-6">And if we can do that without making you learn six new software platforms, I’m calling it a win.</AriaSays>
+          <div className="mt-9 flex flex-col items-center justify-center gap-4 sm:flex-row">
+            <CtaButton />
+            <TextLink to="/how-it-works">See How It Works →</TextLink>
           </div>
         </div>
       </section>
-
-      {/* numbers */}
-      <section className="bg-ink px-6 py-20 text-white">
-        <div className="mx-auto grid max-w-5xl grid-cols-2 gap-8 text-center lg:grid-cols-4">
-          {STATS.map(([n, l], i) => (
-            <div key={l} className="reveal" style={{ '--d': `${i * 0.07}s` }}>
-              <div className="font-serif text-5xl text-gold md:text-6xl">{n}</div>
-              <p className="mt-2 text-sm text-white/60">{l}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      <SectionCta
-        eyebrow="Start your story with AuthorsARC"
-        title="Your next chapter"
-        accent="starts here."
-        description="Join authors who spend their time writing, not wrestling with websites."
-        secondaryLabel="Say hello"
-      />
 
       <GsFooter />
     </div>

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowUpRight, BookOpen, Check, Eye, Loader2, X } from 'lucide-react'
 import { GsFooter, GsHeader } from '@/components/getstarted/Chrome'
+import { AriaSays, Body, Eyebrow, Hl, Title } from '@/components/home/Brand'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import { fetchPlans, getAuth, getSession, myOverview } from '@/lib/api'
@@ -109,15 +110,19 @@ export default function ChoosePlan() {
     <div className="min-h-screen bg-paper text-foreground">
       <GsHeader />
       <main className="mx-auto max-w-6xl px-4 pb-16 pt-32 sm:px-6 md:pt-40">
-        <h1 className="text-center font-serif text-4xl md:text-5xl">{subscribed ? 'Your plan' : 'Choose your plan'}</h1>
-        <p className="mx-auto mt-3 max-w-xl text-center text-muted-foreground">
+        <div className="text-center">
+          <Eyebrow>{subscribed ? 'Your plan' : 'Chapter two · Choose'}</Eyebrow>
+          <Title as="h1" className="mt-3 md:text-[58px]">{subscribed ? <>Your AuthorsARC <Hl>plan.</Hl></> : <>Choose the look that feels like <Hl>you.</Hl></>}</Title>
+          {!subscribed && <AriaSays className="mt-4">This one says mysterious novelist. This one says I own bookmarks.</AriaSays>}
+        </div>
+        <Body className="mx-auto mt-4 max-w-2xl text-center">
           {subscribed
             ? 'Every plan includes your author website. The style decides how it looks; yearly plans add unlimited books.'
             : 'Your details are saved. Pick the look you love and start your free trial - your website is built right after.'}
-        </p>
+        </Body>
 
         {subscribed && (
-          <div className="mx-auto mt-8 flex max-w-2xl flex-wrap items-center justify-between gap-4 rounded-2xl border border-primary/30 bg-white p-5 shadow-sm">
+          <div className="mx-auto mt-8 flex max-w-2xl flex-wrap items-center justify-between gap-4 rounded-[28px] border-2 border-black bg-white p-6 shadow-[8px_9px_14px_0_rgba(112,112,112,.55)]">
             <div>
               <p className="text-xs font-semibold uppercase tracking-wider text-primary">Current plan</p>
               <p className="mt-1 font-serif text-2xl">{current.style} <span className="font-sans text-base font-semibold text-muted-foreground">· {current.label}</span></p>
@@ -128,11 +133,11 @@ export default function ChoosePlan() {
         )}
 
         <div className="mt-8 flex justify-center">
-          <div className="inline-flex rounded-full border border-sand bg-white p-1">
+          <div className="inline-flex rounded-full bg-[#EDE6DA] p-1">
             {['month', 'year'].map((i) => (
-              <button key={i} type="button" onClick={() => setInterval(i)} className={cn('rounded-full px-5 py-2 text-sm font-semibold transition', interval === i ? 'bg-ink text-white' : 'text-muted-foreground hover:text-foreground')}>
+              <button key={i} type="button" onClick={() => setInterval(i)} className={cn('rounded-full px-5 py-2 text-sm font-semibold transition', interval === i ? 'border border-rust bg-white text-ink' : 'text-ink/50 hover:text-ink')}>
                 {i === 'month' ? 'Monthly' : 'Yearly'}
-                {i === 'year' && bestSaving > 0 && <span className={cn('ml-2 rounded-full px-2 py-0.5 text-[10px]', interval === i ? 'bg-white/20' : 'bg-forest/10 text-forest')}>Save {bestSaving}%</span>}
+                {i === 'year' && bestSaving > 0 && <span className={cn('ml-2 rounded-full px-2 py-0.5 text-[10px]', 'text-rust')}>Save {bestSaving}%</span>}
               </button>
             ))}
           </div>
@@ -149,7 +154,7 @@ export default function ChoosePlan() {
             const highlight = isCurrent || (!subscribed && chosen && p.style.toLowerCase() === chosen)
             const extra = (p.includes ?? []).length - 5
             return (
-              <div key={p.id} className={cn('group flex flex-col overflow-hidden rounded-3xl border bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-xl', highlight ? 'border-primary ring-2 ring-primary/30' : 'border-sand')}>
+              <div key={p.id} className={cn('group flex flex-col overflow-hidden rounded-[32px] border-2 bg-white shadow-[8px_9px_14px_0_rgba(112,112,112,.5)] transition hover:-translate-y-1', highlight ? 'border-rust ring-4 ring-rust/20' : 'border-black')}>
                 <button type="button" onClick={() => setPreview(p)} className="relative block aspect-[3/2] overflow-hidden bg-secondary text-left" aria-label={`Preview the ${p.style} website`}>
                   {meta?.img && <img src={meta.img} alt="" loading="lazy" className="size-full object-cover object-top transition-transform duration-700 group-hover:scale-105" />}
                   <span className="absolute inset-0 flex items-center justify-center bg-ink/0 opacity-0 transition group-hover:bg-ink/35 group-hover:opacity-100"><span className="inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-2 text-sm font-semibold"><Eye className="size-4" />Preview website</span></span>
@@ -157,10 +162,10 @@ export default function ChoosePlan() {
                 </button>
                 <div className="flex flex-1 flex-col p-6">
                   <div className="flex items-baseline justify-between gap-2">
-                    <h2 className="font-serif text-2xl">{p.style}</h2>
+                    <h2 className="font-serif text-[26px] font-semibold text-ink">{p.style}</h2>
                     {meta && <span className="text-xs text-muted-foreground">{meta.blurb}</span>}
                   </div>
-                  <p className="mt-2 text-3xl font-bold">{price.label.split('/')[0]}<span className="text-base font-medium text-muted-foreground">/{interval === 'year' ? 'year' : 'month'}</span></p>
+                  <p className="mt-2 font-serif text-[36px] font-bold text-rust">{price.label.split('/')[0]}<span className="text-base font-medium text-muted-foreground">/{interval === 'year' ? 'year' : 'month'}</span></p>
                   {interval === 'year' && savings(p) > 0 && <p className="text-xs font-semibold text-forest">Save {savings(p)}% vs monthly</p>}
                   {p.trialDays > 0 && <p className="mt-1 text-sm text-muted-foreground">{p.trialDays}-day free trial</p>}
                   {p.description && <p className="mt-3 text-sm text-muted-foreground">{p.description}</p>}

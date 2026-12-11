@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 600">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#f7efe1"/><stop offset="1" stop-color="#ead9bf"/></linearGradient>
+  </defs>
+  <rect width="400" height="600" fill="url(#bg)"/>
+  <circle cx="200" cy="270" r="92" fill="#f05b45" opacity=".92"/>
+  <circle cx="200" cy="270" r="118" fill="none" stroke="#e7b44a" stroke-width="2" opacity=".8"/>
+  <g stroke="#e7b44a" stroke-width="3" stroke-linecap="round" opacity=".85">
+    <path d="M200 120v-26M200 446v-26M50 270h26M324 270h26M94 164l18 18M288 358l18 18M306 164l-18 18M112 358l-18 18"/>
+  </g>
+  <text x="200" y="78" fill="#6d4b3a" font-family="Georgia,serif" font-size="12" letter-spacing="5" text-anchor="middle">REAL STORIES</text>
+  <text x="200" y="262" fill="#fff8ec" font-family="Georgia,serif" font-size="40" font-style="italic" text-anchor="middle">Brighter</text>
+  <text x="200" y="306" fill="#fff8ec" font-family="Georgia,serif" font-size="40" text-anchor="middle">Drafts</text>
+  <path d="M150 478h100" stroke="#6d4b3a" stroke-width="1" opacity=".5"/>
+  <text x="200" y="540" fill="#3b2a22" font-family="Georgia,serif" font-size="18" letter-spacing="3" text-anchor="middle">ARIA LANE</text>
+</svg>

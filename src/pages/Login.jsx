@@ -3,6 +3,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { ArrowRight, Eye, EyeOff, Loader2, LockKeyhole, Mail, Sparkles } from 'lucide-react'
 import { login } from '@/lib/api'
 import { SiteHeader } from '@/components/getstarted/Chrome'
+import { AriaFrame } from '@/components/home/Brand'
 
 function NoticeDialog({ notice, onClose }) {
   const dialogRef = useRef(null)
@@ -68,18 +69,19 @@ export default function Login() {
       <SiteHeader />
 
       <main className="relative mx-auto flex min-h-[calc(100vh-76px)] max-w-6xl items-center justify-center px-4 pb-14 pt-32 sm:px-6 lg:pt-36">
-        <div className="pointer-events-none absolute -left-40 top-20 size-[420px] rounded-full bg-rust/10 blur-[120px]" />
-        <div className="pointer-events-none absolute -right-36 bottom-10 size-[380px] rounded-full bg-gold/10 blur-[110px]" />
-
+        <div className="grid w-full items-center gap-12 lg:grid-cols-2">
+        <div className="hidden lg:block">
+          <AriaFrame src="/aria/desk.webp" alt="Aria at her writing desk" caption="Welcome back. Your readers missed you." className="!opacity-100 !transform-none mx-auto max-w-[440px]" imgClass="aspect-[4/5]" />
+        </div>
         <section className="relative mx-auto w-full max-w-md">
 
-          <div className="rounded-[2rem] border border-sand bg-white/90 p-6 shadow-[0_30px_90px_-45px_rgba(11,20,38,.35)] backdrop-blur sm:p-9">
+          <div className="rounded-[36px] border-2 border-black bg-white p-6 shadow-[10px_11px_16px_0_rgba(112,112,112,.6)] sm:p-9">
             <div className="mb-8">
-              <span className="grid size-12 place-items-center rounded-2xl bg-gradient-to-br from-rust to-gold text-white shadow-lg shadow-rust/20">
+              <span className="grid size-12 place-items-center rounded-full bg-rust text-white">
                 <LockKeyhole className="size-5" />
               </span>
-              <p className="mt-6 text-[11px] font-semibold uppercase tracking-[.2em] text-rust">AuthorsARC account</p>
-              <h2 className="mt-2 font-serif text-4xl tracking-tight">Welcome back</h2>
+              <p className="mt-6 text-[14px] font-bold uppercase tracking-[3px] text-rust">AuthorsARC account</p>
+              <h1 className="mt-2 font-serif text-[40px] font-semibold leading-tight text-ink">Welcome <span className="text-rust">back.</span></h1>
               <p className="mt-2 text-sm text-muted-foreground">Sign in to continue to your author dashboard.</p>
             </div>
 
@@ -132,7 +134,7 @@ export default function Login() {
               {params.get('cancelled') === '1' && !error && <p role="status" className="rounded-xl border border-sand bg-paper px-4 py-3 text-sm text-ink">Your AuthorsARC subscription has been cancelled, so your dashboard is closed. Want to come back? Email <a className="font-semibold text-rust underline" href="mailto:plottwist@authorsarc.com">plottwist@authorsarc.com</a>.</p>}
               {error && <p role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p>}
 
-              <button type="submit" disabled={busy} className="btn-gold flex w-full items-center justify-center gap-2 rounded-xl px-5 py-3.5 text-sm font-semibold disabled:opacity-70">
+              <button type="submit" disabled={busy} className="flex w-full items-center justify-center gap-2 rounded-full bg-rust px-5 py-3.5 font-serif text-[16px] font-semibold text-white shadow-[0_10px_24px_-12px_rgba(240,91,69,.8)] transition hover:bg-rustdeep disabled:opacity-70">
                 {busy ? <Loader2 className="size-4 animate-spin" /> : <>Sign in <ArrowRight className="size-4" /></>}
               </button>
             </form>
@@ -143,6 +145,7 @@ export default function Login() {
           </div>
 
         </section>
+        </div>
       </main>
 
       <footer className="border-t border-sand/80 bg-white/50 px-6 py-5 text-center text-xs text-muted-foreground">

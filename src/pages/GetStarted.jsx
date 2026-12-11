@@ -4,7 +4,7 @@ import { Link, useSearchParams } from 'react-router-dom'
 import { toast } from 'sonner'
 import {
   ArrowLeft, ArrowRight, BadgeCheck, BookOpen, Calendar, Check, CheckCircle2, Clock, Globe, Hash, Layers,
-  Loader2, Lock, Mail, Phone, PenLine, ShoppingCart, Sparkles, Tag, User, Wand2,
+  Loader2, Lock, Mail, Phone, PenLine, ShoppingCart, Sparkles, Tag, User,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
@@ -13,6 +13,7 @@ import { Facebook, Instagram, Twitter } from '@/components/getstarted/BrandIcons
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { FileField, SelectField, StylePicker, TextAreaField, TextField } from '@/components/getstarted/Fields'
 import { GsFooter, GsHeader } from '@/components/getstarted/Chrome'
+import { AriaFrame, AriaSays, Body, Eyebrow, Hl, Title } from '@/components/home/Brand'
 import DashboardRedirectLoader from '@/components/DashboardRedirectLoader'
 import { submitGetStarted, lookupIsbn, setSession } from '@/lib/api'
 import { isValidIsbn, GENRES, STEP_FIELDS, defaultValues, requiredFields, hiddenFields, FIELD_LABELS, resolver } from '@/lib/schema'
@@ -29,10 +30,10 @@ const STEPS = [
 function SectionHead({ icon: Icon, title, desc }) {
   return (
     <div className="mb-7 flex items-start gap-4">
-      <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-ink text-white shadow-lg shadow-ink/20"><Icon className="size-5" /></span>
+      <span className="grid size-11 shrink-0 place-items-center rounded-full bg-rust text-white"><Icon className="size-5" /></span>
       <div>
-        <h2 className="font-serif text-[28px] leading-tight md:text-[32px]">{title}</h2>
-        <p className="mt-1 text-sm text-muted-foreground">{desc}</p>
+        <h2 className="font-serif text-[28px] font-semibold leading-tight text-ink md:text-[34px]">{title}</h2>
+        <p className="mt-1 text-[16px] text-[#6D7078]">{desc}</p>
       </div>
     </div>
   )
@@ -78,14 +79,15 @@ function Rail({ step, setStep, maxStep, percent, saved }) {
         </p>
       </div>
 
-      <div className="mt-4 hidden rounded-3xl bg-gradient-to-br from-forest to-ink p-6 text-white lg:block">
-        <p className="flex items-center gap-2 text-sm font-semibold"><Sparkles className="size-4 text-gold" />What happens next</p>
-        <ul className="mt-4 space-y-3.5 text-[13px] leading-relaxed text-white/75">
-          <li className="flex gap-3"><span className="grid size-5 shrink-0 place-items-center rounded-full bg-white/10 text-[11px] font-bold text-white">1</span>We build your site from your details - usually within one business day.</li>
-          <li className="flex gap-3"><span className="grid size-5 shrink-0 place-items-center rounded-full bg-white/10 text-[11px] font-bold text-white">2</span>You get a private preview link to review and request changes.</li>
-          <li className="flex gap-3"><span className="grid size-5 shrink-0 place-items-center rounded-full bg-white/10 text-[11px] font-bold text-white">3</span>Approve it and we publish, with hosting and SSL included.</li>
+      <div className="mt-6 hidden lg:block">
+        <AriaFrame src={`/aria/hiw-${Math.min(step, 2) + 1}.webp`} alt="Aria helping you get started" className="!opacity-100 !transform-none" bare />
+        <p className="mt-5 font-serif text-[18px] font-semibold text-ink">What happens next</p>
+        <ul className="mt-3 space-y-3 text-[15px] leading-relaxed text-[#6D7078]">
+          <li className="flex gap-3"><span className="grid size-6 shrink-0 place-items-center rounded-full bg-rust text-[12px] font-bold text-white">1</span>Choose your plan.</li>
+          <li className="flex gap-3"><span className="grid size-6 shrink-0 place-items-center rounded-full bg-rust text-[12px] font-bold text-white">2</span>We build your author home from your details.</li>
+          <li className="flex gap-3"><span className="grid size-6 shrink-0 place-items-center rounded-full bg-rust text-[12px] font-bold text-white">3</span>Review it, go live, and grow your ARC.</li>
         </ul>
-        <p className="mt-5 flex items-center gap-2 border-t border-white/10 pt-4 text-xs text-white/60"><Lock className="size-3.5" />Your details are private and never shared.</p>
+        <p className="mt-4 flex items-center gap-2 text-[13px] text-[#6D7078]"><Lock className="size-3.5" />Your details are private and never shared.</p>
       </div>
     </aside>
   )
@@ -224,21 +226,14 @@ export default function GetStarted() {
     <div className="min-h-screen overflow-x-clip bg-paper text-foreground">
       <GsHeader />
 
-      <div className="pointer-events-none absolute inset-x-0 top-0 -z-0 h-[520px] overflow-hidden">
-        <div className="absolute -left-32 -top-40 size-[520px] rounded-full bg-rust/15 blur-[120px]" />
-        <div className="absolute -right-24 top-10 size-[420px] rounded-full bg-forest/10 blur-[120px]" />
-        <div className="absolute inset-0 dotbg opacity-60" style={{ maskImage: 'linear-gradient(to bottom, #000, transparent 85%)', WebkitMaskImage: 'linear-gradient(to bottom, #000, transparent 85%)' }} />
-      </div>
-
-      <main className="relative z-10 mx-auto max-w-6xl px-4 pb-8 pt-32 sm:px-6 md:pt-40">
+      <main className="relative z-10 mx-auto max-w-6xl px-4 pb-20 pt-32 sm:px-6 md:pt-44">
         <>
             <div ref={topRef} className="scroll-mt-28">
               <div className="mx-auto max-w-3xl animate-in fade-in slide-in-from-bottom-3 text-center duration-700">
-                <span className="inline-flex items-center gap-2 rounded-full border border-sand bg-white px-3.5 py-1.5 text-xs font-semibold text-muted-foreground shadow-sm"><Wand2 className="size-3.5 text-primary" />Get started · free preview in minutes</span>
-                <h1 className="mt-5 font-serif text-[40px] leading-[1.08] tracking-tight sm:text-5xl md:text-[60px]">You wrote the book.<br /><span className="text-primary">We help you publish and promote what comes next.</span></h1>
-                
-
-                <p className="mx-auto mt-5 max-w-2xl text-lg leading-relaxed text-muted-foreground">Tell us about you and your book, pick a style you love, and we’ll build your author website - no code, no plugins.</p>
+                <Eyebrow>Chapter one · Tell us</Eyebrow>
+                <Title as="h1" className="mt-3 md:text-[62px]">You wrote the book. Let’s build <Hl>what comes next.</Hl></Title>
+                <Body className="mx-auto mt-5 max-w-2xl">Share the things you already have: your book title, cover, Amazon link or ISBN, author bio, and a little about you and your work. We take care of the website-building part.</Body>
+                <AriaSays className="mt-5">See? You already did most of the homework.</AriaSays>
               </div>
 
               <div className="mt-9 flex flex-col items-center text-center">
@@ -257,7 +252,7 @@ export default function GetStarted() {
                 <Rail step={step} setStep={goTo} maxStep={maxStep} percent={percent} saved={saved} />
 
                 <div className="min-w-0">
-                  <div className="overflow-hidden rounded-[2rem] border border-sand bg-white shadow-[0_30px_90px_-40px_rgba(11,20,38,.35)]">
+                  <div className="overflow-hidden rounded-[36px] border-2 border-black bg-white shadow-[10px_11px_16px_0_rgba(112,112,112,.6)]">
                     <div key={step} className="p-6 animate-in fade-in slide-in-from-right-4 duration-500 sm:p-9">
                       {step === 0 && (
                         <div className="space-y-6">

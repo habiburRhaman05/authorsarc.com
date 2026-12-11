@@ -7,8 +7,9 @@ export default {
   theme: {
     extend: {
       colors: {
-        ink: '#0B1426', ink2: '#12203A', paper: '#F7F5F0', sand: '#ECE7DC',
-        rust: '#D25045', rustdeep: '#A93C33', forest: '#14284B', gold: '#F08B81', cream: '#FFF7EA',
+        // AuthorsARC brand (authorsarc.com): cream + sand, coral CTAs, gold accents, soft ink
+        ink: '#191A22', ink2: '#2A2B33', paper: '#FAF7F0', sand: '#EADFCE',
+        rust: '#F05B45', rustdeep: '#D2432F', forest: '#5B4636', gold: '#E7B44A', cream: '#F7F3EC', coral: '#F05B45',
         // shadcn/ui tokens (used by src/components/ui)
         input: 'hsl(var(--input))',
         ring: 'hsl(var(--ring))',
@@ -23,9 +24,9 @@ export default {
       },
       borderRadius: { lg: 'var(--radius)', md: 'calc(var(--radius) - 2px)', sm: 'calc(var(--radius) - 4px)' },
       fontFamily: {
-        serif: ['ITC Clearface Std', 'Clearface', 'Fraunces', 'Georgia', 'serif'],
-        sans: ['Inter', 'sans-serif'],
-        mono: ['Inter', 'sans-serif'],
+        serif: ['Fraunces', 'Georgia', 'serif'],
+        sans: ['"DM Sans"', 'Inter', 'sans-serif'],
+        mono: ['"DM Sans"', 'sans-serif'],
       },
     },
   },
