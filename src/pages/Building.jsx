@@ -40,6 +40,8 @@ export default function Building({ onReady }) {
 
   const ready = s?.stage === 'ready'
   const title = ready ? 'Your website is ready' : s?.stage === 'waiting_payment' ? 'Waiting for your payment' : s?.stage === 'error' ? 'We hit a snag' : 'Building your author home'
+  const busy = !ready && s?.stage !== 'error'
+  const current = busy ? (s?.steps || []).findIndex((x) => !x.done) : -1
   const pill = 'rounded-full px-6 py-3.5 text-center font-serif text-[16px] font-semibold transition hover:-translate-y-0.5'
   return (
     <main className="min-h-screen bg-paper px-5 py-16 text-ink md:py-24">
@@ -47,14 +49,14 @@ export default function Building({ onReady }) {
         <AriaFrame src={ready ? '/aria/hiw-4.webp' : '/aria/hiw-3.webp'} alt="Aria building your author website" className="!opacity-100 !transform-none mx-auto w-full max-w-[420px]" bare />
         <section className="w-full" role="status" aria-live="polite">
           <Eyebrow>{ready ? 'Chapter four · Go live' : 'Chapter three · We build'}</Eyebrow>
-          <h1 className="mt-2 font-serif text-[36px] font-semibold leading-tight md:text-[46px]">{title}</h1>
+          <h1 className="mt-2 flex items-center gap-4 font-serif text-[36px] font-semibold leading-tight md:text-[46px]">{busy && <LoaderCircle aria-hidden className="size-9 shrink-0 animate-spin text-rust md:size-11" strokeWidth={2.5} />}<span>{title}</span></h1>
           <AriaSays className="mt-3">{ready ? 'One last proofread. Authors love those, right?' : 'You write books. I’ll wrestle with the website.'}</AriaSays>
           <div className="mt-6 h-2.5 overflow-hidden rounded-full bg-[#EDE6DA]"><div className="h-full rounded-full bg-rust transition-all duration-700" style={{ width: `${s?.percent ?? 0}%` }} /></div>
           <ul className="mt-6 space-y-3">
-            {(s?.steps || []).map((x) => (
+            {(s?.steps || []).map((x, i) => (
               <li key={x.label} className="flex items-center gap-3 text-[17px]">
-                {x.done ? <CheckCircle2 className="size-5 text-rust" /> : <Circle className="size-5 text-ink/25" />}
-                <span className={x.done ? 'text-ink' : 'text-[#6D7078]'}>{x.label}</span>
+                {x.done ? <CheckCircle2 className="size-5 text-rust" /> : i === current ? <LoaderCircle aria-hidden className="size-5 animate-spin text-rust" /> : <Circle className="size-5 text-ink/25" />}
+                <span className={x.done ? 'text-ink' : i === current ? 'font-semibold text-ink' : 'text-[#6D7078]'}>{x.label}</span>
               </li>
             ))}
           </ul>
