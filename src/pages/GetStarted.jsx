@@ -3,14 +3,13 @@ import { useForm, useWatch } from 'react-hook-form'
 import { Link, useSearchParams } from 'react-router-dom'
 import { toast } from 'sonner'
 import {
-  ArrowLeft, ArrowRight, BadgeCheck, BookOpen, Calendar, Check, CheckCircle2, Clock, Globe, Hash, Layers,
-  Loader2, Lock, Mail, Phone, PenLine, ShoppingCart, Sparkles, Tag, User,
+  ArrowLeft, ArrowRight, BookOpen, Calendar, Check, CheckCircle2, Clock, Globe, Hash, Layers,
+  Loader2, Lock, Mail, Phone, ShoppingCart, Sparkles, Tag, User,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { Form } from '@/components/ui/form'
 import { Facebook, Instagram, Twitter } from '@/components/getstarted/BrandIcons'
-import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { FileField, SelectField, StylePicker, TextAreaField, TextField } from '@/components/getstarted/Fields'
 import { GsFooter, GsHeader } from '@/components/getstarted/Chrome'
 import { AriaFrame, AriaSays, Body, Eyebrow, Hl, Title } from '@/components/home/Brand'
@@ -109,7 +108,7 @@ export default function GetStarted() {
     const q = {}
     if (params.get('isbn')) q.isbn = params.get('isbn')
     if (params.get('instagram')) q.instagram = params.get('instagram').replace(/^@/, '')
-    return { ...defaultValues, ...draft, ...q, photo: undefined, cover: undefined }
+    return { ...defaultValues, ...draft, ...q, mode: 'published', photo: undefined, cover: undefined }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
@@ -234,16 +233,6 @@ export default function GetStarted() {
                 <Title as="h1" className="mt-3 md:text-[62px]">You wrote the book. Let’s build <Hl>what comes next.</Hl></Title>
                 <Body className="mx-auto mt-5 max-w-2xl">Share the things you already have: your book title, cover, Amazon link or ISBN, author bio, and a little about you and your work. We take care of the website-building part.</Body>
                 <AriaSays className="mt-5">See? You already did most of the homework.</AriaSays>
-              </div>
-
-              <div className="mt-9 flex flex-col items-center text-center">
-                <Tabs value={mode} onValueChange={(m) => { setValue('mode', m); clearErrors() }}>
-                  <TabsList aria-label="Publishing status" className="h-auto">
-                    <TabsTrigger value="prepublished"><PenLine className="size-4" />Pre-published</TabsTrigger>
-                    <TabsTrigger value="published"><BadgeCheck className="size-4" />Published</TabsTrigger>
-                  </TabsList>
-                </Tabs>
-                <p className="mt-3 text-sm text-muted-foreground">{published ? 'Your book is out. We’ll add your Amazon link and a Buy button.' : 'Still writing or publishing soon? Share what you have - everything can be added later.'}</p>
               </div>
             </div>
 
