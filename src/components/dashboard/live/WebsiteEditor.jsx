@@ -3,12 +3,15 @@ import { toast } from 'sonner'
 import { ExternalLink, Loader2, RotateCcw, Save } from 'lucide-react'
 import { mySite, saveMySite } from '@/lib/api'
 import { Panel } from '../parts'
+import ImageUpload from './ImageUpload'
 
 const GROUPS = [
-  ['About you', ['Author Name', 'Author Tagline', 'Author Bio Short', 'Author Bio Long', 'Author Photo Url']],
+  ['About you', ['Author Name', 'Author Tagline', 'Site Logo Url', 'Author Bio Short', 'Author Bio Long', 'Author Photo Url']],
   ['Your book', ['Book Title', 'Book Subtitle', 'Book Genre', 'Book Blurb Short', 'Book Description Long', 'Book Highlights', 'Book Cover Url', 'Isbn', 'Amazon Affiliate Url']],
-  ['Search & social', ['Meta Description', 'Social Website', 'Social Facebook', 'Social Instagram', 'Social X']],
+  ['Search & social', ['Meta Description', 'Social Website', 'Social Facebook', 'Social Instagram', 'Social X', 'Social TikTok', 'Social YouTube', 'Social Goodreads']],
 ]
+// Image fields: uploaded with a button instead of pasting a link.
+const IMAGES = { 'Author Photo Url': ['photo', 'Author photo'], 'Book Cover Url': ['cover', 'Book cover'], 'Site Logo Url': ['logo', 'Site logo'] }
 const LONG = new Set(['Author Bio Short', 'Author Bio Long', 'Book Blurb Short', 'Book Description Long', 'Book Highlights', 'Meta Description'])
 
 /** The author's site text (custom values in their own sub-account). Save writes only what changed. */
@@ -64,6 +67,7 @@ export default function WebsiteEditor() {
               <div className="space-y-4">
                 {labels.map((label) => {
                   const cls = `w-full rounded-xl border px-3 py-2 text-sm outline-none focus:border-primary focus:ring-4 focus:ring-primary/10 ${changed[label] !== undefined ? 'border-gold bg-gold/5' : 'border-input'}`
+                  if (IMAGES[label]) return <ImageUpload key={label} kind={IMAGES[label][0]} label={IMAGES[label][1]} value={vals[label] ?? ''} onChange={(url) => setVals((p) => ({ ...p, [label]: url }))} />
                   return (
                     <label key={label} className="block text-sm">
                       <span className="mb-1 block font-medium">{label}</span>

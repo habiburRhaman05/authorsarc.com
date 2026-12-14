@@ -5,7 +5,7 @@ import { ChevronLeft, ChevronRight, Copy, CreditCard, ExternalLink, LayoutDashbo
 import { cn } from '@/lib/utils'
 import { LOGO } from '@/components/getstarted/Chrome'
 import { Panel, PanelHead } from '@/components/dashboard/parts'
-import { adminDeleteLink, adminPlans, adminSetLink, logout, ownerAuthor, ownerAuthors, ownerLoginLink, ownerSetLogin, ownerStats } from '@/lib/api'
+import { adminDeleteLink, adminPlans, adminSetLink, logout, ownerAccess, ownerAttention, ownerAuthor, ownerAuthors, ownerDeactivate, ownerLoginLink, ownerReactivate, ownerResync, ownerRetryBuild, ownerSetLogin, ownerStats } from '@/lib/api'
 import { useAuth } from '@/lib/auth'
 
 const TABS = [
@@ -20,9 +20,10 @@ const STATUS_COLORS = {
 const Badge = ({ value }) => value ? <span className={cn('rounded-full px-2 py-0.5 text-[11px] font-semibold', STATUS_COLORS[value] ?? 'bg-secondary text-muted-foreground')}>{value.replace(/_/g, ' ')}</span> : <span className="text-muted-foreground">—</span>
 const fmt = (d) => (d ? new Date(d).toLocaleString() : '—')
 
-function Overview() {
+function Overview({ openAuthor }) {
   const [s, setS] = useState(null)
-  useEffect(() => { ownerStats().then(setS).catch((e) => toast.error(e.message)) }, [])
+  const [att, setAtt] = useState(null)
+  useEffect(() => { ownerStats().then(setS).catch((e) => toast.error(e.message)); ownerAttention().then(setAtt).catch(() => undefined) }, [])
   if (!s) return <div className="flex justify-center p-16"><Loader2 className="size-6 animate-spin text-muted-foreground" /></div>
   const card = (label, value) => (
     <Panel key={label} className="p-5"><p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">{label}</p><p className="mt-2 font-serif text-3xl">{value ?? 0}</p></Panel>
@@ -31,10 +32,22 @@ function Overview() {
     <div className="space-y-6">
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {card('Authors', s.total)}
+        {card('New this week', s.newThisWeek)}
         {card('In trial', s.byBilling.trial)}
         {card('Paying', s.byBilling.active)}
+        {card('Locked (cancelled / trial over)', s.locked)}
+        {card('Build errors', s.buildErrors)}
         {card('With a login', s.authorsWithLogin)}
       </div>
+      {att && (att.failedAuthors.length > 0 || att.events.length > 0) && (
+        <Panel className="p-5">
+          <PanelHead title="Needs attention" desc="Failed builds and problems from the last 7 days. Click an author to fix it." />
+          <ul className="mt-3 divide-y divide-sand text-sm">
+            {att.failedAuthors.map((a) => <li key={a.email} className="flex flex-wrap items-center justify-between gap-2 py-2"><button type="button" onClick={() => openAuthor(a.email)} className="text-left font-semibold hover:underline">{a.name || a.email}</button><span className="min-w-0 flex-1 truncate text-xs text-red-700">{a.error || 'Build failed'}</span></li>)}
+            {att.events.map((e, i) => <li key={i} className="flex flex-wrap items-center justify-between gap-2 py-2"><button type="button" onClick={() => openAuthor(e.email)} className="text-left hover:underline">{e.email}</button><span className="text-xs font-medium">{e.kind.replace(/_/g, ' ')}</span><span className="text-xs text-muted-foreground">{fmt(e.createdAt)}</span></li>)}
+          </ul>
+        </Panel>
+      )}
       <div className="grid gap-4 lg:grid-cols-2">
         {[['Build status', s.byStatus], ['Billing', s.byBilling]].map(([title, map]) => (
           <Panel key={title} className="p-5">
@@ -66,6 +79,14 @@ function AuthorDrawer({ email, onClose }) {
   const toggle = async () => {
     try { await ownerSetLogin(email, !d.login.disabled); toast.success(d.login.disabled ? 'Login enabled' : 'Login disabled'); load() } catch (e) { toast.error(e.message) }
   }
+  const [interval, setInterval_] = useState('month')
+  const [busy, setBusy] = useState('')
+  useEffect(() => { if (d?.author.planInterval) setInterval_(d.author.planInterval) }, [d?.author.planInterval])
+  const act = async (name, fn, ok, confirmText) => {
+    if (confirmText && !window.confirm(confirmText)) return
+    setBusy(name)
+    try { await fn(); toast.success(ok); load() } catch (e) { toast.error(e.message) } finally { setBusy('') }
+  }
   const a = d?.author
   return (
     <div className="fixed inset-0 z-50">
@@ -91,6 +112,27 @@ function AuthorDrawer({ email, onClose }) {
               </dl>
             </Panel>
             <Panel className="p-5">
+              <PanelHead title="Access & plan" desc={d.access.locked ? `Locked: ${d.access.reason === 'trial_ended' ? 'trial ended' : 'cancelled'}. The author can sign in but only sees the upgrade screen.` : a.adminManaged ? 'Managed by you: GHL billing changes are ignored for this author.' : 'Follows GHL billing automatically.'} />
+              <div className="mt-3 flex flex-wrap items-center gap-2 text-sm">
+                <span className="text-muted-foreground">Plan period</span>
+                <select value={interval} onChange={(e) => setInterval_(e.target.value)} className="h-9 rounded-full border border-sand px-3 text-sm"><option value="month">Monthly (up to 3 books)</option><option value="year">Yearly (unlimited books)</option></select>
+                <button type="button" disabled={busy === 'interval' || interval === a.planInterval} onClick={() => act('interval', () => ownerAccess(email, { interval }), 'Plan period saved')} className="h-9 rounded-full border border-sand px-4 text-xs font-semibold disabled:opacity-40">Save period</button>
+              </div>
+              <div className="mt-3 flex flex-wrap gap-2">
+                <button type="button" disabled={busy === 'react'} onClick={() => act('react', () => ownerReactivate(email, interval, true), 'Author reactivated (managed by you)')} className="inline-flex h-9 items-center gap-1.5 rounded-full bg-primary px-4 text-xs font-semibold text-white disabled:opacity-50">{busy === 'react' && <Loader2 className="size-3.5 animate-spin" />}{d.access.locked ? 'Reactivate author' : 'Mark active (manual)'}</button>
+                <button type="button" disabled={busy === 'managed'} onClick={() => act('managed', () => ownerAccess(email, { adminManaged: !a.adminManaged }), a.adminManaged ? 'Handed back to GHL billing' : 'Manual access on')} className="h-9 rounded-full border border-sand px-4 text-xs font-semibold">{a.adminManaged ? 'Hand back to GHL billing' : 'Manual access on'}</button>
+                {!d.access.locked && <button type="button" disabled={busy === 'off'} onClick={() => act('off', () => ownerDeactivate(email), 'Author deactivated', 'Deactivate this author? Their website goes offline and their dashboard locks.')} className="h-9 rounded-full border border-sand px-4 text-xs font-semibold text-destructive">Deactivate</button>}
+              </div>
+              <div className="mt-3 flex flex-wrap gap-2 border-t border-sand pt-3">
+                {a.status === 'error' && <button type="button" disabled={busy === 'retry'} onClick={() => act('retry', () => ownerRetryBuild(email), 'Build restarted')} className="h-9 rounded-full border border-sand px-4 text-xs font-semibold">Retry build</button>}
+                <button type="button" disabled={busy === 'plan'} onClick={() => act('plan', () => ownerResync(email, 'plan'), 'Plan re-synced from GHL')} className="h-9 rounded-full border border-sand px-4 text-xs font-semibold">Re-sync plan</button>
+                <button type="button" disabled={busy === 'books'} onClick={() => act('books', () => ownerResync(email, 'books'), 'Books re-synced to the site')} className="h-9 rounded-full border border-sand px-4 text-xs font-semibold">Re-sync books</button>
+              </div>
+              <div className="mt-3 flex flex-wrap gap-3 text-xs font-semibold text-primary">
+                {[['ghlAccount', 'Open GHL account'], ['ghlBilling', 'GHL billing'], ['ghlContact', 'GHL contact'], ['preview', 'Site preview']].map(([k, label]) => d.links[k] ? <a key={k} href={d.links[k]} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 hover:underline">{label}<ExternalLink className="size-3" /></a> : null)}
+              </div>
+            </Panel>
+            <Panel className="p-5">
               <PanelHead title="Dashboard login" desc={d.login ? (d.login.hasPassword ? `Last sign-in: ${fmt(d.login.lastLoginAt)}` : 'Password not chosen yet') : 'No login yet'} />
               <div className="mt-3 flex flex-wrap gap-2">
                 <button type="button" onClick={makeLink} className="inline-flex h-9 items-center gap-1.5 rounded-full bg-primary px-4 text-xs font-semibold text-white"><Copy className="size-3.5" />Create login / reset link</button>
@@ -105,6 +147,14 @@ function AuthorDrawer({ email, onClose }) {
               </dl>
               {d.books.length > 1 && <p className="mt-3 text-xs text-muted-foreground">{d.books.length} books in catalog</p>}
             </Panel>
+            {d.ghlFailures.length > 0 && (
+              <Panel className="p-5">
+                <PanelHead title="Recent GHL errors" desc="Latest failed calls for this author" />
+                <ul className="mt-3 space-y-2 text-xs">
+                  {d.ghlFailures.map((f, i) => <li key={i} className="flex justify-between gap-3"><span className="min-w-0 break-words"><b>{f.flow}</b> {f.method} {f.path} <span className="text-red-700">{f.status}</span>{f.note ? ` · ${f.note}` : ''}</span><span className="shrink-0 text-muted-foreground">{fmt(f.at)}</span></li>)}
+                </ul>
+              </Panel>
+            )}
             <Panel className="p-5">
               <PanelHead title="History" desc="Latest 50 events" />
               <ol className="mt-3 space-y-2 text-sm">
@@ -118,12 +168,11 @@ function AuthorDrawer({ email, onClose }) {
   )
 }
 
-function Authors() {
+function Authors({ open, setOpen }) {
   const [q, setQ] = useState('')
   const [status, setStatus] = useState('')
   const [page, setPage] = useState(1)
   const [d, setD] = useState(null)
-  const [open, setOpen] = useState('')
   useEffect(() => { setPage(1) }, [q, status])
   useEffect(() => {
     let live = true
@@ -148,7 +197,7 @@ function Authors() {
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead className="bg-paper text-left text-xs uppercase tracking-wider text-muted-foreground">
-              <tr><th className="px-4 py-3">Author</th><th className="px-4 py-3">Book</th><th className="px-4 py-3">Build</th><th className="px-4 py-3">Billing</th><th className="px-4 py-3">Login</th><th className="px-4 py-3">Signed up</th></tr>
+              <tr><th className="px-4 py-3">Author</th><th className="px-4 py-3">Book</th><th className="px-4 py-3">Build</th><th className="px-4 py-3">Billing</th><th className="px-4 py-3">Access</th><th className="px-4 py-3">Login</th><th className="px-4 py-3">Signed up</th></tr>
             </thead>
             <tbody className="divide-y divide-sand">
               {d.authors.map((a) => (
@@ -157,6 +206,7 @@ function Authors() {
                   <td className="max-w-[220px] truncate px-4 py-3">{a.title || '—'}</td>
                   <td className="px-4 py-3"><Badge value={a.status} /></td>
                   <td className="px-4 py-3"><Badge value={a.billingStatus} /></td>
+                  <td className="px-4 py-3 text-xs">{a.locked ? <span className="rounded-full bg-red-100 px-2 py-0.5 font-semibold text-red-700">Locked</span> : a.adminManaged ? <span className="rounded-full bg-violet-100 px-2 py-0.5 font-semibold text-violet-800">Manual</span> : <span className="text-muted-foreground">Auto</span>}</td>
                   <td className="px-4 py-3">{a.hasLogin ? <ShieldCheck className="size-4 text-emerald-600" /> : <span className="text-muted-foreground">—</span>}</td>
                   <td className="px-4 py-3 text-xs text-muted-foreground">{new Date(a.createdAt).toLocaleDateString()}</td>
                 </tr>
@@ -220,6 +270,7 @@ export default function Owner() {
   const auth = useAuth()
   const navigate = useNavigate()
   const [params, setParams] = useSearchParams()
+  const [openEmail, setOpenEmail] = useState('')
   const cur = TABS.some((t) => t[0] === params.get('tab')) ? params.get('tab') : 'overview'
   const onLogout = async () => { await logout(); navigate('/login', { replace: true }) }
   useEffect(() => { document.title = 'Owner panel · AuthorsARC' }, [])
@@ -245,8 +296,8 @@ export default function Owner() {
       </header>
       <main className="mx-auto max-w-[1240px] px-4 py-8 sm:px-6">
         <h1 className="mb-6 font-serif text-3xl sm:text-4xl">{TABS.find((t) => t[0] === cur)[2]}</h1>
-        {cur === 'overview' && <Overview />}
-        {cur === 'authors' && <Authors />}
+        {cur === 'overview' && <Overview openAuthor={(e) => { setParams({ tab: 'authors' }); setOpenEmail(e) }} />}
+        {cur === 'authors' && <Authors open={openEmail} setOpen={setOpenEmail} />}
         {cur === 'plans' && <PlanLinks />}
       </main>
     </div>

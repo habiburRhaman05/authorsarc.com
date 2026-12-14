@@ -18,7 +18,7 @@ import { submitGetStarted, lookupIsbn, setSession } from '@/lib/api'
 import { isValidIsbn, GENRES, STEP_FIELDS, defaultValues, requiredFields, hiddenFields, FIELD_LABELS, resolver } from '@/lib/schema'
 
 const DRAFT_KEY = 'authorsarc-get-started-draft-v1'
-const FILE_KEYS = ['photo', 'cover']
+const FILE_KEYS = ['photo', 'cover', 'backCover', 'logo']
 
 const STEPS = [
   { id: 'author', title: 'About you', desc: 'Your author profile', icon: User },
@@ -108,7 +108,7 @@ export default function GetStarted() {
     const q = {}
     if (params.get('isbn')) q.isbn = params.get('isbn')
     if (params.get('instagram')) q.instagram = params.get('instagram').replace(/^@/, '')
-    return { ...defaultValues, ...draft, ...q, mode: 'published', photo: undefined, cover: undefined }
+    return { ...defaultValues, ...draft, ...q, mode: 'published', photo: undefined, cover: undefined, backCover: undefined, logo: undefined }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
@@ -258,7 +258,11 @@ export default function GetStarted() {
                             <TextField name="facebook" label="Facebook" icon={Facebook} placeholder="facebook.com/yourname" />
                             <TextField name="instagram" label="Instagram" icon={Instagram} placeholder="@yourhandle" />
                             <TextField name="twitter" label="X / Twitter" icon={Twitter} placeholder="@yourhandle" />
+                            <TextField name="tiktok" label="TikTok" icon={Globe} placeholder="@yourhandle" />
+                            <TextField name="youtube" label="YouTube" icon={Globe} placeholder="youtube.com/@yourchannel" />
+                            <TextField name="goodreads" label="Goodreads" icon={BookOpen} placeholder="goodreads.com/yourname" />
                           </div>
+                          <FileField name="logo" label="Site logo (optional)" title="Click to upload or drag & drop" hint="Shown in your site header. JPG or PNG. Leave empty and we use your name." />
                         </div>
                       )}
 
@@ -291,7 +295,11 @@ export default function GetStarted() {
                             hint={published ? 'Open your book on Amazon and copy the address from the browser bar.' : 'If you add a live Amazon link, your site switches to the published version.'}
                           />
                           <TextAreaField name="description" label="Book description" required={published} min={published ? 50 : 0} max={2500} rows={6} placeholder="Paste the text from your back cover or Amazon page…" hint="The text from the back cover is a good start." />
-                          <FileField name="cover" label="Book cover" title="Click to upload or drag & drop" hint="Optional. If you upload one, we turn it into a 3D book for your site. Leave it empty and we’ll fetch your cover from your Amazon link." />
+                          <TextAreaField name="shortDescription" label="Short book description" min={0} max={400} rows={3} placeholder="One or two lines that make a reader want to open it…" hint="Shown on your book card. Up to 400 characters." />
+                          <div className="grid gap-5 sm:grid-cols-2">
+                            <FileField name="cover" label="Front cover" title="Click to upload or drag & drop" hint="Optional. If you upload one, we turn it into a 3D book for your site. Leave it empty and we’ll fetch your cover from your Amazon link." />
+                            <FileField name="backCover" label="Back cover" title="Click to upload or drag & drop" hint="Optional. Readers see it when they hover over your book." />
+                          </div>
                         </div>
                       )}
 

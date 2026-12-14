@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
 import { Globe, Loader2, LogOut, ArrowUpRight } from 'lucide-react'
-import { cancelMySubscription, changePassword, clearAuth, logout } from '@/lib/api'
+import { cancelMySubscription, changePassword, logout } from '@/lib/api'
 import DomainConnect from './DomainConnect'
 import { trialInfo } from '@/lib/trial'
 import { Panel, PanelHead } from '../parts'
@@ -33,9 +33,8 @@ export default function Account({ user, billing, plan, style, upgradeUrl, domain
     try {
       await cancelMySubscription()
       setConfirming(false)
-      toast.success('Subscription cancelled', { description: 'Your website and dashboard are now closed.' })
-      clearAuth()
-      navigate('/login?cancelled=1', { replace: true })
+      toast.success('Subscription cancelled', { description: 'Your website is offline. You can still sign in and pick a plan any time.' })
+      onChanged?.()
     } catch (err) { toast.error(err.message) } finally { setBusy(false) }
   }
   const onLogout = async () => { await logout(); navigate('/login', { replace: true }) }
@@ -83,7 +82,7 @@ export default function Account({ user, billing, plan, style, upgradeUrl, domain
         {confirming && (
           <div className="mt-4 rounded-2xl border border-destructive/30 p-4 text-sm">
             <p className="font-semibold">Cancel your subscription?</p>
-            <p className="mt-1 text-muted-foreground">Straight away, your website goes offline and you lose access to this dashboard: books, fans list and conversations. You will be signed out and can't log in again unless you come back.</p>
+            <p className="mt-1 text-muted-foreground">Straight away, your website goes offline and the dashboard locks: books, fans list and conversations are closed. You can still sign in and choose a plan any time to switch everything back on.</p>
             <p className="mt-2 rounded-xl bg-secondary p-3 text-xs text-muted-foreground"><b className="text-foreground">First stop the payments:</b> cancel the subscription in your billing page{upgradeUrl ? <> - <a href={upgradeUrl} target="_blank" rel="noopener" className="font-semibold text-primary underline">open billing</a>, then choose "Want to modify / cancel the subscription?". Then come back here and press Yes, cancel.</> : '.'}</p>
             <div className="mt-3 flex gap-2">
               <button type="button" disabled={busy} onClick={onCancel} className="inline-flex h-9 items-center gap-2 rounded-full bg-destructive px-4 text-sm font-semibold text-white disabled:opacity-60">{busy && <Loader2 className="size-4 animate-spin" />}Yes, cancel</button>

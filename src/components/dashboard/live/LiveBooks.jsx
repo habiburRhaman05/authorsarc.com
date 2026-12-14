@@ -4,8 +4,9 @@ import { toast } from 'sonner'
 import { BookOpen, Loader2, Pencil, Trash2 } from 'lucide-react'
 import { addBook, editBook, removeBook } from '@/lib/api'
 import { Modal, Panel } from '../parts'
+import ImageUpload from './ImageUpload'
 
-const EMPTY = { title: '', subtitle: '', isbn: '', amazonUrl: '', coverUrl: '', description: '', genre: '', status: 'published', releaseDate: '' }
+const EMPTY = { title: '', subtitle: '', isbn: '', amazonUrl: '', coverUrl: '', backCoverUrl: '', shortDescription: '', description: '', genre: '', status: 'published', releaseDate: '' }
 const clean = (b) => Object.fromEntries(Object.entries(EMPTY).map(([k]) => [k, (b[k] ?? '').toString()]))
 
 function BookForm({ initial, onDone }) {
@@ -38,8 +39,15 @@ function BookForm({ initial, onDone }) {
         <input maxLength={20} placeholder="ISBN" value={v.isbn} onChange={set('isbn')} className={input} />
         <input maxLength={80} placeholder="Genre" value={v.genre} onChange={set('genre')} className={input} />
       </div>
-      <input type="url" pattern="https://.*" placeholder="Amazon link (https://…)" value={v.amazonUrl} onChange={set('amazonUrl')} className={input} />
-      <input type="url" pattern="https://.*" placeholder="Cover image link (https://…)" value={v.coverUrl} onChange={set('coverUrl')} className={input} />
+      <input type="url" pattern="https://.*" placeholder="Amazon link (https://…). Your affiliate tag is added for you" value={v.amazonUrl} onChange={set('amazonUrl')} className={input} />
+      <div className="grid gap-3 sm:grid-cols-2">
+        <ImageUpload kind="cover" label="Front cover" value={v.coverUrl} onChange={(url) => setV((p) => ({ ...p, coverUrl: url }))} />
+        <ImageUpload kind="backCover" label="Back cover" value={v.backCoverUrl} onChange={(url) => setV((p) => ({ ...p, backCoverUrl: url }))} />
+      </div>
+      <div>
+        <textarea rows={3} maxLength={400} placeholder="Short description (shown on your book card)" value={v.shortDescription} onChange={set('shortDescription')} className={input} />
+        <p className="mt-1 text-right text-[11px] text-muted-foreground">{v.shortDescription.length}/400</p>
+      </div>
       <textarea rows={4} maxLength={2500} placeholder="Description" value={v.description} onChange={set('description')} className={input} />
       <button type="submit" disabled={busy} className="flex h-11 w-full items-center justify-center rounded-xl bg-primary text-sm font-semibold text-white disabled:opacity-60">
         {busy ? <Loader2 className="size-4 animate-spin" /> : 'Save book'}

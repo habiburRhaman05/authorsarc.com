@@ -76,6 +76,10 @@ export const makeSchema = (mode) => {
     facebook: optionalCheck((v) => hostIs(v, ['facebook.com', 'fb.com', 'fb.me']), 'Use your Facebook page link, e.g. facebook.com/yourname'),
     instagram: optionalCheck((v) => hostIs(v, ['instagram.com']) || isHandle(v), 'Use your Instagram link or @handle'),
     twitter: optionalCheck((v) => hostIs(v, ['x.com', 'twitter.com']) || isHandle(v), 'Use your X link or @handle'),
+    tiktok: optionalCheck((v) => hostIs(v, ['tiktok.com']) || isHandle(v), 'Use your TikTok link or @handle'),
+    youtube: optionalCheck((v) => hostIs(v, ['youtube.com', 'youtu.be']) || isHandle(v), 'Use your YouTube channel link'),
+    goodreads: optionalCheck((v) => hostIs(v, ['goodreads.com']), 'Use your Goodreads author link, e.g. goodreads.com/yourname'),
+    logo: imageFile,
 
     // Step 2 · Your book
     bookTitle: published ? z.string().trim().min(1, 'Your book title is required').max(160) : optionalText(160, 'Title'),
@@ -94,7 +98,9 @@ export const makeSchema = (mode) => {
     description: published
       ? z.string().trim().min(50, 'Add a short description - at least 50 characters').max(2500, 'Please keep it under 2,500 characters')
       : optionalText(2500, 'Description'),
+    shortDescription: optionalText(400, 'Short description'),
     cover: imageFile,
+    backCover: imageFile,
 
     // Step 3 · Your website
     style: z.enum(STYLES, { error: 'Pick a website style to continue' }),
@@ -109,8 +115,8 @@ export const resolver = (values, context, options) => zodResolver(makeSchema(val
 /* Steps                                                                */
 /* ------------------------------------------------------------------ */
 export const STEP_FIELDS = [
-  ['fullName', 'email', 'phone', 'bio', 'photo', 'website', 'facebook', 'instagram', 'twitter'],
-  ['bookTitle', 'subtitle', 'genre', 'publisher', 'publicationDate', 'expectedDate', 'isbn', 'amazonUrl', 'description', 'cover'],
+  ['fullName', 'email', 'phone', 'bio', 'photo', 'logo', 'website', 'facebook', 'instagram', 'twitter', 'tiktok', 'youtube', 'goodreads'],
+  ['bookTitle', 'subtitle', 'genre', 'publisher', 'publicationDate', 'expectedDate', 'isbn', 'amazonUrl', 'description', 'shortDescription', 'cover', 'backCover'],
   ['style', 'tagline', 'extra'],
 ]
 
@@ -119,7 +125,8 @@ export const hiddenFields = (mode) => (mode === 'published' ? ['expectedDate'] :
 
 export const FIELD_LABELS = {
   fullName: 'Full name', email: 'Email', phone: 'Phone', bio: 'Author biography', photo: 'Author photo', website: 'Author website',
-  facebook: 'Facebook', instagram: 'Instagram', twitter: 'X / Twitter', bookTitle: 'Book title', subtitle: 'Book subtitle', genre: 'Genre',
+  facebook: 'Facebook', instagram: 'Instagram', twitter: 'X / Twitter', tiktok: 'TikTok', youtube: 'YouTube', goodreads: 'Goodreads', logo: 'Site logo',
+  shortDescription: 'Short description', backCover: 'Back cover', bookTitle: 'Book title', subtitle: 'Book subtitle', genre: 'Genre',
   publisher: 'Publisher', publicationDate: 'Publication date', expectedDate: 'Expected release date', isbn: 'ISBN', amazonUrl: 'Amazon link',
   description: 'Book description', cover: 'Book cover', style: 'Website style', tagline: 'Tagline', extra: 'Additional information',
 }
@@ -132,7 +139,7 @@ export const requiredFields = (mode) => [
 
 export const defaultValues = {
   mode: 'published',
-  fullName: '', email: '', phone: '', bio: '', photo: undefined, website: '', facebook: '', instagram: '', twitter: '',
-  bookTitle: '', subtitle: '', genre: '', publisher: '', publicationDate: '', expectedDate: '', isbn: '', amazonUrl: '', description: '', cover: undefined,
+  fullName: '', email: '', phone: '', bio: '', photo: undefined, website: '', facebook: '', instagram: '', twitter: '', tiktok: '', youtube: '', goodreads: '', logo: undefined,
+  bookTitle: '', subtitle: '', genre: '', publisher: '', publicationDate: '', expectedDate: '', isbn: '', amazonUrl: '', description: '', shortDescription: '', cover: undefined, backCover: undefined,
   style: undefined, tagline: '', extra: '',
 }

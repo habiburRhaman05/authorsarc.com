@@ -24,11 +24,8 @@ async function req(path, { method = 'GET', body, auth = false, form } = {}) {
   try { data = await res.json() } catch { /* no body */ }
   if (!res.ok) {
     if (auth && res.status === 401) clearAuth()
-    // Subscription cancelled: the dashboard is closed. Sign out and explain on the login page.
-    if (auth && res.status === 403 && data?.cancelled) {
-      clearAuth()
-      if (!window.location.pathname.startsWith('/login')) window.location.assign('/login?cancelled=1')
-    }
+    // Plan cancelled or trial over: the server refuses everything but the plan screen. Tell the dashboard to show the lock.
+    if (auth && res.status === 403 && data?.locked) window.dispatchEvent(new Event('authorsarc-locked'))
     const e = new Error(data?.error || `Request failed (${res.status})`)
     e.data = data
     e.status = res.status
@@ -83,6 +80,13 @@ export const replyConversation = (id, message) => req(`/api/me/conversations/${e
 export const joinNewsletter = (name, email) => req('/api/newsletter', { method: 'POST', body: { name, email } })
 export const sendContactMessage = (data) => req('/api/contact', { method: 'POST', body: data })
 export const cancelMySubscription = () => req('/api/me/cancel', { method: 'POST', auth: true })
+/** kind: cover | backCover | photo | logo. Returns { url }. */
+export function uploadImage(kind, file) {
+  const fd = new FormData()
+  fd.append('kind', kind)
+  fd.append('file', file, file.name)
+  return req('/api/me/upload', { method: 'POST', auth: true, form: fd })
+}
 export const saveMyDomain = (domain) => req('/api/me/domain', { method: 'PUT', auth: true, body: { domain } })
 export const addBook = (book) => req('/api/me/books', { method: 'POST', auth: true, body: book })
 export const editBook = (id, book) => req(`/api/me/books/${id}`, { method: 'PUT', auth: true, body: book })
@@ -95,6 +99,13 @@ export const ownerAuthors = ({ q = '', status = '', page = 1 } = {}) =>
 export const ownerAuthor = (email) => req(`/api/owner/authors/${encodeURIComponent(email)}`, { auth: true })
 export const ownerLoginLink = (email) => req(`/api/owner/authors/${encodeURIComponent(email)}/login-link`, { method: 'POST', auth: true, body: {} })
 export const ownerSetLogin = (email, disabled) => req(`/api/owner/authors/${encodeURIComponent(email)}/login`, { method: 'POST', auth: true, body: { disabled } })
+const ownerPost = (email, action, body = {}) => req(`/api/owner/authors/${encodeURIComponent(email)}/${action}`, { method: 'POST', auth: true, body })
+export const ownerAttention = () => req('/api/owner/attention', { auth: true })
+export const ownerReactivate = (email, interval, managed) => ownerPost(email, 'reactivate', { interval, managed })
+export const ownerAccess = (email, patch) => ownerPost(email, 'access', patch)
+export const ownerDeactivate = (email) => ownerPost(email, 'deactivate')
+export const ownerRetryBuild = (email) => ownerPost(email, 'retry-build')
+export const ownerResync = (email, what) => ownerPost(email, 'resync', { what })
 export const adminPlans = () => req('/admin/plans', { auth: true })
 export const adminSetLink = (planId, interval, paymentUrl) => req(`/admin/plan-links/${planId}`, { method: 'PUT', auth: true, body: { interval, paymentUrl } })
 export const adminDeleteLink = (planId, interval) => req(`/admin/plan-links/${planId}/${interval}`, { method: 'DELETE', auth: true })
