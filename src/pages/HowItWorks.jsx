@@ -1,7 +1,7 @@
-import { Plus } from 'lucide-react'
+import { ArrowDown, Plus } from 'lucide-react'
 import { GsFooter, SiteHeader } from '@/components/getstarted/Chrome'
 import { TemplateSlider } from '@/components/Templates'
-import { AriaFrame, AriaSays, Body, CtaButton, Eyebrow, Hl, PageHero, TextLink, Title } from '@/components/home/Brand'
+import { AriaFrame, Body, CtaButton, Eyebrow, Hl, PageHero, TextLink, Title } from '@/components/home/Brand'
 import { ClosingCta } from '@/components/home/Sections'
 import useReveal from '@/hooks/useReveal'
 import { cn } from '@/lib/utils'
@@ -33,25 +33,47 @@ export default function HowItWorks() {
         <Body className="mx-auto mt-5 max-w-2xl">You already did the hard part. You wrote the book. Here’s what happens next.</Body>
         <div className="mt-8 flex flex-col items-center justify-center gap-4 sm:flex-row">
           <CtaButton />
-          <TextLink href="#journey">See the Journey ↓</TextLink>
+          <a href="#journey" className="group inline-flex items-center gap-3 rounded-full border border-ink/20 bg-white py-2 pl-6 pr-2 font-serif text-[16px] font-semibold text-ink transition hover:-translate-y-0.5">See the journey<span className="grid size-9 place-items-center rounded-full bg-ink text-white transition group-hover:translate-y-0.5"><ArrowDown className="size-4" strokeWidth={2.5} /></span></a>
         </div>
+        <ol className="mx-auto mt-10 flex max-w-3xl flex-wrap items-center justify-center gap-2">
+          {CHAPTERS.map(([label], i) => (
+            <li key={label} className="flex items-center gap-2">
+              <a href="#journey" className="inline-flex items-center gap-2 rounded-full border border-black/10 bg-white px-3.5 py-1.5 text-[14px] font-semibold text-ink transition hover:border-rust/50"><span className="grid size-5 place-items-center rounded-full bg-rust text-[11px] text-white">{i + 1}</span>{label}</a>
+              {i < CHAPTERS.length - 1 && <span aria-hidden className="text-ink/30">→</span>}
+            </li>
+          ))}
+        </ol>
       </PageHero>
 
-      <section id="journey" className="scroll-mt-24 bg-paper px-5 pb-20 md:pb-28">
-        <p className="reveal mx-auto max-w-2xl text-center font-serif text-[22px] font-semibold leading-snug text-ink md:text-[28px]">What actually happens after you decide to build your author site: five short chapters.</p>
-        <div className="mx-auto mt-16 max-w-6xl space-y-20 md:space-y-28">
-          {CHAPTERS.map(([label, title, text, quote], i) => (
-            <article key={label} className="grid items-center gap-10 md:grid-cols-2 md:gap-16">
-              <AriaFrame src={`/aria/hiw-${i + 1}.webp`} alt={`Aria, chapter ${i + 1}: ${title}`} className={cn('mx-auto w-full max-w-[460px]', i % 2 === 1 && 'md:order-2')} bare />
-              <div className={i % 2 === 1 ? 'reveal-l' : 'reveal-r'}>
-                <p className="font-serif text-[64px] font-bold leading-none text-rust/25 md:text-[84px]">0{i + 1}</p>
-                <Eyebrow className="mt-2">0{i + 1} - {label}</Eyebrow>
-                <h2 className="mt-2 font-serif text-[30px] font-semibold leading-tight text-ink md:text-[42px]">{title}</h2>
-                <Body className="mt-4">{text}</Body>
-                <AriaSays className="mt-6">{quote}</AriaSays>
-              </div>
-            </article>
-          ))}
+      <section id="journey" className="relative scroll-mt-24 overflow-hidden bg-paper px-5 pb-20 md:pb-28">
+        <div className="reveal mx-auto max-w-2xl text-center">
+          <Eyebrow>The journey</Eyebrow>
+          <p className="mt-2 font-serif text-[24px] font-semibold leading-snug text-ink md:text-[32px]">What actually happens after you decide to build your author site: <Hl>five short chapters.</Hl></p>
+        </div>
+
+        <div className="relative mx-auto mt-16 max-w-6xl">
+          {/* the thread that ties the chapters together */}
+          <div aria-hidden className="absolute bottom-0 left-[22px] top-2 w-[3px] rounded-full bg-gradient-to-b from-rust via-gold to-rust/20 md:left-1/2 md:-translate-x-1/2" />
+          <div className="space-y-16 md:space-y-24">
+            {CHAPTERS.map(([label, title, text, quote], i) => (
+              <article key={label} className="relative grid items-center gap-6 pl-14 md:grid-cols-2 md:gap-20 md:pl-0">
+                <span className="absolute left-0 top-1 z-10 grid size-[46px] place-items-center rounded-full border-[3px] border-paper bg-rust font-serif text-[20px] font-bold text-white shadow-[0_8px_20px_-6px_rgba(240,91,69,.7)] md:left-1/2 md:top-1/2 md:size-14 md:-translate-x-1/2 md:-translate-y-1/2 md:text-[24px]">{i + 1}</span>
+                <div className={cn('relative mx-auto w-full max-w-[420px]', i % 2 === 1 && 'md:order-2')}>
+                  <div aria-hidden className={cn('absolute -inset-3 -z-0 rounded-[40px] opacity-70', i % 2 ? 'bg-gold/20' : 'bg-rust/10', i % 2 ? 'rotate-2' : '-rotate-2')} />
+                  <AriaFrame src={`/aria/hiw-${i + 1}.webp`} alt={`Aria, chapter ${i + 1}: ${title}`} className="relative" bare />
+                </div>
+                <div className={cn('rounded-[28px] border border-black/10 bg-white p-6 shadow-[0_30px_70px_-45px_rgba(25,26,34,.5)] md:p-8', i % 2 === 1 ? 'reveal-l' : 'reveal-r')}>
+                  <span className="inline-block rounded-full bg-rust/10 px-3 py-1 text-[12px] font-bold uppercase tracking-[2px] text-rust">Chapter {i + 1} · {label}</span>
+                  <h2 className="mt-3 font-serif text-[28px] font-semibold leading-tight text-ink md:text-[36px]">{title}</h2>
+                  <Body className="mt-3 md:text-[18px]">{text}</Body>
+                  <p className="mt-5 rounded-2xl border-l-4 border-rust bg-[#FFF3EA] px-4 py-3 font-serif text-[17px] font-semibold italic leading-snug text-rust md:text-[19px]">“{quote}”</p>
+                </div>
+              </article>
+            ))}
+          </div>
+          <div className="relative mt-16 flex justify-center md:mt-20">
+            <span className="rounded-full bg-ink px-6 py-3 font-serif text-[16px] font-semibold text-white md:text-[18px]">…and your author home is live.</span>
+          </div>
         </div>
       </section>
 
@@ -66,16 +88,17 @@ export default function HowItWorks() {
       </section>
 
       <section className="bg-paper px-5 py-20 md:py-24">
-        <div className="mx-auto grid max-w-6xl items-center gap-12 md:grid-cols-2">
+        <div className="mx-auto grid max-w-6xl items-center gap-12 md:grid-cols-[1.1fr_.9fr]">
           <div className="reveal-l">
             <Eyebrow>Grow from here</Eyebrow>
             <Title className="mt-2">Your website is just the <Hl>beginning.</Hl></Title>
             <Body className="mt-4">Start with your AuthorsARC Foundation, then add the pieces that make sense for your author journey.</Body>
-            <ul className="mt-7 space-y-4">
+            <ul className="mt-7 grid gap-3 sm:grid-cols-2">
               {GROW.map(([t, d]) => (
-                <li key={t} className="flex gap-3">
-                  <Plus className="mt-1.5 size-5 shrink-0 text-rust" strokeWidth={3} />
-                  <p className="text-[18px] md:text-[20px]"><span className="font-semibold text-ink">{t}.</span> <span className="text-[#6D7078]">{d}</span></p>
+                <li key={t} className="rounded-2xl border border-black/10 bg-white p-4 transition duration-300 hover:-translate-y-0.5 hover:border-rust/40">
+                  <span className="grid size-8 place-items-center rounded-full bg-rust text-white"><Plus className="size-4" strokeWidth={3} /></span>
+                  <p className="mt-3 font-serif text-[18px] font-semibold text-ink">{t}</p>
+                  <p className="mt-1 text-[15px] leading-snug text-[#6D7078]">{d}</p>
                 </li>
               ))}
             </ul>
@@ -85,7 +108,7 @@ export default function HowItWorks() {
               <TextLink to="/pricing">See Pricing →</TextLink>
             </div>
           </div>
-          <AriaFrame src="/aria/grow.webp" alt="A young tree growing from the AuthorsARC foundation" className="mx-auto w-full max-w-[440px]" />
+          <AriaFrame src="/aria/grow.webp" alt="A young tree growing from the AuthorsARC foundation" className="mx-auto w-full max-w-[400px]" />
         </div>
       </section>
 
