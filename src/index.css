@@ -181,3 +181,10 @@ html { scroll-behavior: smooth; }
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/* Our Story: animated gradient text and soft pulse */
+.story-shine { background:linear-gradient(100deg,#F05B45 0%,#E7B44A 40%,#F05B45 80%); background-size:200% auto; -webkit-background-clip:text; background-clip:text; color:transparent; animation:storyshine 6s linear infinite; }
+@keyframes storyshine { to { background-position:200% center; } }
+@keyframes storypulse { 0%,100% { box-shadow:0 0 0 0 rgba(240,91,69,.45); } 50% { box-shadow:0 0 0 12px rgba(240,91,69,0); } }
+.story-pulse { animation:storypulse 2.4s ease-out infinite; }
+@media (prefers-reduced-motion: reduce) { .story-shine { animation:none; color:#F05B45; background:none; } .story-pulse { animation:none; } }

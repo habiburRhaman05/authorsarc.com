@@ -88,27 +88,32 @@ export default function HowItWorks() {
       </section>
 
       <section className="bg-paper px-5 py-20 md:py-24">
-        <div className="mx-auto grid max-w-6xl items-stretch gap-12 md:grid-cols-[1.15fr_.85fr]">
-          <div className="reveal-l">
+        <div className="mx-auto max-w-6xl">
+          <div className="reveal max-w-2xl">
             <Eyebrow>Grow from here</Eyebrow>
             <Title className="mt-2">Your website is just the <Hl>beginning.</Hl></Title>
             <Body className="mt-4">Start with your AuthorsARC Foundation, then add the pieces that make sense for your author journey.</Body>
-            <ul className="mt-7 grid gap-3 sm:grid-cols-2">
+          </div>
+          {/* the five cards and the picture share one row, so they are the same height */}
+          <div className="mt-9 grid items-stretch gap-6 md:grid-cols-[1.2fr_.8fr] md:gap-8">
+            <ul className="grid gap-3 sm:grid-cols-2">
               {GROW.map(([t, d], i) => (
-                <li key={t} className={cn("rounded-2xl border border-black/10 bg-white p-4 transition duration-300 hover:-translate-y-0.5 hover:border-rust/40", i === GROW.length - 1 && "sm:col-span-2")}>
+                <li key={t} className={cn("rounded-2xl border border-black/10 bg-white p-5 transition duration-300 hover:-translate-y-0.5 hover:border-rust/40", i === GROW.length - 1 && "sm:col-span-2")}>
                   <span className="grid size-8 place-items-center rounded-full bg-rust text-white"><Plus className="size-4" strokeWidth={3} /></span>
                   <p className="mt-3 font-serif text-[18px] font-semibold text-ink">{t}</p>
                   <p className="mt-1 text-[15px] leading-snug text-[#6D7078]">{d}</p>
                 </li>
               ))}
             </ul>
-            <p className="mt-8 font-serif text-[24px] font-semibold text-ink md:text-[30px]">Add what you need. Skip what you don’t.</p>
-            <div className="mt-6 flex flex-col items-start gap-4 sm:flex-row sm:items-center">
+            <AriaFrame src="/aria/grow.webp" alt="A young tree growing from the AuthorsARC foundation" className="mx-auto h-full w-full max-w-[420px] md:max-w-none" imgClass="aspect-[4/5] md:aspect-auto md:h-full" />
+          </div>
+          <div className="reveal mt-10">
+            <p className="font-serif text-[24px] font-semibold text-ink md:text-[30px]">Add what you need. Skip what you don’t.</p>
+            <div className="mt-5 flex flex-col items-start gap-4 sm:flex-row sm:items-center">
               <CtaButton />
               <TextLink to="/pricing">See Pricing →</TextLink>
             </div>
           </div>
-          <AriaFrame src="/aria/grow.webp" alt="A young tree growing from the AuthorsARC foundation" className="mx-auto h-full w-full max-w-[420px] md:max-w-none" imgClass="aspect-[4/5] md:aspect-auto md:h-full" />
         </div>
       </section>
 
