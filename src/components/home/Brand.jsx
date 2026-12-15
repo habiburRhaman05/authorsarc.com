@@ -56,6 +56,18 @@ export function AriaSays({ children, className }) {
   return <p className={cn('font-serif text-[17px] font-semibold italic leading-snug text-rust sm:text-[19px] md:text-[22px]', className)}>“{children}”</p>
 }
 
+/** One of Aria's asides, as a chat bubble from her (avatar on the left). */
+export function AriaNote({ children, className, textClass }) {
+  return (
+    <figure className={cn('flex items-start gap-2.5 sm:gap-3', className)}>
+      <span aria-hidden className="size-10 shrink-0 overflow-hidden rounded-full border-2 border-black bg-[#FFF3EA] sm:size-12">
+        <img src="/aria/aria-guide.webp" alt="" loading="lazy" className="size-full origin-[50%_10%] scale-[2.6] object-cover object-top" />
+      </span>
+      <blockquote className={cn('rounded-[20px] rounded-tl-[6px] bg-[#FFF3EA] px-4 py-2.5 text-left font-serif text-[15.5px] font-semibold italic leading-snug text-rust sm:px-5 sm:py-3 sm:text-[18px]', textClass)}>“{children}”</blockquote>
+    </figure>
+  )
+}
+
 /**
  * Top of every inner page: cream background under the floating header, copy on the left and an
  * Aria scene on the right (stacked on mobile).

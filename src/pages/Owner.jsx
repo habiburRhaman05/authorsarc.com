@@ -17,8 +17,8 @@ const STATUS_COLORS = {
   content_ready: 'bg-emerald-100 text-emerald-800', trial: 'bg-sky-100 text-sky-800', active: 'bg-emerald-100 text-emerald-800',
   pending_checkout: 'bg-amber-100 text-amber-800', pending: 'bg-amber-100 text-amber-800', error: 'bg-red-100 text-red-700', cancelled: 'bg-stone-200 text-stone-700',
 }
-const Badge = ({ value }) => value ? <span className={cn('rounded-full px-2 py-0.5 text-[11px] font-semibold', STATUS_COLORS[value] ?? 'bg-secondary text-muted-foreground')}>{value.replace(/_/g, ' ')}</span> : <span className="text-muted-foreground">—</span>
-const fmt = (d) => (d ? new Date(d).toLocaleString() : '—')
+const Badge = ({ value }) => value ? <span className={cn('rounded-full px-2 py-0.5 text-[11px] font-semibold', STATUS_COLORS[value] ?? 'bg-secondary text-muted-foreground')}>{value.replace(/_/g, ' ')}</span> : <span className="text-muted-foreground">-</span>
+const fmt = (d) => (d ? new Date(d).toLocaleString() : '-')
 
 function Overview({ openAuthor }) {
   const [s, setS] = useState(null)
@@ -103,8 +103,8 @@ function AuthorDrawer({ email, onClose }) {
               <dl className="mt-3 grid grid-cols-2 gap-3 text-sm">
                 <div><dt className="text-xs text-muted-foreground">Build</dt><dd><Badge value={a.status} /></dd></div>
                 <div><dt className="text-xs text-muted-foreground">Billing</dt><dd><Badge value={a.billingStatus} /></dd></div>
-                <div><dt className="text-xs text-muted-foreground">Style</dt><dd className="capitalize">{a.template || '—'}</dd></div>
-                <div><dt className="text-xs text-muted-foreground">Trial ends</dt><dd>{a.trialEndAt || '—'}</dd></div>
+                <div><dt className="text-xs text-muted-foreground">Style</dt><dd className="capitalize">{a.template || '-'}</dd></div>
+                <div><dt className="text-xs text-muted-foreground">Trial ends</dt><dd>{a.trialEndAt || '-'}</dd></div>
                 <div className="col-span-2"><dt className="text-xs text-muted-foreground">Sub-account</dt><dd className="font-mono text-xs">{a.locationId || 'not created yet'}</dd></div>
                 {a.customDomain && <div className="col-span-2"><dt className="text-xs text-muted-foreground">Domain request</dt><dd className="font-mono text-xs">{a.customDomain} <span className="text-muted-foreground">({a.domainStatus})</span></dd></div>}
                 {a.error && <div className="col-span-2"><dt className="text-xs text-muted-foreground">Last error</dt><dd className="text-red-700">{a.error}</dd></div>}
@@ -202,12 +202,12 @@ function Authors({ open, setOpen }) {
             <tbody className="divide-y divide-sand">
               {d.authors.map((a) => (
                 <tr key={a.email} onClick={() => setOpen(a.email)} className="cursor-pointer hover:bg-paper">
-                  <td className="px-4 py-3"><p className="font-semibold">{a.name || '—'}</p><p className="text-xs text-muted-foreground">{a.email}</p></td>
-                  <td className="max-w-[220px] truncate px-4 py-3">{a.title || '—'}</td>
+                  <td className="px-4 py-3"><p className="font-semibold">{a.name || '-'}</p><p className="text-xs text-muted-foreground">{a.email}</p></td>
+                  <td className="max-w-[220px] truncate px-4 py-3">{a.title || '-'}</td>
                   <td className="px-4 py-3"><Badge value={a.status} /></td>
                   <td className="px-4 py-3"><Badge value={a.billingStatus} /></td>
                   <td className="px-4 py-3 text-xs">{a.locked ? <span className="rounded-full bg-red-100 px-2 py-0.5 font-semibold text-red-700">Locked</span> : a.adminManaged ? <span className="rounded-full bg-violet-100 px-2 py-0.5 font-semibold text-violet-800">Manual</span> : <span className="text-muted-foreground">Auto</span>}</td>
-                  <td className="px-4 py-3">{a.hasLogin ? <ShieldCheck className="size-4 text-emerald-600" /> : <span className="text-muted-foreground">—</span>}</td>
+                  <td className="px-4 py-3">{a.hasLogin ? <ShieldCheck className="size-4 text-emerald-600" /> : <span className="text-muted-foreground">-</span>}</td>
                   <td className="px-4 py-3 text-xs text-muted-foreground">{new Date(a.createdAt).toLocaleDateString()}</td>
                 </tr>
               ))}

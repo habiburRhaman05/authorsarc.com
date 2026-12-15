@@ -1,7 +1,7 @@
 import { Children, useEffect, useRef, useState } from 'react'
 import { ArrowDown } from 'lucide-react'
 import { GsFooter, SiteHeader } from '@/components/getstarted/Chrome'
-import { Body, CtaButton, Eyebrow, GhostButton, Hl, TextLink, Title } from '@/components/home/Brand'
+import { AriaNote, Body, CtaButton, Eyebrow, GhostButton, Hl, TextLink, Title } from '@/components/home/Brand'
 import useReveal from '@/hooks/useReveal'
 import { cn } from '@/lib/utils'
 
@@ -184,7 +184,7 @@ function Chapter({ id, num, eyebrow, title, image, alt, caption, flip, tone, chi
 }
 
 const Quote = ({ children }) => (
-  <p className="rounded-2xl border-l-4 border-rust bg-[#FFF3EA] px-4 py-3 font-serif text-[16.5px] font-semibold italic leading-snug text-rust sm:px-5 sm:py-4 sm:text-[19px] md:text-[22px]">“{children}”</p>
+  <AriaNote textClass="md:text-[21px]">{children}</AriaNote>
 )
 const Big = ({ children, className }) => <p className={cn('font-serif text-[20px] font-semibold leading-snug text-ink sm:text-[24px] md:text-[30px]', className)}>{children}</p>
 
@@ -257,7 +257,7 @@ export default function OurStory() {
           <Eyebrow>And we’re just getting started</Eyebrow>
           <Body className="mt-5">AuthorsARC will keep growing alongside the authors who use it. New tools. New services. More ways to help authors publish, connect with readers, market their work, and build whatever comes next in their own ARC. But the idea underneath all of it stays the same:</Body>
           <h2 className="mt-5 font-serif text-[32px] font-bold leading-tight text-ink sm:mt-7 sm:text-[40px] md:text-[64px]">Make the next part <span className="story-shine">easier.</span></h2>
-          <p className="mx-auto mt-5 max-w-xl rounded-2xl border-l-4 border-rust bg-[#FFF3EA] px-4 py-3 text-left font-serif text-[16.5px] font-semibold italic leading-snug text-rust sm:mt-6 sm:px-5 sm:py-4 sm:text-[19px] md:text-[22px]">“And if we can do that without making you learn six new software platforms, I’m calling it a win.”</p>
+          <AriaNote className="mx-auto mt-5 max-w-xl sm:mt-6" textClass="md:text-[21px]">And if we can do that without making you learn six new software platforms, I’m calling it a win.</AriaNote>
           <div className="mt-7 flex flex-col items-center justify-center gap-4 sm:mt-10 sm:flex-row sm:gap-5">
             <CtaButton />
             <TextLink to="/how-it-works">See How It Works →</TextLink>

@@ -1,7 +1,7 @@
 import { ArrowDown, Plus } from 'lucide-react'
 import { GsFooter, SiteHeader } from '@/components/getstarted/Chrome'
 import { TemplateSlider } from '@/components/Templates'
-import { AriaFrame, Body, CtaButton, Eyebrow, Hl, PageHero, TextLink, Title } from '@/components/home/Brand'
+import { AriaFrame, AriaNote, Body, CtaButton, Eyebrow, Hl, PageHero, TextLink, Title } from '@/components/home/Brand'
 import { ClosingCta } from '@/components/home/Sections'
 import useReveal from '@/hooks/useReveal'
 import { cn } from '@/lib/utils'
@@ -66,7 +66,7 @@ export default function HowItWorks() {
                   <span className="inline-block rounded-full bg-rust/10 px-2.5 py-0.5 text-[10.5px] font-bold uppercase tracking-[1.5px] text-rust sm:px-3 sm:py-1 sm:text-[12px] sm:tracking-[2px]">Chapter {i + 1} · {label}</span>
                   <h2 className="mt-2 font-serif text-[22px] font-semibold leading-tight text-ink sm:mt-3 sm:text-[28px] md:text-[36px]">{title}</h2>
                   <Body className="mt-2 text-[15px] sm:mt-3 md:text-[18px]">{text}</Body>
-                  <p className="mt-4 rounded-2xl border-l-4 border-rust bg-[#FFF3EA] px-3.5 py-2.5 font-serif text-[15px] font-semibold italic leading-snug text-rust sm:mt-5 sm:px-4 sm:py-3 sm:text-[17px] md:text-[19px]">“{quote}”</p>
+                  <AriaNote className="mt-4 sm:mt-5" textClass="md:text-[19px]">{quote}</AriaNote>
                 </div>
               </article>
             ))}

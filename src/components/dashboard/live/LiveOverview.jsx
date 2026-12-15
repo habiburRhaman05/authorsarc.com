@@ -39,7 +39,7 @@ export default function LiveOverview({ data, fansTotal, goTo }) {
       </Panel>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Stat icon={Users} label="Fans" value={fansTotal ?? '—'} hint="Readers in your list" onClick={() => goTo('fans')} />
+        <Stat icon={Users} label="Fans" value={fansTotal ?? '-'} hint="Readers in your list" onClick={() => goTo('fans')} />
         <Stat icon={BookOpen} label="Books" value={books.length} hint={`${books.filter((b) => b.status === 'published').length} published`} onClick={() => goTo('books')} />
         <Stat icon={Globe} label="Website" value={site.ready ? 'Live' : 'Building'} hint={profile.style ? `${profile.style} style` : ''} onClick={() => goTo('website')} />
         <Stat icon={CreditCard} label="Plan" value={BILLING[billing.status] ?? billing.status} hint={billing.trialEndsAt && billing.status === 'trial' ? `Trial ends ${billing.trialEndsAt}` : ''} onClick={() => goTo('account')} />

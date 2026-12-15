@@ -43,11 +43,11 @@ export default function LiveFans({ query, setQuery }) {
                   <td className="px-4 py-3">
                     <div className="flex items-center gap-3">
                       <span className="grid size-9 place-items-center rounded-full bg-accent text-xs font-bold text-rustdeep">{initials(f.name || f.email || '?')}</span>
-                      <div><p className="font-semibold">{f.name || '—'}</p><p className="text-xs text-muted-foreground">{f.email}</p></div>
+                      <div><p className="font-semibold">{f.name || '-'}</p><p className="text-xs text-muted-foreground">{f.email}</p></div>
                     </div>
                   </td>
-                  <td className="px-4 py-3 text-muted-foreground">{f.source || '—'}</td>
-                  <td className="px-4 py-3 text-muted-foreground">{f.dateAdded ? new Date(f.dateAdded).toLocaleDateString() : '—'}</td>
+                  <td className="px-4 py-3 text-muted-foreground">{f.source || '-'}</td>
+                  <td className="px-4 py-3 text-muted-foreground">{f.dateAdded ? new Date(f.dateAdded).toLocaleDateString() : '-'}</td>
                   <td className="px-4 py-3"><div className="flex flex-wrap gap-1">{f.tags.slice(0, 3).map((t) => <span key={t} className="rounded-full bg-secondary px-2 py-0.5 text-[11px]">{t}</span>)}</div></td>
                 </tr>
               ))}
