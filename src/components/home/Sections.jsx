@@ -28,26 +28,30 @@ export function JoinTheArc() {
     }
   }
   return (
-    <section className="relative z-20 -mt-[120px] px-5 md:-mt-[170px]">
-      <div className="reveal mx-auto max-w-[740px] rounded-[26px] border-2 border-black bg-[#F2EADD] p-6 shadow-[8px_10px_0_0_rgba(0,0,0,.18)] md:p-9">
-        <Eyebrow>Join the ARC</Eyebrow>
-        <h2 className="mt-1 font-serif text-[30px] font-semibold leading-[1.2] tracking-[-0.5px] text-ink md:text-[39px]">Still figuring out your <Hl>next chapter?</Hl></h2>
-        <Body className="mt-3 md:text-[19px]">Join the AuthorsARC list for practical publishing and marketing help, new tools, and ideas to make the author journey a little easier.</Body>
-        <Body className="mt-3 md:text-[19px]">Useful stuff for authors. No inbox avalanche.</Body>
-        {done ? (
-          <p className="mt-6 rounded-2xl bg-white p-5 text-center font-serif text-xl font-semibold text-ink">Welcome to the ARC! Watch your inbox for the good stuff.</p>
-        ) : (
-          <form onSubmit={submit} className="mt-5 space-y-4 rounded-2xl border border-black/10 bg-[#F7F2EA] p-4 md:p-5">
-            <label className="block text-[15px] font-medium text-ink">Full Name *
-              <input required name="name" autoComplete="name" placeholder="Enter your full name" className="mt-1.5 w-full rounded-lg border-black/15 bg-white px-4 py-3 text-[15px] focus:border-rust focus:ring-rust/20" />
-            </label>
-            <label className="block text-[15px] font-medium text-ink">Email *
-              <input required type="email" name="email" autoComplete="email" placeholder="your@email.com" className="mt-1.5 w-full rounded-lg border-black/15 bg-white px-4 py-3 text-[15px] focus:border-rust focus:ring-rust/20" />
-            </label>
-            {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
-            <button disabled={busy} className="w-full rounded-full bg-rust py-3.5 font-serif text-[16px] font-semibold text-white transition hover:bg-rustdeep disabled:opacity-60">{busy ? 'Joining…' : 'Join the ARC →'}</button>
-          </form>
-        )}
+    <section className="px-5 pb-14 pt-2 md:pb-20">
+      <div className="reveal relative mx-auto max-w-[1060px] overflow-hidden rounded-[30px] border-2 border-black bg-[#F2EADD] shadow-[8px_10px_0_0_rgba(0,0,0,.16)]">
+        <div aria-hidden className="pointer-events-none absolute -right-16 -top-16 size-56 rounded-full bg-rust/15 blur-2xl" />
+        <div className="relative grid items-center gap-7 p-6 md:grid-cols-2 md:gap-10 md:p-10">
+          <div>
+            <Eyebrow className="md:text-[15px]">Join the ARC</Eyebrow>
+            <h2 className="mt-1.5 font-serif text-[28px] font-semibold leading-[1.15] tracking-[-0.5px] text-ink md:text-[36px]">Still figuring out your <Hl>next chapter?</Hl></h2>
+            <p className="mt-3 text-[16px] leading-[1.55] text-[#4E5058] md:text-[17px]">Practical publishing and marketing help, new tools and ideas that make the author journey easier. Useful stuff, no inbox avalanche.</p>
+          </div>
+          {done ? (
+            <div className="rounded-2xl border border-black/10 bg-white p-6 text-center">
+              <p className="font-serif text-2xl font-semibold text-ink">Welcome to the ARC!</p>
+              <p className="mt-1 text-[15px] text-[#4E5058]">Watch your inbox for the good stuff.</p>
+            </div>
+          ) : (
+            <form onSubmit={submit} className="space-y-3">
+              <input required name="name" autoComplete="name" aria-label="Full name" placeholder="Your full name" className="w-full rounded-full border-black/15 bg-white px-5 py-3.5 text-[15px] focus:border-rust focus:ring-rust/20" />
+              <input required type="email" name="email" autoComplete="email" aria-label="Email" placeholder="your@email.com" className="w-full rounded-full border-black/15 bg-white px-5 py-3.5 text-[15px] focus:border-rust focus:ring-rust/20" />
+              {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
+              <button disabled={busy} className="w-full rounded-full bg-rust py-3.5 font-serif text-[16px] font-semibold text-white shadow-[0_10px_24px_-12px_rgba(240,91,69,.8)] transition hover:bg-rustdeep disabled:opacity-60">{busy ? 'Joining…' : 'Join the ARC →'}</button>
+              <p className="text-center text-xs text-ink/50">We never share your email. Unsubscribe any time.</p>
+            </form>
+          )}
+        </div>
       </div>
     </section>
   )
