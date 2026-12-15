@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import { Check, ChevronDown, ChevronLeft, ChevronRight, Plus } from 'lucide-react'
+import { Check, ChevronDown, ChevronLeft, ChevronRight, Plus, Sparkles } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { joinNewsletter } from '@/lib/api'
 import ReviewsMarquee from '../ReviewsMarquee'
@@ -198,47 +198,74 @@ export function FoundationPricing({ more = true }) {
   const [yearly, setYearly] = useState(false)
   const included = ['Professional author website', 'Website hosting and SSL', 'Choice of professionally designed author styles', 'Pages for you and your books', 'Reader signup form', 'Built-in reader and contact list', 'AuthorsARC account and dashboard']
   const addOns = ['Custom domain', 'Email campaigns', 'Additional books', 'Publishing help', 'Marketing support', 'More AuthorsARC tools as they become available']
-  const tab = (on) => cn('rounded-full px-4 py-1.5 text-[14px] font-semibold transition', on ? 'border border-rust bg-white text-ink' : 'text-ink/50')
+  const seg = (on) => cn('flex-1 rounded-full px-4 py-2 text-[14px] font-semibold transition', on ? 'bg-ink text-white shadow-sm' : 'text-ink/60 hover:text-ink')
   return (
-    <section id="pricing" className="bg-paper px-5 py-20 md:py-24">
-      <div className="reveal mx-auto max-w-6xl rounded-[44px] border-2 border-black bg-paper p-6 shadow-[10px_11px_16px_0_rgba(112,112,112,.6)] md:rounded-[56px] md:p-14">
-        <div className="grid items-center gap-12 md:grid-cols-2">
-          <div>
+    <section id="pricing" className="relative scroll-mt-24 overflow-hidden bg-paper px-5 py-14 md:py-20">
+      <div aria-hidden className="pointer-events-none absolute left-1/2 top-24 size-[520px] -translate-x-1/2 rounded-full bg-rust/10 blur-3xl" />
+      <div className="relative mx-auto max-w-6xl">
+        {more && (
+          <div className="reveal mx-auto mb-14 max-w-3xl text-center">
             <Eyebrow>Simple pricing</Eyebrow>
-            <Title className="mt-2 md:text-[62px]">One simple foundation, Build from <Hl>there.</Hl></Title>
-            <Body className="mt-5">Start with everything you need to establish your professional author home. Then add only what you need as your author journey grows.</Body>
-            <p className="mt-7 text-[20px] font-semibold text-ink md:text-[24px]">AuthorsARC Foundation</p>
-            <div className="mt-2 inline-flex rounded-full bg-[#EDE6DA] p-1">
-              <button type="button" onClick={() => setYearly(false)} className={tab(!yearly)}>Monthly</button>
-              <button type="button" onClick={() => setYearly(true)} className={tab(yearly)}>Yearly <span className="text-rust">Save 17%</span></button>
-            </div>
-            <div className="mt-4 flex items-end gap-3">
-              <span className="font-serif text-[52px] font-bold leading-none text-rust md:text-[64px]">{yearly ? '$99.70' : '$9.97'}</span>
-              <span className="pb-1 font-serif text-[18px] font-semibold leading-tight text-rust">/ {yearly ? 'year' : 'month'}<br />{yearly ? 'Billed yearly' : 'Billed monthly'}</span>
-            </div>
-            <p className="mt-4 text-[20px] font-semibold text-ink md:text-[22px]">No setup fee. Cancel anytime.</p>
-            <Body className="mt-1 italic md:text-[19px]">Everything you need to start building your author presence.</Body>
-            <ul className="mt-6 space-y-3">
-              {included.map((item) => <li key={item} className="flex gap-3 text-[18px] text-ink md:text-[20px]"><Check className="mt-1 size-5 shrink-0 text-rust" strokeWidth={3} />{item}</li>)}
-            </ul>
+            <Title className="mt-2 md:text-[52px]">One simple foundation. Build from <Hl>there.</Hl></Title>
+            <Body className="mt-4">Start with everything you need to establish your professional author home. Then add only what you need as your author journey grows.</Body>
           </div>
-          <AriaFrame src="/aria/pricing.webp" alt="Aria at her desk with the AuthorsARC Foundation plan on her laptop" caption="Finally, one place to start without needing a PhD in marketing & tech." className="mx-auto w-full max-w-[504px]" imgClass="aspect-[4/5]" />
+        )}
+
+        <div className="grid items-center gap-10 lg:grid-cols-[.9fr_1.1fr] lg:gap-14">
+          <AriaFrame src="/aria/pricing.webp" alt="Aria at her desk with the AuthorsARC Foundation plan on her laptop" caption="Finally, one place to start without needing a PhD in marketing & tech." className="mx-auto w-full max-w-[440px] lg:order-1" imgClass="aspect-[4/5]" />
+
+          <div className="reveal-r relative mx-auto w-full max-w-[560px] lg:order-2">
+            <div aria-hidden className="absolute -inset-px rounded-[34px] bg-gradient-to-br from-rust/60 via-gold/50 to-rust/20 opacity-80 blur-[1px]" />
+            <div className="relative overflow-hidden rounded-[32px] bg-white p-7 shadow-[0_40px_90px_-40px_rgba(240,91,69,.55)] md:p-9">
+              <div className="flex items-center justify-between gap-3">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-rust/10 px-3 py-1 text-[12px] font-bold uppercase tracking-[1.8px] text-rust"><Sparkles className="size-3.5" />AuthorsARC Foundation</span>
+                <div role="tablist" aria-label="Billing period" className="flex w-[210px] rounded-full bg-[#F2EADD] p-1">
+                  <button type="button" role="tab" aria-selected={!yearly} onClick={() => setYearly(false)} className={seg(!yearly)}>Monthly</button>
+                  <button type="button" role="tab" aria-selected={yearly} onClick={() => setYearly(true)} className={seg(yearly)}>Yearly</button>
+                </div>
+              </div>
+
+              <div className="mt-7 flex flex-wrap items-end gap-x-3 gap-y-1">
+                <span className="font-serif text-[64px] font-bold leading-none tracking-[-2px] text-ink md:text-[76px]">{yearly ? '$99.70' : '$9.97'}</span>
+                <span className="pb-2 text-[16px] font-semibold text-[#6D7078]">/ {yearly ? 'year' : 'month'}</span>
+                {yearly && <span className="mb-2 rounded-full bg-gold/25 px-3 py-1 text-[13px] font-bold text-[#8A6410]">Save 17% · about $8.31/mo</span>}
+              </div>
+              <p className="mt-2 text-[15px] text-[#6D7078]">{yearly ? 'Billed yearly' : 'Billed monthly'} · No setup fee · Cancel anytime</p>
+
+              <CtaButton className="mt-6 w-full !py-4 text-[17px]">Start with the Foundation →</CtaButton>
+
+              <div className="my-7 h-px bg-gradient-to-r from-transparent via-black/15 to-transparent" />
+              <p className="text-[13px] font-bold uppercase tracking-[2.5px] text-ink/55">Everything included</p>
+              <ul className="mt-4 space-y-3">
+                {included.map((item) => (
+                  <li key={item} className="flex items-start gap-3 text-[16px] leading-snug text-ink md:text-[17px]">
+                    <span className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-rust/10 text-rust"><Check className="size-3" strokeWidth={3.5} /></span>{item}
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-6 text-center font-serif text-[15px] italic text-[#6D7078]">Everything you need to start building your author presence.</p>
+            </div>
+          </div>
         </div>
 
-        <div className="mt-16 grid items-center gap-12 border-t border-black/10 pt-14 md:grid-cols-2">
-          <div>
-            <h3 className="font-serif text-[28px] font-semibold text-ink md:text-[35px]">Add what you need, when you need it.</h3>
+        <div className="mt-20 grid items-center gap-10 border-t border-black/10 pt-16 md:grid-cols-[1.1fr_.9fr] md:gap-14">
+          <div className="reveal-l">
+            <h3 className="font-serif text-[30px] font-semibold leading-tight text-ink md:text-[40px]">Add what you need, <Hl>when you need it.</Hl></h3>
             <Body className="mt-3 md:text-[19px]">Your Foundation stays simple. When you're ready for more, add the tools and services that make sense for your author journey.</Body>
-            <ul className="mt-6 space-y-3">
-              {addOns.map((item) => <li key={item} className="flex gap-3 text-[18px] text-[#6D7078] md:text-[21px]"><Plus className="mt-1 size-5 shrink-0 text-rust" strokeWidth={3} />{item}</li>)}
+            <ul className="mt-6 grid gap-3 sm:grid-cols-2">
+              {addOns.map((item) => (
+                <li key={item} className="flex items-center gap-3 rounded-2xl border border-black/10 bg-white px-4 py-3 text-[16px] font-medium text-ink">
+                  <span className="grid size-7 shrink-0 place-items-center rounded-full bg-rust text-white"><Plus className="size-4" strokeWidth={3} /></span>{item}
+                </li>
+              ))}
             </ul>
-            <h3 className="mt-8 font-serif text-[26px] font-semibold leading-tight text-ink md:text-[35px]">Start with the foundation. Grow on your terms.</h3>
-            <div className="mt-6 flex flex-col items-start gap-4">
+            <p className="mt-8 font-serif text-[22px] font-semibold leading-tight text-ink md:text-[28px]">Start with the foundation. Grow on your terms.</p>
+            <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-3">
               <CtaButton />
               {more && <TextLink to="/pricing">See everything that’s included →</TextLink>}
             </div>
           </div>
-          <AriaFrame src="/aria/grow.webp" alt="Start simple, grow from there: a young tree growing from the AuthorsARC foundation" className="mx-auto w-full max-w-[420px]" />
+          <AriaFrame src="/aria/grow.webp" alt="Start simple, grow from there: a young tree growing from the AuthorsARC foundation" className="mx-auto w-full max-w-[380px]" />
         </div>
       </div>
     </section>

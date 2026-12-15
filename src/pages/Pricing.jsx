@@ -1,5 +1,6 @@
 import { GsFooter, SiteHeader } from '@/components/getstarted/Chrome'
-import { Body, Eyebrow, Hl, PageHero, TextLink, Title } from '@/components/home/Brand'
+import { ArrowDown } from 'lucide-react'
+import { Body, Eyebrow, GhostButton, Hl, PageHero, Title } from '@/components/home/Brand'
 import { AriaFaq, ClosingCta, FoundationPricing } from '@/components/home/Sections'
 import useReveal from '@/hooks/useReveal'
 import { cn } from '@/lib/utils'
@@ -22,10 +23,17 @@ export default function Pricing() {
 
       <PageHero eyebrow="Simple pricing" title={<>Start with the Foundation. <Hl>Grow when you’re ready.</Hl></>}>
         <Body className="mx-auto mt-5 max-w-2xl">Everything you need to create your professional author home, with simple add-ons when your journey needs a little more.</Body>
-        <div className="mt-8"><TextLink href="#pricing">View Plans ↓</TextLink></div>
+        <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+          <a href="#pricing" className="group inline-flex items-center gap-3 rounded-full bg-ink py-2 pl-7 pr-2 font-serif text-[16px] font-semibold text-white shadow-[0_14px_30px_-14px_rgba(25,26,34,.7)] transition hover:-translate-y-0.5 hover:bg-black">
+            View plans
+            <span className="grid size-10 place-items-center rounded-full bg-rust transition group-hover:translate-y-0.5"><ArrowDown className="size-5" strokeWidth={2.5} /></span>
+          </a>
+          <GhostButton to="/get-started">Build My Author Site</GhostButton>
+        </div>
+        <p className="mt-4 text-[14px] text-[#6D7078]">$9.97 / month · No setup fee · Cancel anytime</p>
       </PageHero>
 
-      <div className="-mt-10 md:-mt-16"><FoundationPricing more={false} /></div>
+      <FoundationPricing more={false} />
 
       <section className="bg-[#F2EADD] px-5 py-20 md:py-24">
         <div className="mx-auto max-w-6xl">
@@ -37,8 +45,8 @@ export default function Pricing() {
           </div>
           <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {MENU.map(([title, text, soon], i) => (
-              <div key={title} className="reveal rounded-[32px] border-2 border-black bg-paper p-7 shadow-[8px_9px_14px_0_rgba(112,112,112,.55)]" style={{ '--d': `${(i % 3) * 0.07}s` }}>
-                <p className={cn('text-[13px] font-bold uppercase tracking-[2.5px]', soon ? 'text-[#B98A1E]' : 'text-rust')}>{soon ? 'Coming soon' : 'Available as an add-on'}</p>
+              <div key={title} className="reveal group rounded-[28px] border border-black/10 bg-white p-7 transition duration-300 hover:-translate-y-1 hover:border-rust/40 hover:shadow-[0_24px_50px_-28px_rgba(240,91,69,.45)]" style={{ '--d': `${(i % 3) * 0.07}s` }}>
+                <p className={cn('inline-block rounded-full px-3 py-1 text-[11px] font-bold uppercase tracking-[2px]', soon ? 'bg-gold/25 text-[#8A6410]' : 'bg-rust/10 text-rust')}>{soon ? 'Coming soon' : 'Add-on'}</p>
                 <h3 className="mt-3 font-serif text-[26px] font-semibold leading-tight text-ink">{title}</h3>
                 <Body className="mt-2 md:text-[18px]">{text}</Body>
               </div>
