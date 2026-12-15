@@ -115,15 +115,15 @@ export function TemplateSlider({ onSelectionChange }) {
 
   return (
     <>
-      <div className="flex flex-wrap justify-center gap-2 mb-10 reveal">
+      <div className="reveal -mx-5 mb-6 flex gap-2 overflow-x-auto px-5 [scrollbar-width:none] sm:mx-0 sm:mb-10 sm:flex-wrap sm:justify-center sm:overflow-visible sm:px-0 [&::-webkit-scrollbar]:hidden">
         {D.map((t, i) => (
-          <button key={t.style} onClick={() => go(i)} className={'px-5 py-2 rounded-full text-sm font-medium border transition ' + (i === cur ? 'bg-ink text-white border-ink' : 'bg-white border-sand hover:border-ink')}>{t.style}</button>
+          <button key={t.style} onClick={() => go(i)} className={'shrink-0 px-4 py-1.5 rounded-full text-[13px] font-medium border transition sm:px-5 sm:py-2 sm:text-sm ' + (i === cur ? 'bg-ink text-white border-ink' : 'bg-white border-sand hover:border-ink')}>{t.style}</button>
         ))}
       </div>
 
       <Coverflow cur={cur} go={go} />
 
-      <div className="mt-10 flex flex-col sm:flex-row items-center justify-center gap-4">
+      <div className="mt-6 flex flex-col sm:flex-row items-center justify-center gap-3 sm:mt-10 sm:gap-4">
         <div className="flex items-center gap-2">
           {D.map((t, j) => (
             <button key={t.style} aria-label={t.style} onClick={() => go(j)} className={'h-2 rounded-full transition-all ' + (j === cur ? 'w-8 bg-rust' : 'w-2 bg-stone-300 hover:bg-stone-400')} />
@@ -131,7 +131,7 @@ export function TemplateSlider({ onSelectionChange }) {
         </div>
         <span className="font-mono text-xs text-stone-500">{cur + 1} / {D.length}</span>
         <span className="hidden sm:block w-24 h-1 rounded-full bg-sand overflow-hidden" aria-hidden="true"><span key={cur} className="cf-progress block h-full rounded-full bg-rust" style={{ animationDuration: `${AUTO_MS}ms` }} /></span>
-        <a href={d.demo} target="_blank" rel="noopener" className="rounded-full bg-ink text-white px-6 py-3 text-sm font-semibold hover:bg-forest transition flex items-center gap-2">Open live template <span className="material-symbols-outlined text-[16px]">arrow_outward</span></a>
+        <a href={d.demo} target="_blank" rel="noopener" className="rounded-full bg-ink text-white px-5 py-2.5 text-[13px] font-semibold hover:bg-forest transition flex items-center gap-2 sm:px-6 sm:py-3 sm:text-sm">Open live template <span className="material-symbols-outlined text-[16px]">arrow_outward</span></a>
       </div>
     </>
   )
@@ -142,15 +142,15 @@ export default function Templates() {
   const x = X[selectedStyle]
 
   return (
-    <section id="styles-slider" className="relative bg-[#F2EADD] pt-20 pb-28 px-6 overflow-hidden">
+    <section id="styles-slider" className="relative bg-[#F2EADD] px-5 pb-14 pt-14 overflow-hidden sm:px-6 md:pb-28 md:pt-20">
       <div className="max-w-6xl mx-auto">
-        <div className="text-center max-w-4xl mx-auto mb-12 reveal">
-          <span className="text-[14px] font-bold uppercase tracking-[3px] text-rust md:text-[19px]">Make it yours</span>
-          <h2 className="font-serif text-[38px] md:text-[56px] lg:text-[72px] leading-[1.15] mt-2 font-semibold text-ink" style={{ textWrap: 'balance' }}>Choose a look that feels like you.</h2>
-          <p className="text-ink mt-4 text-[17px] md:text-[20px] leading-[1.5] max-w-3xl mx-auto">Start with one of our professionally designed author styles. You bring the books and your story. AuthorsARC takes care of the rest.</p>
-          <div className="mt-6 flex flex-wrap justify-center gap-2.5 text-[13px] font-medium text-stone-700">
+        <div className="text-center max-w-4xl mx-auto mb-8 reveal md:mb-12">
+          <span className="text-[12px] font-bold uppercase tracking-[2.5px] text-rust sm:text-[14px] sm:tracking-[3px] md:text-[19px]">Make it yours</span>
+          <h2 className="font-serif text-[29px] sm:text-[38px] md:text-[56px] lg:text-[72px] leading-[1.15] mt-2 font-semibold text-ink" style={{ textWrap: 'balance' }}>Choose a look that feels like you.</h2>
+          <p className="text-ink/80 mt-3 text-[15.5px] sm:mt-4 sm:text-[17px] md:text-[20px] leading-[1.5] max-w-3xl mx-auto">Start with one of our professionally designed author styles. You bring the books and your story. AuthorsARC takes care of the rest.</p>
+          <div className="mt-5 flex flex-wrap justify-center gap-1.5 text-[12px] font-medium text-stone-700 sm:mt-6 sm:gap-2.5 sm:text-[13px]">
             {['Live & interactive', 'Fully responsive', 'Switch styles anytime', 'Free setup & hosting'].map((t) => (
-              <span key={t} className="inline-flex items-center gap-1.5 rounded-full border border-sand bg-white px-3.5 py-1.5"><span className="material-symbols-outlined text-rust text-[16px]">check_circle</span>{t}</span>
+              <span key={t} className="inline-flex items-center gap-1 rounded-full border border-sand bg-white px-2.5 py-1 sm:gap-1.5 sm:px-3.5 sm:py-1.5"><span className="material-symbols-outlined text-rust text-[14px] sm:text-[16px]">check_circle</span>{t}</span>
             ))}
           </div>
         </div>
@@ -158,41 +158,41 @@ export default function Templates() {
         <TemplateSlider onSelectionChange={setSelectedStyle} />
 
         {/* style details */}
-        <div className="mt-16 grid lg:grid-cols-3 gap-5 max-w-5xl mx-auto">
-          <div className="card spot p-7 reveal">
+        <div className="mt-10 grid grid-cols-2 gap-3 max-w-5xl mx-auto sm:gap-5 md:mt-16 lg:grid-cols-3">
+          <div className="card spot col-span-2 p-5 reveal sm:p-7 lg:col-span-1">
             <span className="text-[12px] font-semibold uppercase tracking-[.16em] text-rust">Best for</span>
-            <h4 className="font-serif text-2xl font-semibold mt-2 leading-snug">{x.best}</h4>
+            <h4 className="font-serif text-[20px] font-semibold mt-1.5 leading-snug sm:mt-2 sm:text-2xl">{x.best}</h4>
             <p className="text-sm text-ink/60 mt-2 leading-relaxed">{x.sub}</p>
           </div>
-          <div className="card spot p-7 reveal" style={{ '--d': '.1s' }}>
-            <span className="text-[12px] font-semibold uppercase tracking-[.16em] text-rust">Colour palette</span>
-            <div className="flex gap-3 mt-4">
-              {x.pal.map((c) => <span key={c} className="w-12 h-12 rounded-full border border-stone-200 shadow-inner" style={{ background: c }} />)}
+          <div className="card spot p-4 reveal sm:p-7" style={{ '--d': '.1s' }}>
+            <span className="text-[10.5px] font-semibold uppercase tracking-[.14em] text-rust sm:text-[12px] sm:tracking-[.16em]">Colour palette</span>
+            <div className="flex gap-2 mt-3 sm:gap-3 sm:mt-4">
+              {x.pal.map((c) => <span key={c} className="size-8 rounded-full border border-stone-200 shadow-inner sm:size-12" style={{ background: c }} />)}
             </div>
-            <p className="text-sm text-ink/60 mt-4 leading-relaxed">{x.palSub}</p>
+            <p className="text-[12px] text-ink/60 mt-3 leading-snug sm:text-sm sm:mt-4 sm:leading-relaxed">{x.palSub}</p>
           </div>
-          <div className="card spot p-7 reveal" style={{ '--d': '.2s' }}>
-            <span className="text-[12px] font-semibold uppercase tracking-[.16em] text-rust">Signature touches</span>
-            <ul className="mt-3 space-y-2.5 text-sm text-stone-700">
-              {x.traits.map((t) => <li key={t} className="flex items-center gap-2.5"><span className="material-symbols-outlined text-forest text-[18px]">check_circle</span>{t}</li>)}
+          <div className="card spot p-4 reveal sm:p-7" style={{ '--d': '.2s' }}>
+            <span className="text-[10.5px] font-semibold uppercase tracking-[.14em] text-rust sm:text-[12px] sm:tracking-[.16em]">Signature touches</span>
+            <ul className="mt-2.5 space-y-1.5 text-[12px] leading-snug text-stone-700 sm:mt-3 sm:space-y-2.5 sm:text-sm">
+              {x.traits.map((t) => <li key={t} className="flex items-start gap-1.5 sm:items-center sm:gap-2.5"><span className="material-symbols-outlined text-forest text-[15px] sm:text-[18px]">check_circle</span>{t}</li>)}
             </ul>
           </div>
         </div>
 
         {/* every style includes */}
-        <div className="mt-20 text-center max-w-2xl mx-auto reveal">
-          <h3 className="font-serif text-3xl md:text-[40px] font-semibold">Every style includes <span className="text-rust">everything.</span></h3>
-          <p className="text-ink/60 mt-3">Switch looks any time - your books, bio and readers move with you.</p>
+        <div className="mt-12 text-center max-w-2xl mx-auto reveal md:mt-20">
+          <h3 className="font-serif text-[24px] sm:text-3xl md:text-[40px] font-semibold">Every style includes <span className="text-rust">everything.</span></h3>
+          <p className="text-ink/60 mt-2 text-[14.5px] sm:mt-3 sm:text-base">Switch looks any time - your books, bio and readers move with you.</p>
         </div>
-        <div className="mt-10 grid sm:grid-cols-2 lg:grid-cols-3 gap-4 max-w-5xl mx-auto">
+        <div className="mt-6 grid grid-cols-2 gap-2.5 max-w-5xl mx-auto sm:mt-10 sm:gap-4 lg:grid-cols-3">
           {featureCards.map(([icon, title, text, delay]) => (
-            <div key={title} className="card spot p-5 flex gap-4 reveal" style={{ '--d': delay }}>
-              <span className="shrink-0 w-11 h-11 rounded-xl bg-forest text-gold grid place-items-center"><span className="material-symbols-outlined">{icon}</span></span>
-              <div><h5 className="font-semibold text-sm">{title}</h5><p className="text-xs text-ink/60 mt-1">{text}</p></div>
+            <div key={title} className="card spot flex flex-col gap-2.5 p-4 reveal sm:flex-row sm:gap-4 sm:p-5" style={{ '--d': delay }}>
+              <span className="shrink-0 size-9 rounded-xl bg-forest text-gold grid place-items-center sm:size-11"><span className="material-symbols-outlined text-[20px] sm:text-[24px]">{icon}</span></span>
+              <div><h5 className="font-semibold text-[13.5px] leading-tight sm:text-sm">{title}</h5><p className="text-[12px] leading-snug text-ink/60 mt-1">{text}</p></div>
             </div>
           ))}
         </div>
-        <div className="mt-12 text-center reveal"><a href="/get-started" className="btn-gold rounded-full px-8 py-4 text-sm font-semibold inline-flex items-center gap-2">Pick my style <span className="material-symbols-outlined text-[18px]">arrow_forward</span></a></div>
+        <div className="mt-8 text-center reveal md:mt-12"><a href="/get-started" className="btn-gold rounded-full px-7 py-3 text-sm font-semibold sm:px-8 sm:py-4 inline-flex items-center gap-2">Pick my style <span className="material-symbols-outlined text-[18px]">arrow_forward</span></a></div>
       </div>
     </section>
   )

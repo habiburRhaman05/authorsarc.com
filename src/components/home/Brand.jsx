@@ -9,22 +9,22 @@ import { cn } from '@/lib/utils'
    - buttons: Fraunces 600 16px coral pill / black-outline pill */
 
 export function Eyebrow({ children, className }) {
-  return <p className={cn('text-[14px] font-bold uppercase tracking-[3px] text-rust md:text-[19px]', className)}>{children}</p>
+  return <p className={cn('text-[12px] font-bold uppercase tracking-[2.5px] text-rust sm:text-[14px] sm:tracking-[3px] md:text-[19px]', className)}>{children}</p>
 }
 
 export function Title({ as: Tag = 'h2', children, className }) {
-  return <Tag className={cn('font-serif text-[36px] font-semibold leading-[1.15] text-ink md:text-[52px] lg:text-[60px]', className)}>{children}</Tag>
+  return <Tag className={cn('font-serif text-[29px] font-semibold leading-[1.15] text-ink sm:text-[36px] md:text-[52px] lg:text-[60px]', className)}>{children}</Tag>
 }
 
 export const Hl = ({ children, italic }) => <span className={cn('text-rust', italic && 'italic')}>{children}</span>
 
 /** Body copy in her gray. */
-export const Body = ({ children, className }) => <p className={cn('text-[18px] leading-[1.55] text-[#6D7078] md:text-[21px]', className)}>{children}</p>
+export const Body = ({ children, className }) => <p className={cn('text-[16px] leading-[1.55] text-[#6D7078] sm:text-[18px] md:text-[21px]', className)}>{children}</p>
 
 /** Larger dark lead sentence under a headline. */
-export const Lead = ({ children, className }) => <p className={cn('text-[21px] font-medium leading-[1.45] text-ink md:text-[26px]', className)}>{children}</p>
+export const Lead = ({ children, className }) => <p className={cn('text-[18px] font-medium leading-[1.45] text-ink sm:text-[21px] md:text-[26px]', className)}>{children}</p>
 
-const pill = 'inline-flex items-center justify-center gap-2 rounded-full px-9 py-3.5 font-serif text-[16px] font-semibold transition hover:-translate-y-0.5'
+const pill = 'inline-flex items-center justify-center gap-2 rounded-full px-7 py-3 font-serif text-[15px] font-semibold sm:px-9 sm:py-3.5 sm:text-[16px] transition hover:-translate-y-0.5'
 
 export function CtaButton({ to = '/get-started', children = 'Build My Author Site →', className }) {
   return <Link to={to} className={cn(pill, 'bg-rust text-white shadow-[0_10px_24px_-12px_rgba(240,91,69,.8)] hover:bg-rustdeep', className)}>{children}</Link>
@@ -36,7 +36,7 @@ export function GhostButton({ to, href, children, className }) {
 }
 
 export function TextLink({ to, href, children, className }) {
-  const cls = cn('inline-flex items-center gap-1 font-serif text-[16px] font-semibold text-ink underline underline-offset-4 transition hover:text-rust', className)
+  const cls = cn('inline-flex items-center gap-1 font-serif text-[15px] font-semibold sm:text-[16px] text-ink underline underline-offset-4 transition hover:text-rust', className)
   return href ? <a href={href} className={cls}>{children}</a> : <Link to={to} className={cls}>{children}</Link>
 }
 
@@ -45,15 +45,15 @@ export function TextLink({ to, href, children, className }) {
 export function AriaFrame({ src, alt, caption, className, imgClass, bare }) {
   return (
     <figure className={cn('reveal', className)}>
-      <img src={src} alt={alt} loading="lazy" className={cn('block w-full', bare ? 'object-contain' : 'rounded-[44px] border-2 border-black object-cover shadow-[10px_11px_16px_0_rgba(112,112,112,.85)] md:rounded-[52px]', imgClass)} />
-      {caption && <figcaption className="mx-auto mt-5 max-w-md text-center font-serif text-[19px] font-bold leading-snug text-black md:text-[22px]">{caption}</figcaption>}
+      <img src={src} alt={alt} loading="lazy" className={cn('block w-full', bare ? 'object-contain' : 'rounded-[28px] border-2 border-black object-cover shadow-[6px_7px_12px_0_rgba(112,112,112,.6)] sm:rounded-[44px] sm:shadow-[10px_11px_16px_0_rgba(112,112,112,.85)] md:rounded-[52px]', imgClass)} />
+      {caption && <figcaption className="mx-auto mt-3 max-w-md text-center font-serif text-[16px] font-bold leading-snug text-black sm:mt-5 sm:text-[19px] md:text-[22px]">{caption}</figcaption>}
     </figure>
   )
 }
 
 /** Aria's speech-bubble line, as on authorsarc.com ("See? You already did most of the homework."). */
 export function AriaSays({ children, className }) {
-  return <p className={cn('font-serif text-[19px] font-semibold italic leading-snug text-rust md:text-[22px]', className)}>“{children}”</p>
+  return <p className={cn('font-serif text-[17px] font-semibold italic leading-snug text-rust sm:text-[19px] md:text-[22px]', className)}>“{children}”</p>
 }
 
 /**
