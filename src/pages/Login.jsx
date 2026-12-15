@@ -68,26 +68,28 @@ export default function Login() {
     <div className="min-h-screen overflow-x-clip bg-paper text-foreground">
       <SiteHeader />
 
-      <main className="relative mx-auto flex min-h-[calc(100vh-76px)] max-w-6xl items-center justify-center px-4 pb-14 pt-32 sm:px-6 lg:pt-36">
-        <div className="grid w-full items-center gap-12 lg:grid-cols-2">
+      <main className="relative mx-auto flex min-h-[calc(100dvh-53px)] max-w-6xl items-center justify-center px-4 pb-6 pt-24 sm:px-6 lg:pt-28">
+        <div className="grid w-full items-center gap-10 lg:grid-cols-2">
         <div className="hidden lg:block">
-          <AriaFrame src="/aria/desk.webp" alt="Aria at her writing desk" caption="Welcome back. Your readers missed you." className="!opacity-100 !transform-none mx-auto max-w-[440px]" imgClass="aspect-[4/5]" />
+          <AriaFrame src="/aria/desk.webp" alt="Aria at her writing desk" caption="Welcome back. Your readers missed you." className="!opacity-100 !transform-none mx-auto max-w-[360px]" imgClass="aspect-[4/5] max-h-[58vh]" />
         </div>
         <section className="relative mx-auto w-full max-w-md">
 
-          <div className="rounded-[36px] border-2 border-black bg-white p-6 shadow-[10px_11px_16px_0_rgba(112,112,112,.6)] sm:p-9">
-            <div className="mb-8">
-              <span className="grid size-12 place-items-center rounded-full bg-rust text-white">
-                <LockKeyhole className="size-5" />
-              </span>
-              <p className="mt-6 text-[14px] font-bold uppercase tracking-[3px] text-rust">AuthorsARC account</p>
-              <h1 className="mt-2 font-serif text-[40px] font-semibold leading-tight text-ink">Welcome <span className="text-rust">back.</span></h1>
-              <p className="mt-2 text-sm text-muted-foreground">Sign in to continue to your author dashboard.</p>
+          <div className="rounded-[28px] border-2 border-black bg-white p-5 shadow-[8px_9px_14px_0_rgba(112,112,112,.45)] sm:rounded-[32px] sm:p-7">
+            <div className="mb-5">
+              <div className="flex items-center gap-2.5">
+                <span className="grid size-9 place-items-center rounded-full bg-rust text-white">
+                  <LockKeyhole className="size-4" />
+                </span>
+                <p className="text-[12px] font-bold uppercase tracking-[2.5px] text-rust">AuthorsARC account</p>
+              </div>
+              <h1 className="mt-3 font-serif text-[30px] font-semibold leading-tight text-ink sm:text-[34px]">Welcome <span className="text-rust">back.</span></h1>
+              <p className="mt-1 text-sm text-muted-foreground">Sign in to continue to your author dashboard.</p>
             </div>
 
-            <form onSubmit={handleSubmit} className="space-y-5">
+            <form onSubmit={handleSubmit} className="space-y-4">
               <div>
-                <label htmlFor="login-email" className="mb-2 block text-sm font-semibold text-ink">Email address</label>
+                <label htmlFor="login-email" className="mb-1.5 block text-sm font-semibold text-ink">Email address</label>
                 <div className="relative">
                   <Mail className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
                   <input
@@ -97,13 +99,13 @@ export default function Login() {
                     autoComplete="email"
                     placeholder="you@example.com"
                     required
-                    className="w-full rounded-xl border border-input bg-paper/50 py-3.5 pl-11 pr-4 text-sm text-ink outline-none transition placeholder:text-muted-foreground/70 focus:border-primary focus:bg-white focus:ring-4 focus:ring-primary/10"
+                    className="w-full rounded-xl border border-input bg-paper/50 py-3 pl-11 pr-4 text-sm text-ink outline-none transition placeholder:text-muted-foreground/70 focus:border-primary focus:bg-white focus:ring-4 focus:ring-primary/10"
                   />
                 </div>
               </div>
 
               <div>
-                <div className="mb-2 flex items-center justify-between gap-3">
+                <div className="mb-1.5 flex items-center justify-between gap-3">
                   <label htmlFor="login-password" className="block text-sm font-semibold text-ink">Password</label>
                   <button type="button" onClick={showPasswordResetNotice} className="text-xs font-semibold text-rust hover:text-rustdeep hover:underline">
                     Forgot password?
@@ -118,7 +120,7 @@ export default function Login() {
                     autoComplete="current-password"
                     placeholder="Enter your password"
                     required
-                    className="w-full rounded-xl border border-input bg-paper/50 py-3.5 pl-11 pr-12 text-sm text-ink outline-none transition placeholder:text-muted-foreground/70 focus:border-primary focus:bg-white focus:ring-4 focus:ring-primary/10"
+                    className="w-full rounded-xl border border-input bg-paper/50 py-3 pl-11 pr-12 text-sm text-ink outline-none transition placeholder:text-muted-foreground/70 focus:border-primary focus:bg-white focus:ring-4 focus:ring-primary/10"
                   />
                   <button
                     type="button"
@@ -134,12 +136,12 @@ export default function Login() {
               {params.get('cancelled') === '1' && !error && <p role="status" className="rounded-xl border border-sand bg-paper px-4 py-3 text-sm text-ink">Your AuthorsARC subscription has been cancelled, so your dashboard is closed. Want to come back? Email <a className="font-semibold text-rust underline" href="mailto:plottwist@authorsarc.com">plottwist@authorsarc.com</a>.</p>}
               {error && <p role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p>}
 
-              <button type="submit" disabled={busy} className="flex w-full items-center justify-center gap-2 rounded-full bg-rust px-5 py-3.5 font-serif text-[16px] font-semibold text-white shadow-[0_10px_24px_-12px_rgba(240,91,69,.8)] transition hover:bg-rustdeep disabled:opacity-70">
+              <button type="submit" disabled={busy} className="flex w-full items-center justify-center gap-2 rounded-full bg-rust px-5 py-3 font-serif text-[16px] font-semibold text-white shadow-[0_10px_24px_-12px_rgba(240,91,69,.8)] transition hover:bg-rustdeep disabled:opacity-70">
                 {busy ? <Loader2 className="size-4 animate-spin" /> : <>Sign in <ArrowRight className="size-4" /></>}
               </button>
             </form>
 
-            <p className="mt-7 border-t border-sand pt-6 text-center text-sm text-muted-foreground">
+            <p className="mt-5 border-t border-sand pt-4 text-center text-sm text-muted-foreground">
               New to AuthorsARC? <Link to="/get-started" className="font-semibold text-rust hover:text-rustdeep hover:underline">Get started</Link>
             </p>
           </div>
@@ -148,7 +150,7 @@ export default function Login() {
         </div>
       </main>
 
-      <footer className="border-t border-sand/80 bg-white/50 px-6 py-5 text-center text-xs text-muted-foreground">
+      <footer className="border-t border-sand/80 bg-white/50 px-6 py-4 text-center text-xs text-muted-foreground">
         © 2026 AuthorsARC · <Link to="/contact" className="font-medium hover:text-rust">Need help?</Link>
       </footer>
 
