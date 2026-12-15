@@ -26,7 +26,7 @@ export default function Footer() {
           <h3 className="font-serif text-[16px] font-semibold text-paper">AuthorsARC</h3>
           <ul className="mt-3 space-y-1.5 sm:mt-4 sm:space-y-2">{company.map(([t, h]) => <li key={t}><a href={h} className={link}>{t}</a></li>)}</ul>
           <h3 className="mt-6 font-serif text-[18px] font-semibold text-paper">Contact</h3>
-          <a href="mailto:plottwist@authorsarc.com" className={link + ' mt-2 inline-block break-all'}>plottwist@authorsarc.com</a>
+          <a href="mailto:plottwist@authorsarc.com" className={link + ' mt-2 inline-block'}>plottwist@<wbr />authorsarc.com</a>
         </div>
       </div>
       <div className="mx-auto mt-10 flex max-w-6xl flex-col justify-between gap-2 border-t border-white/20 pt-5 text-[12.5px] text-white/70 sm:mt-12 sm:flex-row sm:gap-3 sm:pt-6 sm:text-[13px]">

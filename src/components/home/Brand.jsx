@@ -62,14 +62,14 @@ export function AriaSays({ children, className }) {
  */
 export function PageHero({ eyebrow, title, children, image, alt, caption, imgClass }) {
   return (
-    <section className="bg-paper px-5 pb-16 pt-32 md:pb-24 md:pt-44">
-      <div className={cn('mx-auto grid max-w-6xl items-center gap-12', image && 'md:grid-cols-[1.1fr_.9fr]')}>
+    <section className="bg-paper px-5 pb-8 pt-28 sm:pb-16 sm:pt-32 md:pb-24 md:pt-44">
+      <div className={cn('mx-auto grid max-w-6xl items-center gap-8 md:gap-12', image && 'md:grid-cols-[1.1fr_.9fr]')}>
         <div className={cn('reveal-l', !image && 'mx-auto max-w-3xl text-center')}>
           {eyebrow && <Eyebrow>{eyebrow}</Eyebrow>}
           <Title as="h1" className="mt-3 md:text-[62px]">{title}</Title>
           {children}
         </div>
-        {image && <AriaFrame src={image} alt={alt} caption={caption} className="mx-auto w-full max-w-[460px]" imgClass={imgClass} />}
+        {image && <AriaFrame src={image} alt={alt} caption={caption} className="mx-auto w-full max-w-[290px] sm:max-w-[460px]" imgClass={imgClass} />}
       </div>
     </section>
   )
