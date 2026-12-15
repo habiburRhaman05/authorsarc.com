@@ -29,7 +29,7 @@ export default function HowItWorks() {
     <div className="min-h-screen overflow-x-clip bg-paper text-ink">
       <SiteHeader />
 
-      <PageHero eyebrow="How it works" title={<>From your book to your author home in <Hl>five chapters.</Hl></>}>
+      <PageHero eyebrow="How it works" title={<>From your book to your<br className="hidden md:block" /> author home in<br className="hidden md:block" /> <Hl>five chapters.</Hl></>}>
         <Body className="mx-auto mt-5 max-w-2xl">You already did the hard part. You wrote the book. Here’s what happens next.</Body>
         <div className="mt-8 flex flex-col items-center justify-center gap-4 sm:flex-row">
           <CtaButton />
@@ -38,7 +38,7 @@ export default function HowItWorks() {
         <ol className="mx-auto mt-10 flex max-w-3xl flex-wrap items-center justify-center gap-2">
           {CHAPTERS.map(([label], i) => (
             <li key={label} className="flex items-center gap-2">
-              <a href="#journey" className="inline-flex items-center gap-2 rounded-full border border-black/10 bg-white px-3.5 py-1.5 text-[14px] font-semibold text-ink transition hover:border-rust/50"><span className="grid size-5 place-items-center rounded-full bg-rust text-[11px] text-white">{i + 1}</span>{label}</a>
+              <a href={`#chapter-${i + 1}`} className="inline-flex items-center gap-2 rounded-full border border-black/10 bg-white px-3.5 py-1.5 text-[14px] font-semibold text-ink transition hover:border-rust/50"><span className="grid size-5 place-items-center rounded-full bg-rust text-[11px] text-white">{i + 1}</span>{label}</a>
               {i < CHAPTERS.length - 1 && <span aria-hidden className="text-ink/30">→</span>}
             </li>
           ))}
@@ -56,7 +56,7 @@ export default function HowItWorks() {
           <div aria-hidden className="absolute bottom-0 left-[22px] top-2 w-[3px] rounded-full bg-gradient-to-b from-rust via-gold to-rust/20 md:left-1/2 md:-translate-x-1/2" />
           <div className="space-y-16 md:space-y-24">
             {CHAPTERS.map(([label, title, text, quote], i) => (
-              <article key={label} className="relative grid items-center gap-6 pl-14 md:grid-cols-2 md:gap-20 md:pl-0">
+              <article key={label} id={`chapter-${i + 1}`} className="relative grid scroll-mt-28 items-center gap-6 pl-14 md:grid-cols-2 md:gap-20 md:pl-0">
                 <span className="absolute left-0 top-1 z-10 grid size-[46px] place-items-center rounded-full border-[3px] border-paper bg-rust font-serif text-[20px] font-bold text-white shadow-[0_8px_20px_-6px_rgba(240,91,69,.7)] md:left-1/2 md:top-1/2 md:size-14 md:-translate-x-1/2 md:-translate-y-1/2 md:text-[24px]">{i + 1}</span>
                 <div className={cn('relative mx-auto w-full max-w-[420px]', i % 2 === 1 && 'md:order-2')}>
                   <div aria-hidden className={cn('absolute -inset-3 -z-0 rounded-[40px] opacity-70', i % 2 ? 'bg-gold/20' : 'bg-rust/10', i % 2 ? 'rotate-2' : '-rotate-2')} />
@@ -88,14 +88,14 @@ export default function HowItWorks() {
       </section>
 
       <section className="bg-paper px-5 py-20 md:py-24">
-        <div className="mx-auto grid max-w-6xl items-center gap-12 md:grid-cols-[1.1fr_.9fr]">
+        <div className="mx-auto grid max-w-6xl items-stretch gap-12 md:grid-cols-[1.15fr_.85fr]">
           <div className="reveal-l">
             <Eyebrow>Grow from here</Eyebrow>
             <Title className="mt-2">Your website is just the <Hl>beginning.</Hl></Title>
             <Body className="mt-4">Start with your AuthorsARC Foundation, then add the pieces that make sense for your author journey.</Body>
             <ul className="mt-7 grid gap-3 sm:grid-cols-2">
-              {GROW.map(([t, d]) => (
-                <li key={t} className="rounded-2xl border border-black/10 bg-white p-4 transition duration-300 hover:-translate-y-0.5 hover:border-rust/40">
+              {GROW.map(([t, d], i) => (
+                <li key={t} className={cn("rounded-2xl border border-black/10 bg-white p-4 transition duration-300 hover:-translate-y-0.5 hover:border-rust/40", i === GROW.length - 1 && "sm:col-span-2")}>
                   <span className="grid size-8 place-items-center rounded-full bg-rust text-white"><Plus className="size-4" strokeWidth={3} /></span>
                   <p className="mt-3 font-serif text-[18px] font-semibold text-ink">{t}</p>
                   <p className="mt-1 text-[15px] leading-snug text-[#6D7078]">{d}</p>
@@ -108,7 +108,7 @@ export default function HowItWorks() {
               <TextLink to="/pricing">See Pricing →</TextLink>
             </div>
           </div>
-          <AriaFrame src="/aria/grow.webp" alt="A young tree growing from the AuthorsARC foundation" className="mx-auto w-full max-w-[400px]" />
+          <AriaFrame src="/aria/grow.webp" alt="A young tree growing from the AuthorsARC foundation" className="mx-auto h-full w-full max-w-[420px] md:max-w-none" imgClass="aspect-[4/5] md:aspect-auto md:h-full" />
         </div>
       </section>
 
