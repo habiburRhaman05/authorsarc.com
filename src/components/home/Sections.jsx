@@ -29,7 +29,7 @@ export function JoinTheArc() {
   }
   return (
     <section className="px-5 pb-14 pt-2 md:pb-20">
-      <div className="reveal relative mx-auto max-w-[1060px] overflow-hidden rounded-[30px] border-2 border-black bg-[#F2EADD] shadow-[8px_10px_0_0_rgba(0,0,0,.16)]">
+      <div className="reveal relative mx-auto max-w-[1060px] overflow-hidden rounded-[30px] border-2 border-black bg-[#F2EADD]">
         <div aria-hidden className="pointer-events-none absolute -right-16 -top-16 size-56 rounded-full bg-rust/15 blur-2xl" />
         <div className="relative grid items-center gap-7 p-6 md:grid-cols-2 md:gap-10 md:p-10">
           <div>

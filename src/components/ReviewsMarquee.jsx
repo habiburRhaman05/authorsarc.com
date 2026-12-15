@@ -1,14 +1,24 @@
 import { reviews } from '../data'
 
-function Card({ r }) {
+// Soft Aria tints, rotated through the cards: peach, cream, sage, blush.
+const TINTS = ['bg-[#FFF3EA]', 'bg-white', 'bg-[#EEF2E6]', 'bg-[#FDEDE9]']
+
+function Card({ r, i }) {
   const [name, role, , text, avatar] = r
   return (
-    <figure className="rv-card w-[340px] sm:w-[400px] shrink-0 mx-3 rounded-3xl bg-white border border-[#E7E1D4] p-7 flex flex-col gap-5 shadow-[0_20px_50px_-30px_rgba(20,40,75,.35)]">
-      <div className="flex items-center justify-between"><div className="flex text-[#F5B301] text-lg tracking-tight">★★★★★</div><span className="font-serif text-6xl leading-none text-gold/50 select-none h-6">”</span></div>
-      <blockquote className="text-[15px] text-stone-700 leading-relaxed">{text}</blockquote>
-      <figcaption className="flex items-center gap-3 mt-auto pt-4 border-t border-sand">
-        <img src={avatar} alt={`${name} portrait`} loading="lazy" className="w-11 h-11 shrink-0 rounded-full border border-sand object-cover" />
-        <span><b className="block text-sm text-ink">{name}</b><span className="text-xs text-stone-500">{role}</span></span>
+    <figure className={`rv-card relative mx-3 flex w-[320px] shrink-0 flex-col gap-4 overflow-hidden rounded-[28px] border border-black/10 p-6 transition duration-300 hover:-translate-y-1 hover:border-rust/40 sm:w-[390px] sm:p-7 ${TINTS[i % TINTS.length]}`}>
+      <span aria-hidden className="pointer-events-none absolute right-6 top-3 h-14 select-none font-serif text-[88px] leading-[1.1] text-rust/20">”</span>
+      <div className="relative flex items-center gap-2">
+        <span className="text-[15px] tracking-[2px] text-[#E7A91B]">★★★★★</span>
+        <span className="rounded-full bg-rust/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-[1.5px] text-rust">Author</span>
+      </div>
+      <blockquote className="relative font-serif text-[17px] leading-[1.55] text-ink">{text}</blockquote>
+      <figcaption className="relative mt-auto flex items-center gap-3 pt-2">
+        <img src={avatar} alt={`${name} portrait`} loading="lazy" className="size-12 shrink-0 rounded-full object-cover ring-2 ring-white outline outline-2 outline-rust/40" />
+        <span className="min-w-0">
+          <b className="block truncate text-[15px] text-ink">{name}</b>
+          <span className="block truncate text-[13px] text-[#6D7078]">{role}</span>
+        </span>
       </figcaption>
     </figure>
   )
@@ -17,8 +27,8 @@ function Card({ r }) {
 function Track({ list, rev }) {
   return (
     <div className={'rv-track' + (rev ? ' rv-rev' : '')}>
-      <div className="rv-row">{list.map((r) => <Card key={r[0]} r={r} />)}</div>
-      <div className="rv-row" aria-hidden="true">{list.map((r) => <Card key={r[0]} r={r} />)}</div>
+      <div className="rv-row">{list.map((r, i) => <Card key={r[0]} r={r} i={i} />)}</div>
+      <div className="rv-row" aria-hidden="true">{list.map((r, i) => <Card key={r[0]} r={r} i={i} />)}</div>
     </div>
   )
 }
