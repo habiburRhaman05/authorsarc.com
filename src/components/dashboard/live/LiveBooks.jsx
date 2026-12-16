@@ -7,6 +7,8 @@ import { Modal, Panel } from '../parts'
 import ImageUpload from './ImageUpload'
 
 const EMPTY = { title: '', subtitle: '', isbn: '', amazonUrl: '', coverUrl: '', backCoverUrl: '', shortDescription: '', description: '', genre: '', status: 'published', releaseDate: '' }
+// "amazon.com/dp/…" or "www.amazon.com/…" typed without https:// is still a link.
+const withScheme = (url) => (url && !/^https?:\/\//i.test(url) ? `https://${url}` : url)
 const clean = (b) => Object.fromEntries(Object.entries(EMPTY).map(([k]) => [k, (b[k] ?? '').toString()]))
 
 function BookForm({ initial, onDone }) {
@@ -18,7 +20,8 @@ function BookForm({ initial, onDone }) {
     e.preventDefault()
     setBusy(true)
     try {
-      const body = Object.fromEntries(Object.entries(v).map(([k, x]) => [k, x.trim()]))
+      const body = Object.fromEntries(Object.entries(v).map(([k, x]) => [k, typeof x === 'string' ? x.trim() : x == null ? '' : x]))
+      if (typeof body.amazonUrl === 'string') body.amazonUrl = withScheme(body.amazonUrl)
       if (initial.id) await editBook(initial.id, body); else await addBook(body)
       toast.success(initial.id ? 'Book updated' : 'Book added')
       onDone(true)
@@ -39,7 +42,7 @@ function BookForm({ initial, onDone }) {
         <input maxLength={20} placeholder="ISBN" value={v.isbn} onChange={set('isbn')} className={input} />
         <input maxLength={80} placeholder="Genre" value={v.genre} onChange={set('genre')} className={input} />
       </div>
-      <input type="url" pattern="https://.*" placeholder="Amazon link (https://…). Your affiliate tag is added for you" value={v.amazonUrl} onChange={set('amazonUrl')} className={input} />
+      <input type="text" inputMode="url" maxLength={500} placeholder="Amazon link (amazon.com/dp/…). Your affiliate tag is added for you" value={v.amazonUrl} onChange={set('amazonUrl')} className={input} />
       <div className="grid gap-3 sm:grid-cols-2">
         <ImageUpload kind="cover" label="Front cover" value={v.coverUrl} onChange={(url) => setV((p) => ({ ...p, coverUrl: url }))} />
         <ImageUpload kind="backCover" label="Back cover" value={v.backCoverUrl} onChange={(url) => setV((p) => ({ ...p, backCoverUrl: url }))} />

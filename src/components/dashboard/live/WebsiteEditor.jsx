@@ -6,12 +6,19 @@ import { Panel } from '../parts'
 import ImageUpload from './ImageUpload'
 
 const GROUPS = [
-  ['About you', ['Author Name', 'Author Tagline', 'Site Logo Url', 'Author Bio Short', 'Author Bio Long', 'Author Photo Url']],
+  ['Logo', ['Site Logo Url', 'Logo Height', 'Logo Width', 'Logo Font Size']],
+  ['About you', ['Author Name', 'Author Tagline', 'Author Bio Short', 'Author Bio Long', 'Author Photo Url']],
   ['Your book', ['Book Title', 'Book Subtitle', 'Book Genre', 'Book Blurb Short', 'Book Description Long', 'Book Highlights', 'Book Cover Url', 'Isbn', 'Amazon Affiliate Url']],
   ['Search & social', ['Meta Description', 'Social Website', 'Social Facebook', 'Social Instagram', 'Social X', 'Social TikTok', 'Social YouTube', 'Social Goodreads']],
 ]
 // Image fields: uploaded with a button instead of pasting a link.
 const IMAGES = { 'Author Photo Url': ['photo', 'Author photo'], 'Book Cover Url': ['cover', 'Book cover'], 'Site Logo Url': ['logo', 'Site logo'] }
+// Logo size sliders. Empty = the template's own size. [min, max, template default, label, hint]
+const SIZES = {
+  'Logo Height': [16, 120, 34, 'Logo height', 'How tall your logo is in the menu bar.'],
+  'Logo Width': [60, 400, 160, 'Logo max width', 'Wide logos are scaled down to fit this.'],
+  'Logo Font Size': [9, 40, 11, 'Name size', 'Size of your name in the menu bar when no logo is uploaded.'],
+}
 const LONG = new Set(['Author Bio Short', 'Author Bio Long', 'Book Blurb Short', 'Book Description Long', 'Book Highlights', 'Meta Description'])
 
 /** The author's site text (custom values in their own sub-account). Save writes only what changed. */
@@ -67,6 +74,26 @@ export default function WebsiteEditor() {
               <div className="space-y-4">
                 {labels.map((label) => {
                   const cls = `w-full rounded-xl border px-3 py-2 text-sm outline-none focus:border-primary focus:ring-4 focus:ring-primary/10 ${changed[label] !== undefined ? 'border-gold bg-gold/5' : 'border-input'}`
+                  if (SIZES[label]) {
+                    const [min, max, def, title, hint] = SIZES[label]
+                    const raw = parseInt(vals[label], 10)
+                    const n = Number.isFinite(raw) ? Math.min(max, Math.max(min, raw)) : def
+                    const custom = Number.isFinite(raw)
+                    return (
+                      <div key={label} className={`rounded-xl border px-3 py-2.5 text-sm ${changed[label] !== undefined ? 'border-gold bg-gold/5' : 'border-input'}`}>
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="font-medium">{title}</span>
+                          <span className="flex items-center gap-2 text-xs text-muted-foreground">
+                            {custom ? `${n}px` : 'Default'}
+                            {custom && <button type="button" onClick={() => setVals((p) => ({ ...p, [label]: '' }))} className="font-semibold text-primary hover:underline">Reset</button>}
+                          </span>
+                        </div>
+                        <input type="range" min={min} max={max} step={1} value={n} aria-label={title} onChange={(e) => setVals((p) => ({ ...p, [label]: e.target.value }))} className="mt-2 w-full accent-[var(--color-primary,#e8553d)]" />
+                        <p className="mt-1 text-xs text-muted-foreground">{hint}</p>
+                      </div>
+                    )
+                  }
+                  if (label === 'Site Logo Url') return <ImageUpload key={label} kind="logo" label="Site logo (shown instead of your name)" value={vals[label] ?? ''} onChange={(url) => setVals((p) => ({ ...p, [label]: url, ...(!p['Site Favicon Url'] || p['Site Favicon Url'] === p[label] ? { 'Site Favicon Url': url } : {}) }))} />
                   if (IMAGES[label]) return <ImageUpload key={label} kind={IMAGES[label][0]} label={IMAGES[label][1]} value={vals[label] ?? ''} onChange={(url) => setVals((p) => ({ ...p, [label]: url }))} />
                   return (
                     <label key={label} className="block text-sm">
