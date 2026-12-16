@@ -90,6 +90,7 @@ export function uploadImage(kind, file) {
 export const saveMyDomain = (domain) => req('/api/me/domain', { method: 'PUT', auth: true, body: { domain } })
 export const addBook = (book) => req('/api/me/books', { method: 'POST', auth: true, body: book })
 export const editBook = (id, book) => req(`/api/me/books/${id}`, { method: 'PUT', auth: true, body: book })
+export const featureBook = (id) => req(`/api/me/books/${id}/feature`, { method: 'PUT', auth: true })
 export const removeBook = (id) => req(`/api/me/books/${id}`, { method: 'DELETE', auth: true })
 
 // ---- Owner panel ----
