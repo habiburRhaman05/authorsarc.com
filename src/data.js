@@ -23,7 +23,7 @@ export const galleryDesc = [
   'High-contrast editorial headlines with warm rust accents for genre fiction.',
 ]
 export const galleryIdx = [1, 2, 3, 4]
-export const galleryImg = ['/templates/creative.webp', '/templates/minimalist.webp', '/templates/modern.webp', '/templates/bold.webp']
+export const galleryImg = ['/templates/creative-v2.webp', '/templates/minimalist.webp', '/templates/modern.webp', '/templates/bold.webp']
 
 // ---------- FAQ ----------
 export const faqs = [
