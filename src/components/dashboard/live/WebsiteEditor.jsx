@@ -9,17 +9,34 @@ const GROUPS = [
   ['Logo', ['Site Logo Url', 'Logo Height', 'Logo Width', 'Logo Font Size']],
   ['About you', ['Author Name', 'Author Tagline', 'Author Bio Short', 'Author Bio Long', 'Author Photo Url']],
   ['Your book', ['Book Title', 'Book Subtitle', 'Book Genre', 'Book Blurb Short', 'Book Description Long', 'Book Highlights', 'Book Cover Url', 'Isbn', 'Amazon Affiliate Url']],
-  ['Search & social', ['Meta Description', 'Social Website', 'Social Facebook', 'Social Instagram', 'Social X', 'Social TikTok', 'Social YouTube', 'Social Goodreads']],
+  ['SEO & sharing', ['Site Favicon Url', 'Meta Title', 'Meta Description', 'Og Image Url', 'Og Title', 'Og Description']],
+  ['Social links', ['Social Website', 'Social Facebook', 'Social Instagram', 'Social X', 'Social TikTok', 'Social YouTube', 'Social Goodreads']],
 ]
-// Image fields: uploaded with a button instead of pasting a link.
-const IMAGES = { 'Author Photo Url': ['photo', 'Author photo'], 'Book Cover Url': ['cover', 'Book cover'], 'Site Logo Url': ['logo', 'Site logo'] }
+// Image fields: upload a file (or paste a link where allowUrl). [kind, label, options]
+const IMAGES = {
+  'Author Photo Url': ['photo', 'Author photo', {}],
+  'Book Cover Url': ['cover', 'Book cover', {}],
+  'Site Logo Url': ['logo', 'Site logo (shown instead of your name)', { allowUrl: true, removable: true, shape: 'wide' }],
+  'Site Favicon Url': ['favicon', 'Favicon', { allowUrl: true, removable: true, shape: 'square', hint: 'The small icon in the browser tab. A square PNG works best (at least 64 × 64).' }],
+  'Og Image Url': ['ogImage', 'Share image', { allowUrl: true, removable: true, shape: 'wide', hint: 'Shown when your site is shared on Facebook, X, WhatsApp… 1200 × 630 works best. Empty = your book cover.' }],
+}
+// Friendly names and hints. [label, hint, recommended length]
+const TEXT = {
+  'Meta Title': ['Page title (Google)', 'Shown in Google results and the browser tab.', 60],
+  'Meta Description': ['Page description (Google)', 'The short text under your title in Google results.', 160],
+  'Og Title': ['Share title', 'The title shown when your site is shared. Empty = page title.', 70],
+  'Og Description': ['Share description', 'The text shown when your site is shared. Empty = page description.', 200],
+  'Social Website': ['Website', 'yoursite.com', 0], 'Social Facebook': ['Facebook', 'facebook.com/yourpage or your page name', 0],
+  'Social Instagram': ['Instagram', '@yourhandle or instagram.com/yourhandle', 0], 'Social X': ['X (Twitter)', '@yourhandle', 0],
+  'Social TikTok': ['TikTok', '@yourhandle', 0], 'Social YouTube': ['YouTube', '@yourchannel', 0], 'Social Goodreads': ['Goodreads', 'goodreads.com/author/show/…', 0],
+}
 // Logo size sliders. Empty = the template's own size. [min, max, template default, label, hint]
 const SIZES = {
   'Logo Height': [16, 120, 34, 'Logo height', 'How tall your logo is in the menu bar.'],
   'Logo Width': [60, 400, 160, 'Logo max width', 'Wide logos are scaled down to fit this.'],
   'Logo Font Size': [9, 40, 11, 'Name size', 'Size of your name in the menu bar when no logo is uploaded.'],
 }
-const LONG = new Set(['Author Bio Short', 'Author Bio Long', 'Book Blurb Short', 'Book Description Long', 'Book Highlights', 'Meta Description'])
+const LONG = new Set(['Author Bio Short', 'Author Bio Long', 'Book Blurb Short', 'Book Description Long', 'Book Highlights', 'Meta Description', 'Og Description'])
 
 /** The author's site text (custom values in their own sub-account). Save writes only what changed. */
 export default function WebsiteEditor() {
@@ -93,14 +110,24 @@ export default function WebsiteEditor() {
                       </div>
                     )
                   }
-                  if (label === 'Site Logo Url') return <ImageUpload key={label} kind="logo" label="Site logo (shown instead of your name)" value={vals[label] ?? ''} onChange={(url) => setVals((p) => ({ ...p, [label]: url, ...(!p['Site Favicon Url'] || p['Site Favicon Url'] === p[label] ? { 'Site Favicon Url': url } : {}) }))} />
-                  if (IMAGES[label]) return <ImageUpload key={label} kind={IMAGES[label][0]} label={IMAGES[label][1]} value={vals[label] ?? ''} onChange={(url) => setVals((p) => ({ ...p, [label]: url }))} />
+                  if (IMAGES[label]) {
+                    const [kind, title, opts] = IMAGES[label]
+                    // A new logo also becomes the favicon while the favicon is still empty or the old logo.
+                    const apply = label === 'Site Logo Url'
+                      ? (url) => setVals((p) => ({ ...p, [label]: url, ...(!p['Site Favicon Url'] || p['Site Favicon Url'] === p[label] ? { 'Site Favicon Url': url } : {}) }))
+                      : (url) => setVals((p) => ({ ...p, [label]: url }))
+                    return <div key={label} className={`rounded-xl p-2 -m-2 ${changed[label] !== undefined ? 'bg-gold/10' : ''}`}><ImageUpload kind={kind} label={title} hint={opts.hint} allowUrl={opts.allowUrl} removable={opts.removable} shape={opts.shape} value={vals[label] ?? ''} onChange={apply} /></div>
+                  }
                   return (
                     <label key={label} className="block text-sm">
-                      <span className="mb-1 block font-medium">{label}</span>
+                      <span className="mb-1 flex items-baseline justify-between gap-2">
+                        <span className="font-medium">{TEXT[label]?.[0] ?? label}</span>
+                        {TEXT[label]?.[2] > 0 && <span className={`text-[11px] ${(vals[label] ?? '').length > TEXT[label][2] ? 'text-amber-600' : 'text-muted-foreground'}`}>{(vals[label] ?? '').length}/{TEXT[label][2]}</span>}
+                      </span>
+                      {TEXT[label]?.[1] && TEXT[label][2] > 0 && <span className="mb-1.5 block text-xs text-muted-foreground">{TEXT[label][1]}</span>}
                       {LONG.has(label)
                         ? <textarea rows={4} maxLength={2900} value={vals[label] ?? ''} onChange={(e) => setVals({ ...vals, [label]: e.target.value })} className={cls} />
-                        : <input maxLength={2900} value={vals[label] ?? ''} onChange={(e) => setVals({ ...vals, [label]: e.target.value })} className={cls} />}
+                        : <input maxLength={2900} placeholder={TEXT[label]?.[2] === 0 ? TEXT[label][1] : undefined} value={vals[label] ?? ''} onChange={(e) => setVals({ ...vals, [label]: e.target.value })} className={cls} />}
                     </label>
                   )
                 })}
