@@ -9,6 +9,9 @@ const GROUPS = [
   ['Logo', ['Site Logo Url', 'Logo Height', 'Logo Width', 'Logo Font Size']],
   ['About you', ['Author Name', 'Author Tagline', 'Author Bio Short', 'Author Bio Long', 'Author Photo Url']],
   ['Your book', ['Book Title', 'Book Subtitle', 'Book Genre', 'Book Blurb Short', 'Book Description Long', 'Book Highlights', 'Book Cover Url', 'Isbn', 'Amazon Affiliate Url']],
+  ['Book extras', ['Book Quote', 'Book Praise', 'Book Rating', 'Book Formats', 'Book Back Cover Url']],
+  ['More about you', ['Author Fun Fact', 'Author Event Photo Url']],
+  ['Inquiries (site footer)', ['Agency Name', 'Agency Email', 'Press Email']],
   ['SEO & sharing', ['Site Favicon Url', 'Meta Title', 'Meta Description', 'Og Image Url', 'Og Title', 'Og Description']],
   ['Social links', ['Social Website', 'Social Facebook', 'Social Instagram', 'Social X', 'Social TikTok', 'Social YouTube', 'Social Goodreads']],
 ]
@@ -16,6 +19,8 @@ const GROUPS = [
 const IMAGES = {
   'Author Photo Url': ['photo', 'Author photo', {}],
   'Book Cover Url': ['cover', 'Book cover', {}],
+  'Book Back Cover Url': ['backCover', 'Back cover', { removable: true }],
+  'Author Event Photo Url': ['photo', 'Event photo', { removable: true, hint: 'A photo of you at a signing, talk or event. Shown on templates that use it.' }],
   'Site Logo Url': ['logo', 'Site logo (shown instead of your name)', { allowUrl: true, removable: true, shape: 'wide' }],
   'Site Favicon Url': ['favicon', 'Favicon', { allowUrl: true, removable: true, shape: 'square', hint: 'The small icon in the browser tab. A square PNG works best (at least 64 × 64).' }],
   'Og Image Url': ['ogImage', 'Share image', { allowUrl: true, removable: true, shape: 'wide', hint: 'Shown when your site is shared on Facebook, X, WhatsApp… 1200 × 630 works best. Empty = your book cover.' }],
@@ -28,6 +33,14 @@ const TEXT = {
   'Og Description': ['Share description', 'The text shown when your site is shared. Empty = page description.', 200],
   'Social Website': ['Website', 'yoursite.com', 0], 'Social Facebook': ['Facebook', 'facebook.com/yourpage or your page name', 0],
   'Social Instagram': ['Instagram', '@yourhandle or instagram.com/yourhandle', 0], 'Social X': ['X (Twitter)', '@yourhandle', 0],
+  'Book Quote': ['Favourite line from the book', 'One short line from your book, shown large in a quote band.', 200],
+  'Book Praise': ['Featured praise', 'One standout quote about the book, e.g. "A must-read." — Name. For more reviews, use Books → Reviews.', 300],
+  'Book Rating': ['Rating', 'e.g. 4.8 on Amazon', 0],
+  'Book Formats': ['Formats', 'e.g. Hardcover · Paperback · Kindle · Audiobook', 0],
+  'Author Fun Fact': ['Fun fact about you', 'A small personal detail readers will remember.', 240],
+  'Agency Name': ['Literary agency', 'Your agency or agent name (empty = hidden)', 0],
+  'Agency Email': ['Agency / rights email', 'rights@youragency.com', 0],
+  'Press Email': ['Press email', 'press@yoursite.com', 0],
   'Social TikTok': ['TikTok', '@yourhandle', 0], 'Social YouTube': ['YouTube', '@yourchannel', 0], 'Social Goodreads': ['Goodreads', 'goodreads.com/author/show/…', 0],
 }
 // Logo size sliders. Empty = the template's own size. [min, max, template default, label, hint]
@@ -36,7 +49,7 @@ const SIZES = {
   'Logo Width': [60, 400, 160, 'Logo max width', 'Wide logos are scaled down to fit this.'],
   'Logo Font Size': [9, 40, 11, 'Name size', 'Size of your name in the menu bar when no logo is uploaded.'],
 }
-const LONG = new Set(['Author Bio Short', 'Author Bio Long', 'Book Blurb Short', 'Book Description Long', 'Book Highlights', 'Meta Description', 'Og Description'])
+const LONG = new Set(['Author Bio Short', 'Author Bio Long', 'Book Blurb Short', 'Book Description Long', 'Book Highlights', 'Book Praise', 'Author Fun Fact', 'Meta Description', 'Og Description'])
 
 /** The author's site text (custom values in their own sub-account). Save writes only what changed. */
 export default function WebsiteEditor() {

@@ -9,6 +9,7 @@ import WebsiteEditor from '@/components/dashboard/live/WebsiteEditor'
 import LiveFans from '@/components/dashboard/live/LiveFans'
 import LiveConversations from '@/components/dashboard/live/LiveConversations'
 import LiveBooks from '@/components/dashboard/live/LiveBooks'
+import LiveReviews from '@/components/dashboard/live/LiveReviews'
 import Account from '@/components/dashboard/live/Account'
 import { trialInfo } from '@/lib/trial'
 import { getSession, logout, myFans, myOverview } from '@/lib/api'
@@ -202,6 +203,7 @@ function AuthorDashboard() {
                 {cur === 'fans' && <LiveFans query={query} setQuery={setQuery} />}
                 {cur === 'conversations' && <LiveConversations />}
                 {cur === 'books' && <LiveBooks books={data.books} limit={data.bookLimit ?? 3} interval={data.billing.interval} addOpen={addOpen} setAddOpen={setAddOpen} reload={load} />}
+                {cur === 'books' && <LiveReviews />}
                 {cur === 'account' && <Account user={auth?.user} billing={data.billing} plan={data.plan} style={data.profile.style} upgradeUrl={data.upgradeUrl} domain={data.domain} onChanged={load} />}
               </div>
             )}

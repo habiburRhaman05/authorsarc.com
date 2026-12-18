@@ -92,6 +92,10 @@ export const addBook = (book) => req('/api/me/books', { method: 'POST', auth: tr
 export const editBook = (id, book) => req(`/api/me/books/${id}`, { method: 'PUT', auth: true, body: book })
 export const featureBook = (id) => req(`/api/me/books/${id}/feature`, { method: 'PUT', auth: true })
 export const removeBook = (id) => req(`/api/me/books/${id}`, { method: 'DELETE', auth: true })
+export const myReviews = () => req('/api/me/reviews', { auth: true })
+export const addReview = (review) => req('/api/me/reviews', { method: 'POST', auth: true, body: review })
+export const editReview = (id, review) => req(`/api/me/reviews/${id}`, { method: 'PUT', auth: true, body: review })
+export const removeReview = (id) => req(`/api/me/reviews/${id}`, { method: 'DELETE', auth: true })
 
 // ---- Owner panel ----
 export const ownerStats = () => req('/api/owner/stats', { auth: true })
