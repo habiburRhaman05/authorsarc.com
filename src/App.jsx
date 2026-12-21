@@ -25,6 +25,13 @@ function ScrollToTop() {
   return null
 }
 
+// Dashboard toasts sit top-right under the top bar; the public site keeps them centred under its header.
+function AppToaster() {
+  const { pathname } = useLocation()
+  const dash = pathname.startsWith('/dashboard') || pathname.startsWith('/owner')
+  return <Toaster position={dash ? 'top-right' : 'top-center'} offset={dash ? 76 : 92} richColors closeButton toastOptions={{ className: 'font-sans' }} />
+}
+
 export default function App() {
   return (
     <>
@@ -48,7 +55,7 @@ export default function App() {
         <Route path="/our-story" element={<OurStory />} />
         <Route path="*" element={<Landing />} />
       </Routes>
-      <Toaster position="top-center" offset={92} richColors closeButton toastOptions={{ className: 'font-sans' }} />
+      <AppToaster />
     </>
   )
 }

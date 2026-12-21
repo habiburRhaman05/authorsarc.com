@@ -1,83 +1,219 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom'
-import { AlertTriangle, ArrowLeft, BookOpen, ChevronRight, CreditCard, ExternalLink, Globe, LayoutDashboard, LifeBuoy, MessagesSquare, Loader2, LogOut, Menu, Plus, Settings2, Users, X, PanelLeftClose, PanelLeftOpen } from 'lucide-react'
+import { AlertTriangle, BookOpen, ChevronRight, ExternalLink, Globe, Inbox, LayoutDashboard, LifeBuoy, Loader2, LogOut, Menu, MessageSquareQuote, PanelLeftClose, PanelLeftOpen, Search, Settings2, UserRound, Users, X } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { LOGO } from '@/components/getstarted/Chrome'
 import Building from '@/pages/Building'
-import LiveOverview from '@/components/dashboard/live/LiveOverview'
-import WebsiteEditor from '@/components/dashboard/live/WebsiteEditor'
-import LiveFans from '@/components/dashboard/live/LiveFans'
-import LiveConversations from '@/components/dashboard/live/LiveConversations'
-import LiveBooks from '@/components/dashboard/live/LiveBooks'
-import LiveReviews from '@/components/dashboard/live/LiveReviews'
-import Account from '@/components/dashboard/live/Account'
+import { ConfirmProvider, ErrorNote, Skeleton } from '@/components/dashboard/app/ui'
+import { SaveBar, SiteProvider, useSite } from '@/components/dashboard/app/site'
+import OverviewPage from '@/components/dashboard/app/OverviewPage'
+import AuthorPage from '@/components/dashboard/app/AuthorPage'
+import BooksPage from '@/components/dashboard/app/BooksPage'
+import ReviewsPage from '@/components/dashboard/app/ReviewsPage'
+import WebsitePage from '@/components/dashboard/app/WebsitePage'
+import SeoPage from '@/components/dashboard/app/SeoPage'
+import InboxPage from '@/components/dashboard/app/InboxPage'
+import FansPage from '@/components/dashboard/app/FansPage'
+import AccountPage from '@/components/dashboard/app/AccountPage'
 import { trialInfo } from '@/lib/trial'
-import { getSession, logout, myFans, myOverview } from '@/lib/api'
+import { getSession, logout, myConversations, myFans, myOverview } from '@/lib/api'
 import { RequireRole, useAuth } from '@/lib/auth'
 
-const TABS = [
-  ['overview', LayoutDashboard, 'Overview', 'Your website, books and readers at a glance.'],
-  ['website', Globe, 'Website', 'Change any text on your site, then save - it goes live right away.'],
-  ['fans', Users, 'Fans', 'Everyone who joined your reader list.'],
-  ['conversations', MessagesSquare, 'Conversations', 'Messages from your readers. Read and reply here.'],
-  ['books', BookOpen, 'Books', 'Your catalog.'],
-  ['account', Settings2, 'Account', 'Login and plan.'],
+// [group label, [[id, icon, label]]]
+const NAV = [
+  ['', [['overview', LayoutDashboard, 'Overview']]],
+  ['Content', [['author', UserRound, 'Author profile'], ['books', BookOpen, 'Books'], ['reviews', MessageSquareQuote, 'Reviews']]],
+  ['Website', [['website', Globe, 'Website'], ['seo', Search, 'SEO & sharing']]],
+  ['Readers', [['inbox', Inbox, 'Inbox'], ['fans', Users, 'Fans']]],
+  ['', [['account', Settings2, 'Account']]],
 ]
-const BILLING = { trial: 'Free trial', active: 'Active plan', cancelled: 'Cancelled', pending: 'Awaiting payment' }
+const PAGES = NAV.flatMap(([, items]) => items)
+const ALIASES = { conversations: 'inbox' }
 
-function Sidebar({ cur, go, data, onNavigate, onLogout }) {
+function Sidebar({ cur, go, data, counts, onNavigate, onLogout }) {
   const name = data?.profile.name || 'Your website'
+  const trial = data ? trialInfo(data.billing) : null
   return (
     <div className="flex h-full flex-col">
-      <div className="flex h-16 items-center border-b border-sand px-5">
+      <div className="flex h-16 shrink-0 items-center px-5">
         <Link to="/" aria-label="AuthorsARC home"><img src={LOGO} alt="AuthorsARC" className="h-8 w-auto" /></Link>
       </div>
-      <div className="px-4 pt-4">
-        <div className="flex items-center gap-3 rounded-2xl border border-sand bg-white p-3 shadow-sm">
+      <div className="px-3">
+        <div className="flex items-center gap-3 rounded-2xl bg-[#F6F1E8] p-2.5">
           {data?.profile.photoUrl
-            ? <img src={data.profile.photoUrl} alt="" className="size-10 shrink-0 rounded-xl object-cover" />
+            ? <img src={data.profile.photoUrl} alt="" className="size-10 shrink-0 rounded-xl object-cover object-top" />
             : <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-primary to-gold font-serif text-lg text-white">{name[0]}</span>}
           <div className="min-w-0">
-            <p className="truncate text-sm font-semibold">{name}</p>
-            <p className={cn('flex items-center gap-1.5 text-[11px]', data?.site.ready ? 'text-emerald-700' : 'text-amber-700')}>
-              <span className={cn('size-1.5 rounded-full', data?.site.ready ? 'animate-pulse bg-emerald-500' : 'bg-amber-500')} />
-              {data?.site.ready ? 'Live' : 'Building'}{data?.plan ? ` · ${data.plan.style} ${data.plan.interval === 'year' ? 'yearly' : 'monthly'}` : ''}
+            <p className="truncate text-sm font-semibold text-ink">{name}</p>
+            <p className={cn('flex items-center gap-1.5 text-[11px] font-medium', data?.site.ready ? 'text-emerald-700' : 'text-amber-700')}>
+              <span className={cn('size-1.5 rounded-full', data?.site.ready ? 'bg-emerald-500' : 'animate-pulse bg-amber-500')} />
+              {data?.site.ready ? 'Website live' : 'Building website'}
             </p>
           </div>
         </div>
       </div>
-      <nav className="mt-5 flex-1 space-y-1 px-3" aria-label="Dashboard">
-        {TABS.map(([id, Icon, label]) => {
-          const on = cur === id
-          return (
-            <button key={id} type="button" aria-current={on ? 'page' : undefined} onClick={() => { go(id); onNavigate?.() }}
-              className={cn('group relative flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition', on ? 'bg-white text-ink shadow-sm ring-1 ring-sand' : 'text-muted-foreground hover:bg-white/70 hover:text-ink')}>
-              {on && <span className="absolute -left-3 top-1/2 h-6 w-1 -translate-y-1/2 rounded-r-full bg-primary" />}
-              <Icon className={cn('size-[18px]', on && 'text-primary')} />{label}
-            </button>
-          )
-        })}
-        <p className="px-3 pb-1 pt-6 text-[10px] font-semibold uppercase tracking-[.18em] text-muted-foreground">More</p>
-        {data?.site.previewUrl && <a href={data.site.previewUrl} target="_blank" rel="noreferrer" className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-muted-foreground hover:bg-white/70 hover:text-ink"><ExternalLink className="size-[18px]" />View live site</a>}
-        <Link to="/contact" className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-muted-foreground hover:bg-white/70 hover:text-ink"><LifeBuoy className="size-[18px]" />Help &amp; support</Link>
-        <button type="button" onClick={onLogout} className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-muted-foreground hover:bg-white/70 hover:text-ink"><LogOut className="size-[18px]" />Sign out</button>
-      </nav>
-      {data && (
-        <div className="p-4">
-          <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-forest to-ink p-4 text-white">
-            <p className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-gold"><CreditCard className="size-3.5" />{BILLING[data.billing.status] ?? data.billing.status}</p>
-            {trialInfo(data.billing) && (
-              <div className="mt-2">
-                <p className="text-2xl font-semibold leading-none">{trialInfo(data.billing).daysLeft}<span className="ml-1 text-xs font-normal text-white/70">{trialInfo(data.billing).daysLeft === 1 ? 'day left' : 'days left'}</span></p>
-                <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-white/15"><div className="h-full rounded-full bg-gold" style={{ width: `${trialInfo(data.billing).percent}%` }} /></div>
-                <p className="mt-1.5 text-[11px] text-white/60">Trial ends {data.billing.trialEndsAt}</p>
-              </div>
-            )}
-            <Link to="/pricing" className="mt-3 flex items-center justify-between rounded-xl bg-white/10 px-3 py-2 text-xs font-semibold hover:bg-white/20">Plans &amp; add-ons <ChevronRight className="size-3.5" /></Link>
+      <nav className="mt-4 flex-1 overflow-y-auto px-3 pb-4" aria-label="Dashboard">
+        {NAV.map(([group, items], gi) => (
+          <div key={gi} className={cn(gi > 0 && 'mt-5')}>
+            {group && <p className="px-3 pb-1.5 text-[11px] font-semibold text-muted-foreground/80">{group}</p>}
+            <div className="space-y-0.5">
+              {items.map(([id, Icon, label]) => {
+                const on = cur === id
+                const badge = counts[id]
+                return (
+                  <button key={id} type="button" aria-current={on ? 'page' : undefined} onClick={() => { go(id); onNavigate?.() }}
+                    className={cn('group flex w-full items-center gap-3 rounded-xl px-3 py-2 text-[14px] font-medium transition-colors', on ? 'bg-ink text-white' : 'text-ink/70 hover:bg-ink/[.04] hover:text-ink')}>
+                    <Icon className={cn('size-[18px] shrink-0', on ? 'text-gold' : 'text-ink/45 group-hover:text-ink/70')} />
+                    <span className="flex-1 text-left">{label}</span>
+                    {badge > 0 && <span className={cn('min-w-5 rounded-full px-1.5 py-px text-center text-[11px] font-semibold tabular-nums', id === 'inbox' ? 'bg-primary text-white' : on ? 'bg-white/15 text-white' : 'bg-ink/[.06] text-ink/60')}>{badge > 999 ? '999+' : badge}</span>}
+                  </button>
+                )
+              })}
+            </div>
           </div>
-        </div>
-      )}
+        ))}
+      </nav>
+      <div className="shrink-0 space-y-1 border-t border-sand p-3">
+        {trial && (
+          <button type="button" onClick={() => { go('account'); onNavigate?.() }} className="mb-2 block w-full rounded-xl border border-sand bg-white p-3 text-left hover:border-ink/20">
+            <span className="flex items-center justify-between text-xs"><span className="font-semibold text-ink">Free trial</span><span className="text-muted-foreground">{trial.daysLeft} {trial.daysLeft === 1 ? 'day' : 'days'} left</span></span>
+            <span className="mt-2 block h-1 overflow-hidden rounded-full bg-[#F1EADF]"><span className="block h-full rounded-full bg-gold" style={{ width: `${trial.percent}%` }} /></span>
+          </button>
+        )}
+        <Link to="/contact" className="flex items-center gap-3 rounded-xl px-3 py-2 text-[14px] font-medium text-ink/70 hover:bg-ink/[.04] hover:text-ink"><LifeBuoy className="size-[18px] text-ink/45" />Help &amp; support</Link>
+        <button type="button" onClick={onLogout} className="flex w-full items-center gap-3 rounded-xl px-3 py-2 text-[14px] font-medium text-ink/70 hover:bg-ink/[.04] hover:text-ink"><LogOut className="size-[18px] text-ink/45" />Sign out</button>
+      </div>
     </div>
+  )
+}
+
+function PageSkeleton() {
+  return (
+    <div>
+      <Skeleton className="h-9 w-64" /><Skeleton className="mt-3 h-4 w-96 max-w-full" />
+      <div className="mt-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">{[0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-36 rounded-2xl" />)}</div>
+      <Skeleton className="mt-6 h-72 rounded-2xl" />
+    </div>
+  )
+}
+
+/** Unsaved site texts stay in memory when switching pages; the save bar follows the author. */
+function Pages({ cur, sub, setSub, data, load, go, auth, fansTotal, setFansTotal, setUnread }) {
+  const p = { data, reload: load, goTo: go, sub, setSub }
+  switch (cur) {
+    case 'author': return <AuthorPage {...p} />
+    case 'books': return <BooksPage {...p} />
+    case 'reviews': return <ReviewsPage />
+    case 'website': return <WebsitePage {...p} />
+    case 'seo': return <SeoPage {...p} />
+    case 'inbox': return <InboxPage onUnread={setUnread} />
+    case 'fans': return <FansPage onTotal={setFansTotal} />
+    case 'account': return <AccountPage {...p} user={auth?.user} />
+    default: return <OverviewPage data={data} fansTotal={fansTotal} goTo={go} />
+  }
+}
+
+function TopBar({ cur, data, collapsed, toggleSidebar, openDrawer }) {
+  const site = useSite()
+  const page = PAGES.find((t) => t[0] === cur)
+  return (
+    <header className="sticky top-0 z-30 border-b border-sand/80 bg-paper/85 backdrop-blur-xl">
+      <div className="flex h-16 items-center gap-2 px-4 sm:px-6 lg:px-8">
+        <button type="button" onClick={openDrawer} aria-label="Open menu" className="grid size-10 place-items-center rounded-full hover:bg-white lg:hidden"><Menu className="size-5" /></button>
+        <button type="button" onClick={toggleSidebar} aria-label={collapsed ? 'Show sidebar' : 'Hide sidebar'} title={collapsed ? 'Show sidebar' : 'Hide sidebar'} className="hidden size-10 place-items-center rounded-full text-ink/60 hover:bg-white hover:text-ink lg:grid">{collapsed ? <PanelLeftOpen className="size-5" /> : <PanelLeftClose className="size-5" />}</button>
+        <nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-1.5 text-sm">
+          <span className="hidden text-muted-foreground sm:inline">Dashboard</span><ChevronRight className="hidden size-3.5 text-muted-foreground sm:block" /><span className="truncate font-semibold text-ink">{page?.[2]}</span>
+        </nav>
+        <div className="ml-auto flex items-center gap-2">
+          {site?.dirty > 0 && <span className="hidden items-center gap-1.5 rounded-full bg-gold/15 px-3 py-1 text-xs font-semibold text-[#8A6410] md:inline-flex"><span className="size-1.5 rounded-full bg-gold" />Unsaved changes</span>}
+          {data?.site.previewUrl && (
+            <a href={data.site.previewUrl} target="_blank" rel="noreferrer" className="inline-flex h-9 items-center gap-1.5 rounded-full border border-sand bg-white px-3.5 text-sm font-semibold text-ink hover:border-ink/20">
+              <span className="hidden sm:inline">View site</span><ExternalLink className="size-3.5" />
+            </a>
+          )}
+        </div>
+      </div>
+    </header>
+  )
+}
+
+function AuthorDashboard() {
+  const auth = useAuth()
+  const navigate = useNavigate()
+  const [params, setParams] = useSearchParams()
+  const raw = ALIASES[params.get('tab')] ?? params.get('tab')
+  const cur = PAGES.some((t) => t[0] === raw) ? raw : 'overview'
+  const sub = params.get('sub') || ''
+  const [drawer, setDrawer] = useState(false)
+  const [data, setData] = useState(null)
+  const [fansTotal, setFansTotal] = useState(null)
+  const [unread, setUnread] = useState(0)
+  const [error, setError] = useState('')
+
+  const load = useCallback(() => myOverview().then((d) => { setData(d); setError('') }).catch((e) => setError(e.message)), [])
+  useEffect(() => { load() }, [load])
+  useEffect(() => { window.addEventListener('authorsarc-locked', load); return () => window.removeEventListener('authorsarc-locked', load) }, [load])
+  const locked = data?.locked === true
+  const hasSite = Boolean(data && !locked && data.site.hasSubAccount)
+  useEffect(() => {
+    if (!data || locked) return
+    myFans(1).then((d) => setFansTotal(d.total)).catch(() => setFansTotal(0))
+    if (hasSite) myConversations().then((d) => setUnread(d.conversations.filter((c) => c.unread > 0).length)).catch(() => {})
+  }, [data?.locked, hasSite]) // eslint-disable-line react-hooks/exhaustive-deps
+  // While the site is still building, refresh every 10s.
+  useEffect(() => {
+    if (!data || data.locked || data.site.ready) return undefined
+    const id = setInterval(load, 10_000)
+    return () => clearInterval(id)
+  }, [data, load])
+
+  const go = useCallback((id, s) => {
+    setParams(id === 'overview' ? {} : { tab: id, ...(s ? { sub: s } : {}) })
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }, [setParams])
+  const setSub = useCallback((s) => setParams({ tab: cur, sub: s }, { replace: true }), [cur, setParams])
+  useEffect(() => { document.title = `${PAGES.find((t) => t[0] === cur)[2]} · AuthorsARC` }, [cur])
+  const onLogout = async () => { await logout(); navigate('/login', { replace: true }) }
+
+  const [collapsed, setCollapsed] = useState(() => localStorage.getItem('authorsarc-sidebar') === 'closed')
+  const toggleSidebar = () => setCollapsed((c) => { localStorage.setItem('authorsarc-sidebar', c ? 'open' : 'closed'); return !c })
+  const counts = { inbox: unread, fans: fansTotal ?? 0, books: data?.books.length ?? 0 }
+
+  if (locked) return <LockedDashboard data={data} onLogout={onLogout} onRefresh={load} />
+  return (
+    <ConfirmProvider>
+      <SiteProvider enabled={Boolean(hasSite && data.site.ready)}>
+        <div className="min-h-screen bg-paper text-foreground">
+          <aside className={cn('fixed inset-y-0 left-0 z-30 hidden w-[264px] border-r border-sand bg-[#FDFBF7] transition-transform duration-300 lg:block', collapsed && '-translate-x-full')}>
+            <Sidebar cur={cur} go={go} data={data} counts={counts} onLogout={onLogout} />
+          </aside>
+          {drawer && (
+            <div className="fixed inset-0 z-50 lg:hidden">
+              <div className="absolute inset-0 bg-ink/45 backdrop-blur-[2px] animate-in fade-in duration-200" onClick={() => setDrawer(false)} />
+              <aside className="absolute inset-y-0 left-0 w-[284px] max-w-[85vw] bg-[#FDFBF7] shadow-2xl animate-in slide-in-from-left duration-300">
+                <button type="button" onClick={() => setDrawer(false)} aria-label="Close menu" className="absolute right-3 top-3.5 z-10 grid size-9 place-items-center rounded-full hover:bg-ink/5"><X className="size-4" /></button>
+                <Sidebar cur={cur} go={go} data={data} counts={counts} onNavigate={() => setDrawer(false)} onLogout={onLogout} />
+              </aside>
+            </div>
+          )}
+          <div className={cn('transition-[padding] duration-300', collapsed ? 'lg:pl-0' : 'lg:pl-[264px]')}>
+            <TopBar cur={cur} data={data} collapsed={collapsed} toggleSidebar={toggleSidebar} openDrawer={() => setDrawer(true)} />
+            <main className="px-4 pb-28 pt-6 sm:px-6 lg:px-10 lg:pt-9">
+              <div className="mx-auto max-w-[1320px]">
+                {error && <ErrorNote onRetry={load}>{error}</ErrorNote>}
+                {!data && !error && <PageSkeleton />}
+                {data && (
+                  <div key={cur} className="animate-in fade-in slide-in-from-bottom-1 duration-300">
+                    <Pages cur={cur} sub={sub} setSub={setSub} data={data} load={load} go={go} auth={auth} fansTotal={fansTotal} setFansTotal={setFansTotal} setUnread={setUnread} />
+                  </div>
+                )}
+              </div>
+            </main>
+          </div>
+          <SaveBar />
+        </div>
+      </SiteProvider>
+    </ConfirmProvider>
   )
 }
 
@@ -121,95 +257,6 @@ function LockedDashboard({ data, onLogout, onRefresh }) {
           <p className="mt-5 text-xs text-muted-foreground">Questions? Email <a className="font-semibold text-primary underline" href={`mailto:${data.supportEmail || 'plottwist@authorsarc.com'}`}>{data.supportEmail || 'plottwist@authorsarc.com'}</a></p>
         </div>
       </main>
-    </div>
-  )
-}
-
-function AuthorDashboard() {
-  const auth = useAuth()
-  const navigate = useNavigate()
-  const [params, setParams] = useSearchParams()
-  const cur = TABS.some((t) => t[0] === params.get('tab')) ? params.get('tab') : 'overview'
-  const tab = TABS.find((t) => t[0] === cur)
-  const [drawer, setDrawer] = useState(false)
-  const [query, setQuery] = useState('')
-  const [addOpen, setAddOpen] = useState(false)
-  const [data, setData] = useState(null)
-  const [fansTotal, setFansTotal] = useState(null)
-  const [error, setError] = useState('')
-
-  const load = useCallback(() => myOverview().then((d) => { setData(d); setError('') }).catch((e) => setError(e.message)), [])
-  useEffect(() => { load() }, [load])
-  // Any call the server refuses because the plan is locked sends us back to the lock screen.
-  useEffect(() => { window.addEventListener('authorsarc-locked', load); return () => window.removeEventListener('authorsarc-locked', load) }, [load])
-  const locked = data?.locked === true
-  useEffect(() => { if (data && !locked) myFans(1).then((d) => setFansTotal(d.total)).catch(() => setFansTotal(null)) }, [data?.locked]) // eslint-disable-line react-hooks/exhaustive-deps
-  // While the site is still building, refresh every 10s.
-  useEffect(() => {
-    if (!data || data.locked || data.site.ready) return undefined
-    const id = setInterval(load, 10_000)
-    return () => clearInterval(id)
-  }, [data, load])
-
-  const go = useCallback((id) => { setParams(id === 'overview' ? {} : { tab: id }); window.scrollTo({ top: 0, behavior: 'smooth' }) }, [setParams])
-  useEffect(() => { document.title = `${tab[2]} · AuthorsARC` }, [tab])
-  const onLogout = async () => { await logout(); navigate('/login', { replace: true }) }
-
-  const [collapsed, setCollapsed] = useState(() => localStorage.getItem('authorsarc-sidebar') === 'closed')
-  const toggleSidebar = () => setCollapsed((c) => { localStorage.setItem('authorsarc-sidebar', c ? 'open' : 'closed'); return !c })
-  const firstName = (data?.profile.name || '').split(' ')[0]
-  if (locked) return <LockedDashboard data={data} onLogout={onLogout} onRefresh={load} />
-  return (
-    <div className="min-h-screen bg-paper text-foreground">
-      <aside className={`fixed inset-y-0 left-0 z-30 hidden w-[272px] border-r border-sand bg-[#F2EEE6]/80 backdrop-blur transition-transform duration-300 lg:block ${collapsed ? '-translate-x-full' : ''}`}>
-        <Sidebar cur={cur} go={go} data={data} onLogout={onLogout} />
-      </aside>
-      {drawer && (
-        <div className="fixed inset-0 z-50 lg:hidden">
-          <div className="absolute inset-0 bg-ink/50 backdrop-blur-sm" onClick={() => setDrawer(false)} />
-          <aside className="absolute inset-y-0 left-0 w-[280px] overflow-y-auto bg-[#F2EEE6] shadow-2xl">
-            <button type="button" onClick={() => setDrawer(false)} aria-label="Close menu" className="absolute right-3 top-3.5 grid size-9 place-items-center rounded-full hover:bg-white"><X className="size-4" /></button>
-            <Sidebar cur={cur} go={go} data={data} onNavigate={() => setDrawer(false)} onLogout={onLogout} />
-          </aside>
-        </div>
-      )}
-      <div className={`transition-[padding] duration-300 ${collapsed ? 'lg:pl-0' : 'lg:pl-[272px]'}`}>
-        <header className="sticky top-0 z-20 border-b border-sand/80 bg-paper/80 backdrop-blur-xl">
-          <div className="flex h-16 items-center gap-3 px-4 sm:px-6 lg:px-8">
-            <button type="button" onClick={() => setDrawer(true)} aria-label="Open menu" className="grid size-10 place-items-center rounded-full hover:bg-white lg:hidden"><Menu className="size-5" /></button>
-            <button type="button" onClick={toggleSidebar} aria-label={collapsed ? 'Show sidebar' : 'Hide sidebar'} title={collapsed ? 'Show sidebar' : 'Hide sidebar'} className="hidden size-10 place-items-center rounded-full hover:bg-white lg:grid">{collapsed ? <PanelLeftOpen className="size-5" /> : <PanelLeftClose className="size-5" />}</button>
-            <nav aria-label="Breadcrumb" className="hidden items-center gap-1.5 text-sm sm:flex">
-              <span className="text-muted-foreground">Dashboard</span><ChevronRight className="size-3.5 text-muted-foreground" /><span className="font-semibold">{tab[2]}</span>
-            </nav>
-            <span className="ml-auto hidden text-sm text-muted-foreground sm:block">{auth?.user?.email}</span>
-            <Link to="/" className="grid size-10 place-items-center rounded-full border border-sand bg-white" aria-label="Back to AuthorsARC"><ArrowLeft className="size-4" /></Link>
-          </div>
-        </header>
-        <main className="px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
-          <div className={`mx-auto ${collapsed ? 'max-w-[1600px]' : 'max-w-[1240px]'}`}>
-            <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
-              <div>
-                <h1 className="font-serif text-3xl tracking-tight sm:text-4xl">{cur === 'overview' ? `Welcome back${firstName ? `, ${firstName}` : ''}` : tab[2]}</h1>
-                <p className="mt-1 text-sm text-muted-foreground">{tab[3]}</p>
-              </div>
-              {cur === 'books' && data && <button type="button" disabled={data.books.length >= (data.bookLimit ?? 3)} title={data.books.length >= (data.bookLimit ?? 3) ? 'Book limit reached for your plan' : undefined} onClick={() => setAddOpen(true)} className="inline-flex h-10 items-center gap-1.5 rounded-full bg-primary px-4 text-sm font-semibold text-white disabled:opacity-50"><Plus className="size-4" />Add book</button>}
-            </div>
-            {error && <p className="rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">{error}</p>}
-            {!data && !error && <div className="flex justify-center p-20"><Loader2 className="size-6 animate-spin text-muted-foreground" /></div>}
-            {data && (
-              <div key={cur} className="animate-in fade-in slide-in-from-bottom-2 duration-500">
-                {cur === 'overview' && <LiveOverview data={data} fansTotal={fansTotal} goTo={go} />}
-                {cur === 'website' && <WebsiteEditor />}
-                {cur === 'fans' && <LiveFans query={query} setQuery={setQuery} />}
-                {cur === 'conversations' && <LiveConversations />}
-                {cur === 'books' && <LiveBooks books={data.books} limit={data.bookLimit ?? 3} interval={data.billing.interval} addOpen={addOpen} setAddOpen={setAddOpen} reload={load} />}
-                {cur === 'books' && <LiveReviews />}
-                {cur === 'account' && <Account user={auth?.user} billing={data.billing} plan={data.plan} style={data.profile.style} upgradeUrl={data.upgradeUrl} domain={data.domain} onChanged={load} />}
-              </div>
-            )}
-          </div>
-        </main>
-      </div>
     </div>
   )
 }

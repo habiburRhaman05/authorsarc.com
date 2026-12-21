@@ -3,7 +3,7 @@ import { toast } from 'sonner'
 import { ImagePlus, Link2, Loader2, X } from 'lucide-react'
 import { uploadImage } from '@/lib/api'
 
-const SHAPES = { cover: 'h-16 w-12', square: 'size-14', wide: 'h-14 w-24' }
+const SHAPES = { cover: 'h-24 w-[68px]', square: 'size-16', wide: 'h-16 w-28' }
 
 /**
  * Upload button + preview for one image. kind: cover | backCover | photo | logo | favicon | ogImage.
@@ -17,14 +17,15 @@ export default function ImageUpload({ kind, label, hint, value, onChange, allowU
   const [pasting, setPasting] = useState(false)
   const [draft, setDraft] = useState('')
   const [broken, setBroken] = useState(false)
+  const [over, setOver] = useState(false)
 
   useEffect(() => () => { if (local) URL.revokeObjectURL(local) }, [local])
   useEffect(() => { setBroken(false) }, [value])
 
-  const pick = async (e) => {
-    const file = e.target.files?.[0]
-    e.target.value = ''
-    if (!file) return
+  const pick = (e) => { const file = e.target.files?.[0]; e.target.value = ''; if (file) send(file) }
+  const drop = (e) => { e.preventDefault(); setOver(false); const file = e.dataTransfer.files?.[0]; if (file && !busy) send(file) }
+  const send = async (file) => {
+    if (!/^image\/(jpeg|png|webp)$/.test(file.type)) return toast.error('Use a JPG, PNG or WebP image')
     if (file.size > 8 * 1024 * 1024) return toast.error('Image must be 8 MB or smaller')
     const preview = URL.createObjectURL(file)
     setLocal(preview)
@@ -53,20 +54,20 @@ export default function ImageUpload({ kind, label, hint, value, onChange, allowU
   const shown = local || (broken ? '' : value)
   const box = SHAPES[shape] ?? SHAPES.cover
   return (
-    <div className="flex items-start gap-3">
-      <div className={`relative grid shrink-0 place-items-center overflow-hidden rounded-lg border ${shown ? 'border-sand bg-white' : 'border-dashed border-sand text-muted-foreground'} ${box}`}>
+    <div className={`flex items-start gap-4 rounded-xl transition ${over ? 'bg-primary/5 ring-2 ring-primary/30 ring-offset-4' : ''}`} onDragOver={(e) => { e.preventDefault(); setOver(true) }} onDragLeave={() => setOver(false)} onDrop={drop}>
+      <div className={`relative grid shrink-0 place-items-center overflow-hidden rounded-lg border ${shown ? 'border-sand bg-[#F6F1E8]' : 'border-dashed border-[#D9CBB4] bg-[#FBF8F2] text-muted-foreground'} ${box}`}>
         {shown
           ? <img src={shown} alt="" onError={() => !local && setBroken(true)} className={`size-full ${shape === 'cover' ? 'object-cover' : 'object-contain p-1'} ${busy ? 'opacity-40 blur-[1px]' : ''}`} />
           : <ImagePlus className="size-4" />}
         {busy && <span className="absolute inset-0 grid place-items-center bg-white/40"><Loader2 className="size-5 animate-spin text-primary" /></span>}
       </div>
       <div className="min-w-0 flex-1">
-        <p className="text-sm font-medium">{label}</p>
-        {hint && <p className="text-xs text-muted-foreground">{hint}</p>}
+        <p className="text-[13px] font-semibold text-ink">{label}</p>
+        {hint && <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">{hint}</p>}
         {broken && value && <p className="text-xs text-red-600">This image link does not load. Upload or paste another one.</p>}
         <input ref={ref} type="file" accept="image/jpeg,image/png,image/webp" className="hidden" onChange={pick} />
-        <div className="mt-1.5 flex flex-wrap items-center gap-2">
-          <button type="button" disabled={busy} onClick={() => ref.current?.click()} className="inline-flex h-8 items-center gap-1.5 rounded-full border border-sand px-3 text-xs font-semibold disabled:cursor-wait disabled:opacity-60">
+        <div className="mt-2.5 flex flex-wrap items-center gap-2">
+          <button type="button" disabled={busy} onClick={() => ref.current?.click()} className="inline-flex h-8 items-center gap-1.5 rounded-full border border-sand bg-white px-3 text-xs font-semibold hover:border-ink/25 disabled:cursor-wait disabled:opacity-60">
             {busy ? <><Loader2 className="size-3.5 animate-spin" />Uploading…</> : value ? 'Replace image' : 'Upload image'}
           </button>
           {allowUrl && !busy && <button type="button" onClick={() => setPasting((p) => !p)} className="inline-flex h-8 items-center gap-1 rounded-full px-2 text-xs font-semibold text-primary hover:underline"><Link2 className="size-3.5" />Paste link</button>}
