@@ -204,7 +204,7 @@ export function StylePicker() {
                   <RadioGroupItem
                     key={s.id}
                     value={s.id}
-                    ref={s.id === 'classic' ? field.ref : undefined}
+                    ref={s.id === styleOptions[0].id ? field.ref : undefined}
                     aria-label={`${s.name} - ${s.blurb}`}
                     className={cn(
                       'group relative flex flex-col overflow-hidden rounded-2xl border bg-white text-left shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-xl focus-visible:ring-4 focus-visible:ring-ring/25',

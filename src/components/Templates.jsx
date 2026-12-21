@@ -1,5 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { D, X } from '../data'
+import { D as ALL_D, X as ALL_X, LIVE_STYLES } from '../data'
+
+// Only the finished templates (Creative, Modern, Bold) show in the slider.
+const LIVE = ALL_D.map((d, i) => [d, ALL_X[i]]).filter(([d]) => LIVE_STYLES.includes(d.style.toLowerCase()))
+const D = LIVE.map(([d]) => d)
+const X = LIVE.map(([, x]) => x)
 
 const W = 1100
 const H = 660

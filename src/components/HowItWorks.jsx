@@ -28,7 +28,7 @@ export default function HowItWorks() {
             <div className="font-serif text-7xl text-sand absolute top-4 right-6 select-none">02</div>
             <span className="w-14 h-14 rounded-2xl bg-forest text-gold grid place-items-center mb-6"><span className="material-symbols-outlined text-[28px]">palette</span></span>
             <h3 className="font-serif text-2xl mb-2">Choose your style</h3>
-            <p className="text-stone-600 text-sm leading-relaxed">Classic, Creative, Minimalist, Modern or Bold - designed to match literary genres.</p>
+            <p className="text-stone-600 text-sm leading-relaxed">Creative, Modern or Bold - designed to match literary genres.</p>
             <p className="mt-4 text-xs text-forest font-semibold">✓ Switch anytime</p>
           </div>
           <div className="card spot p-8 relative reveal" style={{"--d": ".3s"}}>

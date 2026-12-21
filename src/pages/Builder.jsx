@@ -6,10 +6,10 @@ import {
 import { GsFooter, SiteHeader } from '@/components/getstarted/Chrome'
 import { D, styleOptions } from '@/data'
 
-const templates = styleOptions.map((style, index) => ({
+const templates = styleOptions.map((style) => ({
   id: style.id,
   name: style.name,
-  demo: D[index].demo,
+  demo: style.demo || D.find((d) => d.style === style.name)?.demo,
 }))
 
 const colorOptions = [
