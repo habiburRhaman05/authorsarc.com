@@ -28,7 +28,7 @@ export default function Gallery() {
               <p className="text-stone-600 text-sm leading-relaxed">Warm cream aesthetics, elegant serif type, clothbound textures and prominent hardcover showcases. Perfect for historical fiction, literary novels, and narrative nonfiction.</p>
               <div className="flex flex-wrap gap-2 mt-4 text-[11px]"><span className="bg-paper border border-sand rounded px-2.5 py-1">Parchment palette</span><span className="bg-paper border border-sand rounded px-2.5 py-1">Gold foil accents</span><span className="bg-paper border border-sand rounded px-2.5 py-1">Reviews block</span></div>
               <div className="flex gap-3 mt-6">
-                <a target="_blank" href="https://authorsarc.com/classic-home" className="border border-sand hover:border-ink rounded-full px-5 py-2.5 text-xs font-semibold transition">Live preview ↗</a>
+                <a target="_blank" href="https://sites.leadconnectorhq.com/preview/qHOjiMwKBmse7iuxWu0C" className="border border-sand hover:border-ink rounded-full px-5 py-2.5 text-xs font-semibold transition">Live preview ↗</a>
                 <a href="/get-started" className="bg-forest hover:bg-ink text-white rounded-full px-5 py-2.5 text-xs font-semibold transition">Choose Classic</a>
               </div>
             </div>
