@@ -13,6 +13,7 @@ const GROUPS = [
   ['More about you', ['Author Fun Fact', 'Author Event Photo Url']],
   ['Inquiries (site footer)', ['Agency Name', 'Agency Email', 'Press Email']],
   ['SEO & sharing', ['Site Favicon Url', 'Meta Title', 'Meta Description', 'Og Image Url', 'Og Title', 'Og Description']],
+  ['Privacy & terms page', ['Privacy Terms Text']],
   ['Social links', ['Social Website', 'Social Facebook', 'Social Instagram', 'Social X', 'Social TikTok', 'Social YouTube', 'Social Goodreads']],
 ]
 // Image fields: upload a file (or paste a link where allowUrl). [kind, label, options]
@@ -41,6 +42,7 @@ const TEXT = {
   'Agency Name': ['Literary agency', 'Your agency or agent name (empty = hidden)', 0],
   'Agency Email': ['Agency / rights email', 'rights@youragency.com', 0],
   'Press Email': ['Press email', 'press@yoursite.com', 0],
+  'Privacy Terms Text': ['Privacy policy and terms (all in one)', 'Paste your whole privacy policy and terms here. Line breaks are kept. Empty = the template\'s standard text.', 60000],
   'Social TikTok': ['TikTok', '@yourhandle', 0], 'Social YouTube': ['YouTube', '@yourchannel', 0], 'Social Goodreads': ['Goodreads', 'goodreads.com/author/show/…', 0],
 }
 // Logo size sliders. Empty = the template's own size. [min, max, template default, label, hint]
@@ -49,6 +51,8 @@ const SIZES = {
   'Logo Width': [60, 400, 160, 'Logo max width', 'Wide logos are scaled down to fit this.'],
   'Logo Font Size': [9, 40, 11, 'Name size', 'Size of your name in the menu bar when no logo is uploaded.'],
 }
+// Very long text: a big box with its own limit.
+const BIG = { 'Privacy Terms Text': [14, 60000] }
 const LONG = new Set(['Author Bio Short', 'Author Bio Long', 'Book Blurb Short', 'Book Description Long', 'Book Highlights', 'Book Praise', 'Author Fun Fact', 'Meta Description', 'Og Description'])
 
 /** The author's site text (custom values in their own sub-account). Save writes only what changed. */
@@ -138,7 +142,9 @@ export default function WebsiteEditor() {
                         {TEXT[label]?.[2] > 0 && <span className={`text-[11px] ${(vals[label] ?? '').length > TEXT[label][2] ? 'text-amber-600' : 'text-muted-foreground'}`}>{(vals[label] ?? '').length}/{TEXT[label][2]}</span>}
                       </span>
                       {TEXT[label]?.[1] && TEXT[label][2] > 0 && <span className="mb-1.5 block text-xs text-muted-foreground">{TEXT[label][1]}</span>}
-                      {LONG.has(label)
+                      {BIG[label]
+                        ? <textarea rows={BIG[label][0]} maxLength={BIG[label][1]} value={vals[label] ?? ''} onChange={(e) => setVals({ ...vals, [label]: e.target.value })} className={`${cls} font-mono text-[13px] leading-relaxed`} />
+                        : LONG.has(label)
                         ? <textarea rows={4} maxLength={2900} value={vals[label] ?? ''} onChange={(e) => setVals({ ...vals, [label]: e.target.value })} className={cls} />
                         : <input maxLength={2900} placeholder={TEXT[label]?.[2] === 0 ? TEXT[label][1] : undefined} value={vals[label] ?? ''} onChange={(e) => setVals({ ...vals, [label]: e.target.value })} className={cls} />}
                     </label>
