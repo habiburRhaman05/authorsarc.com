@@ -16,7 +16,7 @@ const EMAIL = 'plottwist@authorsarc.com'
 const PHONE = '+1 919-822-9119'
 
 const schema = z.object({
-  firstName: z.string().trim().max(60),
+  firstName: z.string().trim().min(1, 'Your first name is required').max(60),
   lastName: z.string().trim().max(60),
   phone: z.string().trim().refine((v) => v === '' || /^[+()\d\s.-]{7,20}$/.test(v), 'Enter a valid phone number, e.g. +1 555 123 4567'),
   email: z.string().trim().min(1, 'Your email is required').email('That email address doesn’t look right'),
@@ -125,7 +125,7 @@ export default function Contact() {
                 <Form {...form}>
                   <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-4 sm:space-y-5">
                     <div className="grid grid-cols-2 gap-3 sm:gap-5">
-                      <TextField name="firstName" label="First name" optional autoComplete="given-name" />
+                      <TextField name="firstName" label="First name" required autoComplete="given-name" />
                       <TextField name="lastName" label="Last name" optional autoComplete="family-name" />
                     </div>
                     <div className="grid gap-4 sm:grid-cols-2 sm:gap-5">
