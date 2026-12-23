@@ -251,7 +251,7 @@ function MomentumCard({ prices, yearly }) {
   const monthly = prices.month?.amount
   const saving = yearly && prices.year && monthly ? Math.round((1 - prices.year.amount / (monthly * 12)) * 100) : 0
   return (
-    <div className="reveal-r relative mx-auto w-full max-w-[560px]">
+    <div className="relative mx-auto w-full max-w-[560px] animate-in fade-in slide-in-from-bottom-2 duration-700">
       <div className="relative h-full overflow-hidden rounded-[26px] bg-ink p-5 text-white shadow-[0_40px_90px_-40px_rgba(25,26,34,.7)] sm:rounded-[32px] sm:p-7 md:p-9">
         <div aria-hidden className="pointer-events-none absolute -right-20 -top-20 size-64 rounded-full bg-rust/30 blur-3xl" />
         <div className="relative">
@@ -308,7 +308,8 @@ export function FoundationPricing({ more = true }) {
         <div className={cn('grid gap-8 [&>*]:min-w-0', momentum ? 'items-stretch lg:grid-cols-2 lg:gap-8' : 'items-center lg:grid-cols-[.9fr_1.1fr] lg:gap-14')}>
           {!momentum && <AriaFrame src="/aria/pricing.webp" alt="Aria at her desk with the AuthorsARC Foundation plan on her laptop" caption="Finally, one place to start without needing a PhD in marketing & tech." className="order-2 mx-auto w-full max-w-[260px] sm:max-w-[440px] lg:order-1" imgClass="aspect-[4/5]" />}
 
-          <div className={cn('reveal-r relative mx-auto w-full max-w-[560px]', !momentum && 'order-1 lg:order-2')}>
+          {/* No scroll-reveal class here: this card re-renders when Momentum's prices arrive, which would drop the added "in" class and leave it invisible. */}
+          <div className={cn('relative mx-auto w-full max-w-[560px] animate-in fade-in duration-700', !momentum && 'order-1 lg:order-2')}>
             <div aria-hidden className="absolute -inset-px rounded-[34px] bg-gradient-to-br from-rust/60 via-gold/50 to-rust/20 opacity-80 blur-[1px]" />
             <div className="relative h-full overflow-hidden rounded-[26px] bg-white p-5 shadow-[0_40px_90px_-40px_rgba(240,91,69,.55)] sm:rounded-[32px] sm:p-7 md:p-9">
               <div className="flex flex-wrap items-center justify-between gap-3">
