@@ -11,6 +11,7 @@ const BILLING = { trial: ['Free trial', 'amber'], active: ['Active', 'green'], c
 
 function Plan({ data, reload }) {
   const { billing, plan, upgradeUrl } = data
+  const momentum = data.tier === 'momentum'
   const trial = trialInfo(billing)
   const [label, tone] = BILLING[billing.status] ?? [billing.status, 'neutral']
   const [confirming, setConfirming] = useState(false)
@@ -33,7 +34,7 @@ function Plan({ data, reload }) {
           <div className="relative flex flex-wrap items-start justify-between gap-4">
             <div>
               <p className="text-xs font-semibold text-gold">Current plan</p>
-              <p className="mt-1 font-serif text-3xl">{plan ? `${plan.style}` : 'No plan yet'}</p>
+              <p className="mt-1 font-serif text-3xl">{plan ? `${momentum ? 'Momentum' : 'Foundation'} · ${plan.style}` : momentum ? 'Momentum' : 'No plan yet'}</p>
               {plan && <p className="mt-1 text-sm text-white/70">{plan.label} · billed {yearly ? 'yearly' : 'monthly'}</p>}
             </div>
             <Badge tone={tone} className="bg-white/95">{label}</Badge>
@@ -47,8 +48,11 @@ function Plan({ data, reload }) {
         </div>
         <div className="p-6 sm:p-7">
           <ul className="grid gap-2.5 text-sm sm:grid-cols-2">
-            {['Your author website', yearly ? 'Unlimited books' : 'Up to 3 books', 'Reader list & inbox', 'Custom domain'].map((f) => <li key={f} className="flex items-center gap-2"><Check className="size-4 text-emerald-600" />{f}</li>)}
+            {['Your author website', yearly ? 'Unlimited books' : 'Up to 3 books', 'Reader list & inbox', 'Custom domain', ...(momentum ? ['Email series & lead magnet', 'Sell ebooks & audiobooks'] : [])].map((f) => <li key={f} className="flex items-center gap-2"><Check className="size-4 text-emerald-600" />{f}</li>)}
           </ul>
+          {!momentum && billing.status !== 'cancelled' && (
+            <p className="mt-5 rounded-xl bg-gold/10 p-4 text-sm text-ink/80 ring-1 ring-gold/30"><b className="font-semibold text-ink">Want more?</b> Momentum adds an email series, a free lead magnet and selling your books from your site.{upgradeUrl ? ' Use Change plan below to upgrade.' : ''}</p>
+          )}
           {billing.status === 'cancelled' && <p className="mt-5 rounded-xl bg-red-50 p-4 text-sm text-red-800">Your subscription is cancelled and your website is offline. Choose a plan to bring it back.</p>}
           <div className="mt-6 flex flex-wrap gap-2 border-t border-sand pt-5">
             {plan && upgradeUrl && billing.status !== 'cancelled'

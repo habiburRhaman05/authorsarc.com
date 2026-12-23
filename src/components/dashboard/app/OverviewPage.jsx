@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { ArrowRight, BookOpen, Check, ChevronRight, ExternalLink, Inbox, Loader2, Mail, MessageSquare, MessageSquareQuote, Users } from 'lucide-react'
+import { ArrowRight, BookOpen, Check, ChevronRight, ExternalLink, Inbox, Loader2, Lock, Mail, MessageSquare, MessageSquareQuote, Users } from 'lucide-react'
 import { myConversations, myReviews } from '@/lib/api'
 import { trialInfo } from '@/lib/trial'
 import { cn } from '@/lib/utils'
@@ -20,7 +20,7 @@ function Stat({ icon: Icon, label, value, note, onClick, accent }) {
   )
 }
 
-function Checklist({ data, reviews, goTo }) {
+function Checklist({ data, reviews, goTo, momentum }) {
   const site = useSite()
   const v = site?.vals ?? {}
   const ready = site?.status === 'ready'
@@ -32,7 +32,7 @@ function Checklist({ data, reviews, goTo }) {
     [ready && Boolean(v['Meta Title'] && v['Meta Description']), 'Set your Google title and description', 'seo'],
     [ready && Object.keys(v).some((k) => k.startsWith('Social ') && v[k]), 'Add your social links', 'author:social'],
     [Boolean(data.domain?.name), 'Connect your own domain', 'website:domain'],
-  ]
+  ].filter(([, , to]) => momentum || (to !== 'reviews' && to !== 'seo')) // Reviews and SEO are Momentum features
   const done = items.filter(([ok]) => ok).length
   const pct = Math.round((done / items.length) * 100)
   return (
@@ -129,11 +129,15 @@ function TrialCard({ data, goTo }) {
 export default function OverviewPage({ data, fansTotal, goTo }) {
   const [reviews, setReviews] = useState(null)
   const [convos, setConvos] = useState(null)
+  const momentum = data.tier === 'momentum'
   useEffect(() => {
+    // Reviews and the inbox are Momentum features: a Foundation author's dashboard doesn't ask for them at all.
+    if (!momentum) return
     myReviews().then((d) => setReviews(d.reviews.length)).catch(() => setReviews(0))
     if (data.site.hasSubAccount) myConversations().then((d) => setConvos(d.conversations)).catch(() => setConvos([]))
     else setConvos([])
-  }, [data.site.hasSubAccount])
+  }, [data.site.hasSubAccount, momentum])
+  const locked = <Lock className="size-6 text-ink/30" />
   const unread = convos?.filter((c) => c.unread > 0).length
   const first = (data.profile.name || '').split(' ')[0]
   const limit = data.bookLimit ?? 3
@@ -145,14 +149,18 @@ export default function OverviewPage({ data, fansTotal, goTo }) {
       <PageHeader title={`${hello}${first ? `, ${first}` : ''}`} desc={data.site.ready ? 'Here’s what’s happening with your author website.' : 'Your website is being built. You can start adding books and reviews.'} />
       <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
         <Stat icon={Users} label="Fans" value={fansTotal} note="On your reader list" onClick={() => goTo('fans')} />
-        <Stat icon={Inbox} label="Unread messages" value={unread} note={convos ? `${convos.length} conversation${convos.length === 1 ? '' : 's'}` : ''} onClick={() => goTo('inbox')} accent={unread > 0} />
+        {momentum
+          ? <Stat icon={Inbox} label="Unread messages" value={unread} note={convos ? `${convos.length} conversation${convos.length === 1 ? '' : 's'}` : ''} onClick={() => goTo('inbox')} accent={unread > 0} />
+          : <Stat icon={Inbox} label="Inbox" value={locked} note="Momentum plan" onClick={() => goTo('inbox')} />}
         <Stat icon={BookOpen} label="Books" value={data.books.length} note={limit < 50 ? `${limit - data.books.length} of ${limit} slots free` : 'Unlimited on your plan'} onClick={() => goTo('books')} />
-        <Stat icon={MessageSquareQuote} label="Reviews" value={reviews} note="Shown on your site" onClick={() => goTo('reviews')} />
+        {momentum
+          ? <Stat icon={MessageSquareQuote} label="Reviews" value={reviews} note="Shown on your site" onClick={() => goTo('reviews')} />
+          : <Stat icon={MessageSquareQuote} label="Reviews" value={locked} note="Momentum plan" onClick={() => goTo('reviews')} />}
       </div>
       <div className="mt-6 grid grid-cols-1 items-start gap-6 xl:grid-cols-[minmax(0,1fr)_360px]">
         <div className="min-w-0 space-y-6">
-          <Checklist data={data} reviews={reviews} goTo={goTo} />
-          <RecentMessages list={convos} goTo={goTo} />
+          <Checklist data={data} reviews={reviews} goTo={goTo} momentum={momentum} />
+          {momentum && <RecentMessages list={convos} goTo={goTo} />}
         </div>
         <div className="space-y-4">
           <SiteCard data={data} goTo={goTo} />

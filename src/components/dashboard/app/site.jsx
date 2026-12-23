@@ -78,7 +78,7 @@ export const errorOf = (label, value) => FIELDS[label]?.validate?.(value ?? '') 
 const SiteCtx = createContext(null)
 export const useSite = () => useContext(SiteCtx)
 
-export function SiteProvider({ enabled, children }) {
+export function SiteProvider({ enabled, momentum = false, children }) {
   const [state, setState] = useState({ status: 'idle' })
   const [vals, setVals] = useState({})
   const [saving, setSaving] = useState(false)
@@ -138,8 +138,8 @@ export function SiteProvider({ enabled, children }) {
     } finally { setSaving(false) }
   }, [changed, vals])
 
-  const value = useMemo(() => ({ ...state, vals, changed, dirty, errors, saving, version, set, setMany, discard, save, reload: load }),
-    [state, vals, changed, dirty, errors, saving, version, set, setMany, discard, save, load])
+  const value = useMemo(() => ({ ...state, vals, changed, dirty, errors, saving, version, set, setMany, discard, save, reload: load, momentum }),
+    [state, vals, changed, dirty, errors, saving, version, set, setMany, discard, save, load, momentum])
   return <SiteCtx.Provider value={value}>{children}</SiteCtx.Provider>
 }
 
@@ -174,8 +174,8 @@ export function SiteField({ label, className }) {
 
   if (cfg.kind === 'image') {
     const { kind, shape, allowUrl, removable } = cfg.image
-    // A new logo also becomes the favicon while the favicon is empty or still the old logo.
-    const apply = label === 'Site Logo Url'
+    // A new logo also becomes the favicon while the favicon is empty or still the old logo (favicon = SEO, Momentum only).
+    const apply = label === 'Site Logo Url' && site.momentum
       ? (url) => site.setMany({ [label]: url, ...(!site.vals['Site Favicon Url'] || site.vals['Site Favicon Url'] === value ? { 'Site Favicon Url': url } : {}) })
       : (url) => site.set(label, url)
     return (

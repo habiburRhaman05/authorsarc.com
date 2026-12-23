@@ -26,6 +26,8 @@ async function req(path, { method = 'GET', body, auth = false, form } = {}) {
     if (auth && res.status === 401) clearAuth()
     // Plan cancelled or trial over: the server refuses everything but the plan screen. Tell the dashboard to show the lock.
     if (auth && res.status === 403 && data?.locked) window.dispatchEvent(new Event('authorsarc-locked'))
+    // A Momentum feature on a Foundation plan: the server refused it (402). The dashboard shows the upgrade screen.
+    if (auth && res.status === 402 && data?.code === 'premium_required') window.dispatchEvent(new CustomEvent('authorsarc-premium', { detail: data.feature }))
     const e = new Error(data?.error || `Request failed (${res.status})`)
     e.data = data
     e.status = res.status
@@ -81,6 +83,10 @@ export const markConversationRead = (id) => req(`/api/me/conversations/${encodeU
 export const joinNewsletter = (name, email) => req('/api/newsletter', { method: 'POST', body: { name, email } })
 export const sendContactMessage = (data) => req('/api/contact', { method: 'POST', body: data })
 export const cancelMySubscription = () => req('/api/me/cancel', { method: 'POST', auth: true })
+/** Re-reads the GHL plan now ("Already upgraded? Refresh"). Returns { tier, plan }. */
+export const refreshMyPlan = () => req('/api/me/plan/refresh', { method: 'POST', auth: true })
+/** A Momentum area. A Foundation author gets a 402 error with e.data.code === 'premium_required'. */
+export const myPremium = (feature) => req(`/api/me/premium/${encodeURIComponent(feature)}`, { auth: true })
 /** kind: cover | backCover | photo | logo. Returns { url }. */
 export function uploadImage(kind, file) {
   const fd = new FormData()

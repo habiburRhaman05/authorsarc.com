@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom'
-import { AlertTriangle, BookOpen, ChevronRight, ExternalLink, Globe, Inbox, LayoutDashboard, LifeBuoy, Loader2, LogOut, Menu, MessageSquareQuote, PanelLeftClose, PanelLeftOpen, Search, Settings2, UserRound, Users, X } from 'lucide-react'
+import { AlertTriangle, BookOpen, ChevronRight, ExternalLink, Globe, LayoutDashboard, LifeBuoy, Loader2, Lock, LogOut, Menu, PanelLeftClose, PanelLeftOpen, Settings2, UserRound, Users, X } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { LOGO } from '@/components/getstarted/Chrome'
 import Building from '@/pages/Building'
@@ -15,6 +15,7 @@ import SeoPage from '@/components/dashboard/app/SeoPage'
 import InboxPage from '@/components/dashboard/app/InboxPage'
 import FansPage from '@/components/dashboard/app/FansPage'
 import AccountPage from '@/components/dashboard/app/AccountPage'
+import PremiumPage, { PREMIUM } from '@/components/dashboard/app/PremiumPage'
 import { trialInfo } from '@/lib/trial'
 import { getSession, logout, myConversations, myFans, myOverview } from '@/lib/api'
 import { RequireRole, useAuth } from '@/lib/auth'
@@ -22,17 +23,21 @@ import { RequireRole, useAuth } from '@/lib/auth'
 // [group label, [[id, icon, label]]]
 const NAV = [
   ['', [['overview', LayoutDashboard, 'Overview']]],
-  ['Content', [['author', UserRound, 'Author profile'], ['books', BookOpen, 'Books'], ['reviews', MessageSquareQuote, 'Reviews']]],
-  ['Website', [['website', Globe, 'Website'], ['seo', Search, 'SEO & sharing']]],
-  ['Readers', [['inbox', Inbox, 'Inbox'], ['fans', Users, 'Fans']]],
+  ['Content', [['author', UserRound, 'Author profile'], ['books', BookOpen, 'Books']]],
+  ['Website', [['website', Globe, 'Website']]],
+  ['Readers', [['fans', Users, 'Fans']]],
+  // Momentum plan areas: locked for Foundation (the server refuses them too, see PremiumPage).
+  ['Momentum', PREMIUM.map((f) => [f.id, f.icon, f.label])],
   ['', [['account', Settings2, 'Account']]],
 ]
+const PREMIUM_IDS = new Set(PREMIUM.map((f) => f.id))
 const PAGES = NAV.flatMap(([, items]) => items)
 const ALIASES = { conversations: 'inbox' }
 
 function Sidebar({ cur, go, data, counts, onNavigate, onLogout }) {
   const name = data?.profile.name || 'Your website'
   const trial = data ? trialInfo(data.billing) : null
+  const momentum = data?.tier === 'momentum'
   return (
     <div className="flex h-full flex-col">
       <div className="flex h-16 shrink-0 items-center px-5">
@@ -65,6 +70,7 @@ function Sidebar({ cur, go, data, counts, onNavigate, onLogout }) {
                     className={cn('group flex w-full items-center gap-3 rounded-xl px-3 py-2 text-[14px] font-medium transition-colors', on ? 'bg-ink text-white' : 'text-ink/70 hover:bg-ink/[.04] hover:text-ink')}>
                     <Icon className={cn('size-[18px] shrink-0', on ? 'text-gold' : 'text-ink/45 group-hover:text-ink/70')} />
                     <span className="flex-1 text-left">{label}</span>
+                    {PREMIUM_IDS.has(id) && !momentum && <Lock aria-label="Momentum plan" className={cn('size-3.5 shrink-0', on ? 'text-gold' : 'text-ink/35')} />}
                     {badge > 0 && <span className={cn('min-w-5 rounded-full px-1.5 py-px text-center text-[11px] font-semibold tabular-nums', id === 'inbox' ? 'bg-primary text-white' : on ? 'bg-white/15 text-white' : 'bg-ink/[.06] text-ink/60')}>{badge > 999 ? '999+' : badge}</span>}
                   </button>
                 )
@@ -100,13 +106,13 @@ function PageSkeleton() {
 /** Unsaved site texts stay in memory when switching pages; the save bar follows the author. */
 function Pages({ cur, sub, setSub, data, load, go, auth, fansTotal, setFansTotal, setUnread }) {
   const p = { data, reload: load, goTo: go, sub, setSub }
+  // Momentum areas: the server is asked first; a Foundation author only ever gets the upgrade screen.
+  const real = { reviews: () => <ReviewsPage />, seo: () => <SeoPage {...p} />, inbox: () => <InboxPage onUnread={setUnread} /> }
+  if (PREMIUM_IDS.has(cur)) return <PremiumPage key={cur} id={cur} data={data} reload={load} render={real[cur]} />
   switch (cur) {
     case 'author': return <AuthorPage {...p} />
     case 'books': return <BooksPage {...p} />
-    case 'reviews': return <ReviewsPage />
     case 'website': return <WebsitePage {...p} />
-    case 'seo': return <SeoPage {...p} />
-    case 'inbox': return <InboxPage onUnread={setUnread} />
     case 'fans': return <FansPage onTotal={setFansTotal} />
     case 'account': return <AccountPage {...p} user={auth?.user} />
     default: return <OverviewPage data={data} fansTotal={fansTotal} goTo={go} />
@@ -153,12 +159,14 @@ function AuthorDashboard() {
   const load = useCallback(() => myOverview().then((d) => { setData(d); setError('') }).catch((e) => setError(e.message)), [])
   useEffect(() => { load() }, [load])
   useEffect(() => { window.addEventListener('authorsarc-locked', load); return () => window.removeEventListener('authorsarc-locked', load) }, [load])
+  // The server said "Momentum only" (e.g. the plan was downgraded): reload so the locks show.
+  useEffect(() => { window.addEventListener('authorsarc-premium', load); return () => window.removeEventListener('authorsarc-premium', load) }, [load])
   const locked = data?.locked === true
   const hasSite = Boolean(data && !locked && data.site.hasSubAccount)
   useEffect(() => {
     if (!data || locked) return
     myFans(1).then((d) => setFansTotal(d.total)).catch(() => setFansTotal(0))
-    if (hasSite) myConversations().then((d) => setUnread(d.conversations.filter((c) => c.unread > 0).length)).catch(() => {})
+    if (hasSite && data.tier === 'momentum') myConversations().then((d) => setUnread(d.conversations.filter((c) => c.unread > 0).length)).catch(() => {})
   }, [data?.locked, hasSite]) // eslint-disable-line react-hooks/exhaustive-deps
   // While the site is still building, refresh every 10s.
   useEffect(() => {
@@ -182,7 +190,7 @@ function AuthorDashboard() {
   if (locked) return <LockedDashboard data={data} onLogout={onLogout} onRefresh={load} />
   return (
     <ConfirmProvider>
-      <SiteProvider enabled={Boolean(hasSite && data.site.ready)}>
+      <SiteProvider enabled={Boolean(hasSite && data.site.ready)} momentum={data?.tier === 'momentum'}>
         <div className="min-h-screen bg-paper text-foreground">
           <aside className={cn('fixed inset-y-0 left-0 z-30 hidden w-[264px] border-r border-sand bg-[#FDFBF7] transition-transform duration-300 lg:block', collapsed && '-translate-x-full')}>
             <Sidebar cur={cur} go={go} data={data} counts={counts} onLogout={onLogout} />

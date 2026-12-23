@@ -118,6 +118,13 @@ function AuthorDrawer({ email, onClose }) {
                 <select value={interval} onChange={(e) => setInterval_(e.target.value)} className="h-9 rounded-full border border-sand px-3 text-sm"><option value="month">Monthly (up to 3 books)</option><option value="year">Yearly (unlimited books)</option></select>
                 <button type="button" disabled={busy === 'interval' || interval === a.planInterval} onClick={() => act('interval', () => ownerAccess(email, { interval }), 'Plan period saved')} className="h-9 rounded-full border border-sand px-4 text-xs font-semibold disabled:opacity-40">Save period</button>
               </div>
+              <div className="mt-3 flex flex-wrap items-center gap-2 text-sm">
+                <span className="text-muted-foreground">Plan level</span>
+                <span className={d.tier === 'momentum' ? 'rounded-full bg-gold/25 px-2.5 py-0.5 text-xs font-semibold text-[#8A6410]' : 'rounded-full bg-ink/[.06] px-2.5 py-0.5 text-xs font-semibold text-ink/70'}>{d.tier === 'momentum' ? 'Momentum' : 'Foundation'}</span>
+                {a.adminManaged
+                  ? <button type="button" disabled={busy === 'tier'} onClick={() => act('tier', () => ownerAccess(email, { tier: d.tier === 'momentum' ? 'foundation' : 'momentum' }), 'Plan level saved')} className="h-9 rounded-full border border-sand px-4 text-xs font-semibold disabled:opacity-40">{d.tier === 'momentum' ? 'Set to Foundation' : 'Set to Momentum'}</button>
+                  : <span className="text-xs text-muted-foreground">From their GHL plan. Turn on manual access to set it by hand.</span>}
+              </div>
               <div className="mt-3 flex flex-wrap gap-2">
                 <button type="button" disabled={busy === 'react'} onClick={() => act('react', () => ownerReactivate(email, interval, true), 'Author reactivated (managed by you)')} className="inline-flex h-9 items-center gap-1.5 rounded-full bg-primary px-4 text-xs font-semibold text-white disabled:opacity-50">{busy === 'react' && <Loader2 className="size-3.5 animate-spin" />}{d.access.locked ? 'Reactivate author' : 'Mark active (manual)'}</button>
                 <button type="button" disabled={busy === 'managed'} onClick={() => act('managed', () => ownerAccess(email, { adminManaged: !a.adminManaged }), a.adminManaged ? 'Handed back to GHL billing' : 'Manual access on')} className="h-9 rounded-full border border-sand px-4 text-xs font-semibold">{a.adminManaged ? 'Hand back to GHL billing' : 'Manual access on'}</button>
@@ -197,7 +204,7 @@ function Authors({ open, setOpen }) {
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead className="bg-paper text-left text-xs uppercase tracking-wider text-muted-foreground">
-              <tr><th className="px-4 py-3">Author</th><th className="px-4 py-3">Book</th><th className="px-4 py-3">Build</th><th className="px-4 py-3">Billing</th><th className="px-4 py-3">Access</th><th className="px-4 py-3">Login</th><th className="px-4 py-3">Signed up</th></tr>
+              <tr><th className="px-4 py-3">Author</th><th className="px-4 py-3">Book</th><th className="px-4 py-3">Build</th><th className="px-4 py-3">Billing</th><th className="px-4 py-3">Plan</th><th className="px-4 py-3">Access</th><th className="px-4 py-3">Login</th><th className="px-4 py-3">Signed up</th></tr>
             </thead>
             <tbody className="divide-y divide-sand">
               {d.authors.map((a) => (
@@ -206,6 +213,7 @@ function Authors({ open, setOpen }) {
                   <td className="max-w-[220px] truncate px-4 py-3">{a.title || '-'}</td>
                   <td className="px-4 py-3"><Badge value={a.status} /></td>
                   <td className="px-4 py-3"><Badge value={a.billingStatus} /></td>
+                  <td className="px-4 py-3 text-xs">{a.tier === 'momentum' ? <span className="rounded-full bg-gold/25 px-2 py-0.5 font-semibold text-[#8A6410]">Momentum</span> : <span className="text-muted-foreground">Foundation</span>}</td>
                   <td className="px-4 py-3 text-xs">{a.locked ? <span className="rounded-full bg-red-100 px-2 py-0.5 font-semibold text-red-700">Locked</span> : a.adminManaged ? <span className="rounded-full bg-violet-100 px-2 py-0.5 font-semibold text-violet-800">Manual</span> : <span className="text-muted-foreground">Auto</span>}</td>
                   <td className="px-4 py-3">{a.hasLogin ? <ShieldCheck className="size-4 text-emerald-600" /> : <span className="text-muted-foreground">-</span>}</td>
                   <td className="px-4 py-3 text-xs text-muted-foreground">{new Date(a.createdAt).toLocaleDateString()}</td>

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { ArrowUpRight, BookOpen, Check, Eye, Loader2, X } from 'lucide-react'
 import { GsFooter, GsHeader } from '@/components/getstarted/Chrome'
 import { AriaSays, Body, Eyebrow, Hl, Title } from '@/components/home/Brand'
@@ -9,6 +9,12 @@ import { fetchPlans, getAuth, getSession, myOverview } from '@/lib/api'
 import { styleOptions } from '@/data'
 
 const MONTHLY_BOOKS = 3
+const TIERS = {
+  foundation: { name: 'Foundation', blurb: 'Your author website, books and reader list.' },
+  momentum: { name: 'Momentum', blurb: 'Everything in Foundation, plus a welcome email series, a free lead magnet and selling your books from your site.' },
+}
+const MOMENTUM_EXTRAS = ['Welcome email series for new fans', 'Free lead magnet with one-time download links', 'Sell ebooks and audiobooks with your own Stripe']
+const tierOf = (p) => (p?.tier === 'momentum' ? 'momentum' : 'foundation')
 const styleMeta = (style) => styleOptions.find((s) => s.id === String(style).toLowerCase())
 
 function savings(plan) {
@@ -56,6 +62,7 @@ function Preview({ plan, interval, action, onClose }) {
             {plan.trialDays > 0 && <p className="mt-1 text-sm text-muted-foreground">{plan.trialDays}-day free trial, cancel any time</p>}
             <ul className="mt-4 grid gap-2 text-sm sm:grid-cols-2">
               <li className="flex gap-2"><BookOpen className="mt-0.5 size-4 shrink-0 text-primary" />{interval === 'year' ? 'Unlimited books' : `Up to ${MONTHLY_BOOKS} books`}</li>
+              {tierOf(plan) === 'momentum' && MOMENTUM_EXTRAS.map((f) => <li key={f} className="flex gap-2 font-medium"><Check className="mt-0.5 size-4 shrink-0 text-primary" />{f}</li>)}
               {plan.includes?.map((f) => <li key={f} className="flex gap-2"><Check className="mt-0.5 size-4 shrink-0 text-forest" />{f}</li>)}
             </ul>
           </div>
@@ -77,18 +84,23 @@ export default function ChoosePlan() {
   const [mine, setMine] = useState(null) // overview of a signed-in author: { plan, upgradeUrl, billing }
   const [error, setError] = useState('')
   const [interval, setInterval] = useState('month')
+  const [params] = useSearchParams()
+  const [tier, setTier] = useState(params.get('tier') === 'momentum' ? 'momentum' : 'foundation')
   const [preview, setPreview] = useState(null)
 
   useEffect(() => {
     fetchPlans(session?.email || auth?.user?.email).then((d) => setPlans(d.plans ?? d)).catch((e) => setError(e.message))
-    if (isAuthor) myOverview().then((d) => { setMine(d); if (d.plan?.interval) setInterval(d.plan.interval) }).catch(() => {})
+    if (isAuthor) myOverview().then((d) => { setMine(d); if (d.plan?.interval) setInterval(d.plan.interval); if (d.tier) setTier(d.tier) }).catch(() => {})
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   const current = mine?.plan
   const subscribed = Boolean(current) && mine?.billing?.status !== 'cancelled'
   const chosen = (session?.style || current?.style || '').toLowerCase()
-  const visible = (plans || []).filter((p) => p.prices.some((x) => x.interval === interval))
+  // Both tiers are listed only once Momentum is on sale; until then this page shows Foundation as before.
+  const tiers = [...new Set((plans || []).map(tierOf))]
+  const shownTier = tiers.includes(tier) ? tier : tiers[0] ?? 'foundation'
+  const visible = (plans || []).filter((p) => tierOf(p) === shownTier && p.prices.some((x) => x.interval === interval))
   const bestSaving = Math.max(0, ...(plans || []).map(savings))
 
   const actionFor = (p, price, big = false) => {
@@ -125,10 +137,22 @@ export default function ChoosePlan() {
           <div className="mx-auto mt-8 flex max-w-2xl flex-wrap items-center justify-between gap-4 rounded-[28px] border-2 border-black bg-white p-6 shadow-[8px_9px_14px_0_rgba(112,112,112,.55)]">
             <div>
               <p className="text-xs font-semibold uppercase tracking-wider text-primary">Current plan</p>
-              <p className="mt-1 font-serif text-2xl">{current.style} <span className="font-sans text-base font-semibold text-muted-foreground">· {current.label}</span></p>
+              <p className="mt-1 font-serif text-2xl">{TIERS[tierOf(current)].name} · {current.style} <span className="font-sans text-base font-semibold text-muted-foreground">· {current.label}</span></p>
               <p className="text-sm text-muted-foreground">{current.status === 'trialing' ? 'Free trial' : current.status === 'active' ? 'Active' : current.status}{' · '}{current.interval === 'year' ? 'Unlimited books' : `Up to ${MONTHLY_BOOKS} books`}</p>
             </div>
             <p className="max-w-xs text-xs text-muted-foreground">To switch plan or go yearly, use <b>Switch in billing</b>. Your website, books and fans stay as they are.</p>
+          </div>
+        )}
+
+        {tiers.length > 1 && (
+          <div role="tablist" aria-label="Plan" className="mx-auto mt-8 grid max-w-2xl grid-cols-2 gap-3">
+            {['foundation', 'momentum'].map((t) => (
+              <button key={t} type="button" role="tab" aria-selected={shownTier === t} onClick={() => setTier(t)}
+                className={cn('rounded-2xl border-2 bg-white p-4 text-left transition', shownTier === t ? 'border-rust ring-4 ring-rust/15' : 'border-black/15 hover:border-black/40')}>
+                <span className="block font-serif text-xl font-semibold text-ink">{TIERS[t].name}</span>
+                <span className="mt-1 block text-xs leading-snug text-muted-foreground sm:text-[13px]">{TIERS[t].blurb}</span>
+              </button>
+            ))}
           </div>
         )}
 
@@ -161,6 +185,7 @@ export default function ChoosePlan() {
                   {highlight && <span className="absolute left-3 top-3 rounded-full bg-primary px-3 py-1 text-xs font-semibold text-white shadow">{isCurrent ? 'Current plan' : 'Your chosen style'}</span>}
                 </button>
                 <div className="flex flex-1 flex-col p-6">
+                  {tiers.length > 1 && <p className="text-[11px] font-bold uppercase tracking-[1.5px] text-rust">{TIERS[tierOf(p)].name}</p>}
                   <div className="flex items-baseline justify-between gap-2">
                     <h2 className="font-serif text-[26px] font-semibold text-ink">{p.style}</h2>
                     {meta && <span className="text-xs text-muted-foreground">{meta.blurb}</span>}
@@ -171,6 +196,7 @@ export default function ChoosePlan() {
                   {p.description && <p className="mt-3 text-sm text-muted-foreground">{p.description}</p>}
                   <ul className="mt-4 flex-1 space-y-2 border-t border-sand pt-4 text-sm">
                     <li className="flex gap-2 font-semibold"><BookOpen className="mt-0.5 size-4 shrink-0 text-primary" />{interval === 'year' ? 'Unlimited books' : `Up to ${MONTHLY_BOOKS} books`}</li>
+                    {tierOf(p) === 'momentum' && MOMENTUM_EXTRAS.map((f) => <li key={f} className="flex gap-2 font-medium"><Check className="mt-0.5 size-4 shrink-0 text-primary" />{f}</li>)}
                     {(p.includes ?? []).slice(0, 5).map((f) => <li key={f} className="flex gap-2"><Check className="mt-0.5 size-4 shrink-0 text-forest" />{f}</li>)}
                     {extra > 0 && <li><button type="button" onClick={() => setPreview(p)} className="text-xs font-semibold text-primary hover:underline">+ {extra} more</button></li>}
                   </ul>
