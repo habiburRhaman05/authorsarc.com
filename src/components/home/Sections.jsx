@@ -1,7 +1,7 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Check, ChevronDown, ChevronLeft, ChevronRight, Mail, Plus, Sparkles, User } from 'lucide-react'
 import { cn } from '@/lib/utils'
-import { joinNewsletter } from '@/lib/api'
+import { fetchPlans, joinNewsletter } from '@/lib/api'
 import ReviewsMarquee from '../ReviewsMarquee'
 import { AriaFrame, Body, CtaButton, Eyebrow, GhostButton, Hl, Lead, TextLink, Title } from './Brand'
 
@@ -218,8 +218,70 @@ export function WarmReviews() {
 }
 
 // ---------- Pricing ----------
+/** Momentum's live prices from the plan list. null while Momentum is not on sale (the server leaves it out). */
+function useMomentumPrices() {
+  const [prices, setPrices] = useState(null)
+  useEffect(() => {
+    let live = true
+    fetchPlans().then((d) => {
+      const plan = (d.plans ?? d ?? []).find((p) => p.tier === 'momentum')
+      if (!live || !plan) return
+      const of = (i) => plan.prices.find((x) => x.interval === i)
+      setPrices({ month: of('month'), year: of('year'), trialDays: plan.trialDays })
+    }).catch(() => {})
+    return () => { live = false }
+  }, [])
+  return prices
+}
+
+const money = (amount) => `$${Number(amount).toFixed(2)}`
+
+/** Live now vs. still being built: the card says so, so nobody buys a promise. */
+const MOMENTUM_FEATURES = [
+  ['Reader reviews on your website', true],
+  ['SEO & sharing controls (Google and social previews)', true],
+  ['Reader inbox: reply to messages from your dashboard', true],
+  ['Welcome email series for new fans', false],
+  ['Free lead magnet with one-time download links', false],
+  ['Sell ebooks and audiobooks with your own Stripe', false],
+]
+
+function MomentumCard({ prices, yearly }) {
+  const price = yearly ? prices.year ?? prices.month : prices.month
+  const monthly = prices.month?.amount
+  const saving = yearly && prices.year && monthly ? Math.round((1 - prices.year.amount / (monthly * 12)) * 100) : 0
+  return (
+    <div className="reveal-r relative mx-auto w-full max-w-[560px]">
+      <div className="relative h-full overflow-hidden rounded-[26px] bg-ink p-5 text-white shadow-[0_40px_90px_-40px_rgba(25,26,34,.7)] sm:rounded-[32px] sm:p-7 md:p-9">
+        <div aria-hidden className="pointer-events-none absolute -right-20 -top-20 size-64 rounded-full bg-rust/30 blur-3xl" />
+        <div className="relative">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-gold/20 px-3 py-1 text-[11px] font-bold uppercase tracking-[1.5px] text-gold sm:text-[12px] sm:tracking-[1.8px]"><Sparkles className="size-3.5" />AuthorsARC Momentum</span>
+          <div className="mt-5 flex flex-wrap items-end gap-x-3 gap-y-1 sm:mt-7">
+            <span className="font-serif text-[52px] font-bold leading-none tracking-[-2px] sm:text-[64px] md:text-[76px]">{price ? money(price.amount) : ''}</span>
+            <span className="pb-2 text-[16px] font-semibold text-white/60">/ {yearly && prices.year ? 'year' : 'month'}</span>
+            {saving > 0 && <span className="mb-2 rounded-full bg-gold/25 px-3 py-1 text-[13px] font-bold text-gold">Save {saving}%</span>}
+          </div>
+          <p className="mt-2 text-[14px] text-white/60 sm:text-[15px]">{yearly && prices.year ? 'Billed yearly' : 'Billed monthly'} · No setup fee · Cancel anytime</p>
+          <CtaButton to="/get-started?tier=momentum" className="mt-5 w-full sm:mt-6 sm:!py-4 sm:text-[17px]">Start with Momentum →</CtaButton>
+          <div className="my-5 h-px bg-gradient-to-r from-transparent via-white/20 to-transparent sm:my-7" />
+          <p className="text-[13px] font-bold uppercase tracking-[2.5px] text-white/55">Everything in Foundation, plus</p>
+          <ul className="mt-3 space-y-2.5 sm:mt-4 sm:space-y-3">
+            {MOMENTUM_FEATURES.map(([item, live]) => (
+              <li key={item} className="flex items-start gap-3 text-[15px] leading-snug sm:text-[16px] md:text-[17px]">
+                <span className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-gold/20 text-gold"><Check className="size-3" strokeWidth={3.5} /></span>
+                <span>{item}{!live && <span className="ml-2 inline-block rounded-full border border-white/25 px-2 py-px align-middle text-[11px] font-semibold text-white/70">Rolling out soon</span>}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </div>
+  )
+}
+
 export function FoundationPricing({ more = true }) {
   const [yearly, setYearly] = useState(false)
+  const momentum = useMomentumPrices()
   const included = ['Professional author website', 'Website hosting and SSL', 'Choice of professionally designed author styles', 'Pages for you and your books', 'Reader signup form', 'Built-in reader and contact list', 'AuthorsARC account and dashboard']
   const addOns = ['Custom domain', 'Email campaigns', 'Additional books', 'Publishing help', 'Marketing support', 'More AuthorsARC tools as they become available']
   const seg = (on) => cn('flex-1 rounded-full px-4 py-2 text-[14px] font-semibold transition', on ? 'bg-ink text-white shadow-sm' : 'text-ink/60 hover:text-ink')
@@ -235,18 +297,28 @@ export function FoundationPricing({ more = true }) {
           </div>
         )}
 
-        <div className="grid items-center gap-8 lg:grid-cols-[.9fr_1.1fr] lg:gap-14 [&>*]:min-w-0">
-          <AriaFrame src="/aria/pricing.webp" alt="Aria at her desk with the AuthorsARC Foundation plan on her laptop" caption="Finally, one place to start without needing a PhD in marketing & tech." className="order-2 mx-auto w-full max-w-[260px] sm:max-w-[440px] lg:order-1" imgClass="aspect-[4/5]" />
+        {momentum && (
+          <div className="mb-8 flex justify-center sm:mb-10">
+            <div role="tablist" aria-label="Billing period" className="flex w-[240px] rounded-full bg-[#F2EADD] p-1">
+              <button type="button" role="tab" aria-selected={!yearly} onClick={() => setYearly(false)} className={seg(!yearly)}>Monthly</button>
+              <button type="button" role="tab" aria-selected={yearly} onClick={() => setYearly(true)} className={seg(yearly)}>Yearly</button>
+            </div>
+          </div>
+        )}
+        <div className={cn('grid gap-8 [&>*]:min-w-0', momentum ? 'items-stretch lg:grid-cols-2 lg:gap-8' : 'items-center lg:grid-cols-[.9fr_1.1fr] lg:gap-14')}>
+          {!momentum && <AriaFrame src="/aria/pricing.webp" alt="Aria at her desk with the AuthorsARC Foundation plan on her laptop" caption="Finally, one place to start without needing a PhD in marketing & tech." className="order-2 mx-auto w-full max-w-[260px] sm:max-w-[440px] lg:order-1" imgClass="aspect-[4/5]" />}
 
-          <div className="reveal-r relative order-1 mx-auto w-full max-w-[560px] lg:order-2">
+          <div className={cn('reveal-r relative mx-auto w-full max-w-[560px]', !momentum && 'order-1 lg:order-2')}>
             <div aria-hidden className="absolute -inset-px rounded-[34px] bg-gradient-to-br from-rust/60 via-gold/50 to-rust/20 opacity-80 blur-[1px]" />
-            <div className="relative overflow-hidden rounded-[26px] bg-white p-5 shadow-[0_40px_90px_-40px_rgba(240,91,69,.55)] sm:rounded-[32px] sm:p-7 md:p-9">
+            <div className="relative h-full overflow-hidden rounded-[26px] bg-white p-5 shadow-[0_40px_90px_-40px_rgba(240,91,69,.55)] sm:rounded-[32px] sm:p-7 md:p-9">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-rust/10 px-3 py-1 text-[11px] font-bold uppercase tracking-[1.5px] text-rust sm:text-[12px] sm:tracking-[1.8px]"><Sparkles className="size-3.5" />AuthorsARC Foundation</span>
-                <div role="tablist" aria-label="Billing period" className="flex w-full rounded-full bg-[#F2EADD] p-1 sm:w-[210px]">
-                  <button type="button" role="tab" aria-selected={!yearly} onClick={() => setYearly(false)} className={seg(!yearly)}>Monthly</button>
-                  <button type="button" role="tab" aria-selected={yearly} onClick={() => setYearly(true)} className={seg(yearly)}>Yearly</button>
-                </div>
+                {!momentum && (
+                  <div role="tablist" aria-label="Billing period" className="flex w-full rounded-full bg-[#F2EADD] p-1 sm:w-[210px]">
+                    <button type="button" role="tab" aria-selected={!yearly} onClick={() => setYearly(false)} className={seg(!yearly)}>Monthly</button>
+                    <button type="button" role="tab" aria-selected={yearly} onClick={() => setYearly(true)} className={seg(yearly)}>Yearly</button>
+                  </div>
+                )}
               </div>
 
               <div className="mt-5 flex flex-wrap items-end gap-x-3 gap-y-1 sm:mt-7">
@@ -270,6 +342,7 @@ export function FoundationPricing({ more = true }) {
               <p className="mt-5 text-center font-serif text-[14px] italic text-[#6D7078] sm:mt-6 sm:text-[15px]">Everything you need to start building your author presence.</p>
             </div>
           </div>
+          {momentum && <MomentumCard prices={momentum} yearly={yearly} />}
         </div>
 
         <div className="mt-12 grid items-center gap-8 border-t border-black/10 pt-10 md:mt-20 md:grid-cols-[1.1fr_.9fr] md:gap-14 md:pt-16">

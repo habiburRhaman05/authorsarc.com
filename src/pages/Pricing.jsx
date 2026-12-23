@@ -30,7 +30,7 @@ export default function Pricing() {
           </a>
           <GhostButton to="/get-started">Build My Author Site</GhostButton>
         </div>
-        <p className="mt-4 text-[14px] text-[#6D7078]">$9.97 / month · No setup fee · Cancel anytime</p>
+        <p className="mt-4 text-[14px] text-[#6D7078]">From $9.97 / month · No setup fee · Cancel anytime</p>
       </PageHero>
 
       <FoundationPricing more={false} />

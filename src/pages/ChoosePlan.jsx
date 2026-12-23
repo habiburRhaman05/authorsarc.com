@@ -85,7 +85,7 @@ export default function ChoosePlan() {
   const [error, setError] = useState('')
   const [interval, setInterval] = useState('month')
   const [params] = useSearchParams()
-  const [tier, setTier] = useState(params.get('tier') === 'momentum' ? 'momentum' : 'foundation')
+  const [tier, setTier] = useState(params.get('tier') === 'momentum' || session?.tier === 'momentum' ? 'momentum' : 'foundation')
   const [preview, setPreview] = useState(null)
 
   useEffect(() => {

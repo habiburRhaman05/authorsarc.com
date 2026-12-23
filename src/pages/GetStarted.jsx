@@ -197,9 +197,11 @@ export default function GetStarted() {
       const send = { ...data }
       hiddenFields(data.mode).forEach((k) => delete send[k])
       const res = await submitGetStarted(send)
-      setSession({ email: res.email, token: res.token, style: res.style })
+      // Came from "Start with Momentum": the plan page opens on Momentum.
+      const tier = params.get('tier') === 'momentum' ? 'momentum' : undefined
+      setSession({ email: res.email, token: res.token, style: res.style, ...(tier ? { tier } : {}) })
       localStorage.removeItem(DRAFT_KEY)
-      window.location.assign('/choose-plan')
+      window.location.assign(tier ? '/choose-plan?tier=momentum' : '/choose-plan')
     } catch (e) {
       const issues = e.data?.issues
       if (Array.isArray(issues) && issues.length) {
