@@ -13,6 +13,7 @@ import ReviewsPage from '@/components/dashboard/app/ReviewsPage'
 import WebsitePage from '@/components/dashboard/app/WebsitePage'
 import SeoPage from '@/components/dashboard/app/SeoPage'
 import InboxPage from '@/components/dashboard/app/InboxPage'
+import EmailsPage from '@/components/dashboard/app/EmailsPage'
 import FansPage from '@/components/dashboard/app/FansPage'
 import AccountPage from '@/components/dashboard/app/AccountPage'
 import PremiumPage, { PREMIUM } from '@/components/dashboard/app/PremiumPage'
@@ -107,7 +108,7 @@ function PageSkeleton() {
 function Pages({ cur, sub, setSub, data, load, go, auth, fansTotal, setFansTotal, setUnread }) {
   const p = { data, reload: load, goTo: go, sub, setSub }
   // Momentum areas: the server is asked first; a Foundation author only ever gets the upgrade screen.
-  const real = { reviews: () => <ReviewsPage />, seo: () => <SeoPage {...p} />, inbox: () => <InboxPage onUnread={setUnread} /> }
+  const real = { reviews: () => <ReviewsPage />, seo: () => <SeoPage {...p} />, inbox: () => <InboxPage onUnread={setUnread} />, emails: () => <EmailsPage /> }
   if (PREMIUM_IDS.has(cur)) return <PremiumPage key={cur} id={cur} data={data} reload={load} render={real[cur]} />
   switch (cur) {
     case 'author': return <AuthorPage {...p} />

@@ -28,7 +28,7 @@ export const PREMIUM = [
   {
     id: 'emails', icon: Mail, label: 'Emails',
     title: 'Email your readers', desc: 'A welcome series that turns new fans into readers.',
-    benefits: ['An 11-email welcome series sent to every new fan for you', 'Write and change each email in a simple editor', '2,000 emails a month included'],
+    benefits: ['An 11-email welcome series sent to every new fan for you', 'Write and change each email in a simple editor', 'Sent from your own account, so replies come straight to you'],
   },
   {
     id: 'lead-magnet', icon: Gift, label: 'Lead magnet',
