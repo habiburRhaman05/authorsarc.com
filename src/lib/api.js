@@ -104,6 +104,33 @@ export const saveMyEmail = (key, email) => req(`/api/me/emails/${key}`, { method
 export const resetMyEmail = (key) => req(`/api/me/emails/${key}/reset`, { method: 'POST', auth: true, body: {} })
 export const testMyEmail = (key, email) => req(`/api/me/emails/${key}/test`, { method: 'POST', auth: true, body: email || {} })
 export const setMySeries = (seriesEnabled) => req('/api/me/emails/settings', { method: 'PUT', auth: true, body: { seriesEnabled } })
+export const myLeadMagnet = () => req('/api/me/lead-magnet', { auth: true })
+export const saveMyLeadMagnet = (lm) => req('/api/me/lead-magnet', { method: 'PUT', auth: true, body: lm })
+export const sendFreeBook = (contactId) => req(`/api/me/fans/${encodeURIComponent(contactId)}/free-book`, { method: 'POST', auth: true, body: {} })
+/** The free book file, with upload progress (0–1). */
+export function uploadLeadMagnetFile(file, onProgress) {
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest()
+    xhr.open('POST', `${BASE}/api/me/lead-magnet/file`)
+    const token = getAuth()?.token
+    if (token) xhr.setRequestHeader('authorization', `Bearer ${token}`)
+    xhr.upload.onprogress = (e) => { if (e.lengthComputable) onProgress?.(e.loaded / e.total) }
+    xhr.onload = () => {
+      let data = null
+      try { data = JSON.parse(xhr.responseText) } catch { /* no body */ }
+      if (xhr.status >= 200 && xhr.status < 300) return resolve(data)
+      if (xhr.status === 401) clearAuth()
+      if (xhr.status === 402 && data?.code === 'premium_required') window.dispatchEvent(new CustomEvent('authorsarc-premium', { detail: data.feature }))
+      const e = new Error(data?.error || (xhr.status === 413 ? 'That file is too large (50 MB at most).' : `Upload failed (${xhr.status})`))
+      e.status = xhr.status
+      reject(e)
+    }
+    xhr.onerror = () => reject(new Error('The upload was interrupted. Check your connection and try again.'))
+    const fd = new FormData()
+    fd.append('file', file, file.name)
+    xhr.send(fd)
+  })
+}
 export const myReviews = () => req('/api/me/reviews', { auth: true })
 export const addReview = (review) => req('/api/me/reviews', { method: 'POST', auth: true, body: review })
 export const editReview = (id, review) => req(`/api/me/reviews/${id}`, { method: 'PUT', auth: true, body: review })

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { toast } from 'sonner'
-import { ChevronLeft, ChevronRight, Download, Search, Users } from 'lucide-react'
-import { myFans } from '@/lib/api'
+import { ChevronLeft, ChevronRight, Download, Gift, Search, Users } from 'lucide-react'
+import { myFans, sendFreeBook } from '@/lib/api'
 import { Avatar, Badge, Btn, Card, EmptyState, ErrorNote, PageHeader, Skeleton, ago } from './ui'
 
 const PER = 25
@@ -12,7 +12,26 @@ function sourceOf(f) {
 }
 const csvCell = (s) => `"${String(s ?? '').replace(/"/g, '""')}"`
 
-export default function FansPage({ onTotal }) {
+function FreeBook({ fan }) {
+  const [busy, setBusy] = useState(false)
+  const send = async () => {
+    setBusy(true)
+    try {
+      const res = await sendFreeBook(fan.id)
+      toast.success('Free book sent', { description: `A new download link and code went to ${res.sentTo}.` })
+    } catch (e) {
+      toast.error('Could not send the free book', { description: e.message })
+    } finally { setBusy(false) }
+  }
+  return (
+    <div className="flex items-center justify-end gap-2">
+      {fan.downloads > 0 && <Badge tone="green">{fan.downloads}× downloaded</Badge>}
+      <Btn size="sm" variant="ghost" icon={Gift} loading={busy} disabled={!fan.email} onClick={send} title="Email this fan a new download link and code">Send</Btn>
+    </div>
+  )
+}
+
+export default function FansPage({ onTotal, momentum = false }) {
   const [q, setQ] = useState('')
   const [page, setPage] = useState(1)
   const [data, setData] = useState(null)
@@ -76,7 +95,7 @@ export default function FansPage({ onTotal }) {
           {data && data.fans.length > 0 && (
             <div className={loading ? 'opacity-60 transition-opacity' : 'transition-opacity'}>
               <table className="hidden w-full text-sm md:table">
-                <thead><tr className="border-b border-sand text-left text-xs font-semibold text-muted-foreground"><th className="px-5 py-3 font-semibold">Reader</th><th className="px-5 py-3 font-semibold">Source</th><th className="px-5 py-3 font-semibold">Joined</th><th className="px-5 py-3 font-semibold">Tags</th></tr></thead>
+                <thead><tr className="border-b border-sand text-left text-xs font-semibold text-muted-foreground"><th className="px-5 py-3 font-semibold">Reader</th><th className="px-5 py-3 font-semibold">Source</th><th className="px-5 py-3 font-semibold">Joined</th><th className="px-5 py-3 font-semibold">Tags</th>{momentum && <th className="px-5 py-3 text-right font-semibold">Free book</th>}</tr></thead>
                 <tbody className="divide-y divide-sand/70">
                   {data.fans.map((f) => {
                     const [src, tone] = sourceOf(f)
@@ -86,6 +105,7 @@ export default function FansPage({ onTotal }) {
                         <td className="px-5 py-3.5"><Badge tone={tone}>{src}</Badge></td>
                         <td className="px-5 py-3.5 text-muted-foreground" title={f.dateAdded ? new Date(f.dateAdded).toLocaleString() : ''}>{ago(f.dateAdded) || '—'}</td>
                         <td className="px-5 py-3.5"><div className="flex flex-wrap gap-1">{f.tags.filter((t) => !['fan-club', 'contact-form', 'website-form'].includes(t)).slice(0, 3).map((t) => <Badge key={t}>{t}</Badge>)}</div></td>
+                        {momentum && <td className="px-5 py-3.5"><FreeBook fan={f} /></td>}
                       </tr>
                     )
                   })}
@@ -98,7 +118,7 @@ export default function FansPage({ onTotal }) {
                     <li key={f.id} className="flex items-center gap-3 px-4 py-3.5">
                       <Avatar name={f.name || f.email} />
                       <div className="min-w-0 flex-1"><p className="truncate text-sm font-semibold">{f.name || '—'}</p><p className="truncate text-xs text-muted-foreground">{f.email}</p></div>
-                      <div className="flex flex-col items-end gap-1"><Badge tone={tone}>{src}</Badge><span className="text-[11px] text-muted-foreground">{ago(f.dateAdded)}</span></div>
+                      <div className="flex flex-col items-end gap-1"><Badge tone={tone}>{src}</Badge><span className="text-[11px] text-muted-foreground">{ago(f.dateAdded)}</span>{momentum && f.downloads > 0 && <span className="text-[11px] font-semibold text-emerald-700">{f.downloads}× downloaded</span>}</div>
                     </li>
                   )
                 })}
