@@ -8,8 +8,9 @@ const nextConfig = {
       { source: '/testimonials', destination: '/reviews', permanent: true },
       { source: '/edit-site', destination: '/dashboard?tab=website', permanent: false },
       { source: '/admin', destination: '/admin/dashboard', permanent: false },
-      { source: '/admin/plans', destination: '/admin/dashboard/plans', permanent: false },
-      { source: '/owner', has: [{ type: 'query', key: 'tab', value: '(?<tab>authors|plans)' }], destination: '/admin/dashboard/:tab', permanent: false },
+      { source: '/admin/plans', destination: '/admin/dashboard/content/pricing', permanent: false },
+      { source: '/owner', has: [{ type: 'query', key: 'tab', value: 'authors' }], destination: '/admin/dashboard/authors', permanent: false },
+      { source: '/owner', has: [{ type: 'query', key: 'tab', value: 'plans' }], destination: '/admin/dashboard/content/pricing', permanent: false },
       { source: '/owner', destination: '/admin/dashboard', permanent: false },
     ]
   },
