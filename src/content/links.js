@@ -1,0 +1,12 @@
+/* Where a link can lead without typing an address (see features/admin/content/LinkField.jsx). */
+
+export const LINK_TARGETS = {
+  Pages: [['Home', '/'], ['How It Works', '/how-it-works'], ['Our Story', '/our-story'], ['Pricing', '/pricing'], ['Reviews', '/reviews'], ['Contact', '/contact'], ['Privacy Policy', '/privacy-policy'], ['Sign-up', '/get-started'], ['Log in', '/login']],
+  'Parts of the home page': [['Website styles', '/#styles-slider'], ['Questions and answers', '/#faq']],
+  Other: [['An email to your contact address', 'mailto:']],
+}
+
+/** What an address is called in the admin area. */
+export const linkName = (address) => Object.values(LINK_TARGETS).flat().find(([, to]) => to === address)?.[0] ?? address.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '')
+/** "#" alone: the link is there, but leads nowhere yet. */
+export const leadsNowhere = (address) => address === '#' || address === ''

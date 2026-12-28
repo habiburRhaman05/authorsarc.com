@@ -1,9 +1,11 @@
+'use client'
+
 import * as React from 'react'
 import { Slot } from '@radix-ui/react-slot'
 import { Controller, FormProvider, useFormContext, useFormState } from 'react-hook-form'
 import { AlertCircle } from 'lucide-react'
 import { cn } from '@/lib/utils'
-import { Label } from '@/components/ui/label'
+import { Label } from './label'
 
 const Form = FormProvider
 

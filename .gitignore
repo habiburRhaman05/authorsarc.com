@@ -15,3 +15,5 @@ npm-debug.log*
 *.log
 .DS_Store
 Thumbs.db
+.next/
+next-env.d.ts

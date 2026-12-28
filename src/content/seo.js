@@ -1,0 +1,30 @@
+import { image, long, text } from './fields'
+
+const DESCRIPTION = 'You wrote the book. We help with what comes next. A professional author website, then the tools to publish, market and sell - without becoming a tech expert.'
+
+const page = (title, path, name, description = '') => ({
+  title, path, preview: 'google',
+  fields: {
+    title: text('Title', name, { required: true, recommended: path === '/' ? 60 : 48, hint: path === '/' ? undefined : '“· AuthorsARC” is added at the end.' }),
+    description: long('Description', description, { rows: 3, recommended: 160, hint: description ? undefined : 'Left empty, the home page description is used.' }),
+  },
+})
+
+export const SEO = {
+  title: 'Search & sharing',
+  desc: 'How your pages look in Google and when someone shares a link.',
+  path: '/',
+  sections: {
+    home: page('Home page', '/', 'AuthorsARC - You wrote the book. We help with what comes next.', DESCRIPTION),
+    pricing: page('Pricing', '/pricing', 'Pricing', 'Plans and pricing for your AuthorsARC author website.'),
+    howItWorks: page('How It Works', '/how-it-works', 'How It Works'),
+    ourStory: page('Our Story', '/our-story', 'Our Story'),
+    reviews: page('Reviews', '/reviews', 'Reviews', 'Real authors talking about their books and what changed once they had a home online.'),
+    contact: page('Contact', '/contact', 'Contact'),
+    privacy: page('Privacy Policy', '/privacy-policy', 'Privacy Policy'),
+    share: {
+      title: 'Picture for shared links',
+      fields: { image: image('Picture', { src: '', alt: '' }, { hint: 'Shown when a link to your website is shared on Facebook, X or in a message. Best size: 1200 × 630.' }) },
+    },
+  },
+}

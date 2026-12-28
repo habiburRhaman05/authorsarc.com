@@ -1,60 +1,60 @@
-# AuthorsARC landing page (React + Vite + Tailwind)
+# AuthorsARC website (Next.js + Tailwind)
 
-Pixel-for-pixel port of `code.html`. Same markup, same classes, same CSS.
+The AuthorsARC marketing site, sign-up flow, author dashboard and owner panel. Next.js 16 (App Router), React 19, Tailwind 3.
 
 ```bash
 npm install
-npm run dev      # http://localhost:5173
-npm run build    # outputs /dist
-npm run preview  # serve the production build
+npm run dev      # http://localhost:3000
+npm run build    # production build (.next/, standalone server in .next/standalone)
+npm run start    # serve the production build
 ```
+
+Set the API address in `.env.local` (local) or `.env.production` (server):
+
+```
+NEXT_PUBLIC_API_URL=https://your-api-host
+```
+
+It is built into the pages at build time, so rebuild after changing it.
 
 ## Structure
 
 ```
-public/
-  hero.mp4              hero background video
-  books/*.jpg           hero corner book covers
-  fonts/                put licensed ITC Clearface Std web fonts here (see README.txt)
+app/                    routes only; (marketing), (auth) and (onboarding) group files without changing addresses
+  dashboard/            the author dashboard
+  admin/dashboard/      the admin area (overview, authors, pages and content, media, trash, activity, team, account)
+  preview/              opens and leaves the preview of unpublished content; refreshes the site after publishing
 src/
-  index.css             all custom CSS (copied verbatim) + Tailwind layers
-  data.js               templates, FAQ, reviews, dashboard sample data
-  App.jsx               page + global effects (scroll progress, reveal, counters, spotlight, magnetic buttons)
-  components/           one file per section
-    Templates.jsx       3D coverflow of the live AuthorsARC templates (iframes)
-    DashboardApp.jsx    interactive author dashboard (7 tabs)
+  content/              what can be edited in the admin area: fields and built-in texts per page, and how pages read them
+  features/             one folder per area: marketing, auth, onboarding, dashboard, admin
+    <area>/api.js       its backend calls
+    <area>/pages, components, lib
+  components/
+    dashboard/          shell and form kit shared by the author dashboard and the admin area
+    layout/, brand/     site header, footer, buttons
+    ui/                 basic form controls
+  lib/                  http.js (backend calls), session.js (stored login), router.jsx, utils.js
+  data/, styles/        site content, global CSS
+public/                 images, video, fonts (served from /)
+next.config.mjs         redirects from old addresses and cache headers
 ```
+
+## Editable content
+
+The texts, pictures, menu, footer and SEO of the public pages are edited under `/admin/dashboard/content/*`.
+The definitions listed in `src/content/pages.js` describe the fields and hold the built-in texts. The backend stores only what differs
+from them, so changing a built-in text here still reaches the site wherever nobody edited it. Without a backend the site
+shows the last known content or the built-in texts. To make another text editable, add a field there and use it in the
+section, which gets its texts as `c`.
+
+Pages with `layout: true` are made of sections whose order is editable (`src/content/page.js`): own sections of the page, copies of
+them, and ready-made ones. A ready-made section has its fields in `src/content/blocks.js` and its look in
+`src/features/marketing/components/Blocks.jsx`, under the same name. Pages the team makes itself (`page-1a2b3c4d`, `src/content/ownPage.js`)
+are shown by `app/(marketing)/[slug]`; when you add a route at the top level, add its address to the reserved ones in the backend
+(`modules/content/pages.service.ts`).
 
 ## Notes
 
 - **ITC Clearface Std** is a licensed font. Add `ClearfaceStd-Regular.woff2` and `ClearfaceStd-Bold.woff2`
   to `public/fonts/`; until then Fraunces is used as the fallback.
-- Template windows load the live pages from `authorsarc.com` in iframes.
-
-## Deploy to Vercel
-
-The project is ready for Vercel. Routing, caching and the build are configured in `vercel.json`.
-
-**Option A: import the Git repo (recommended)**
-1. Push the repo to GitHub, GitLab or Bitbucket.
-2. In Vercel, click **Add New → Project** and import the repo.
-3. Leave the settings as they are and click **Deploy**.
-   - The root `vercel.json` builds the `authorsarc-react` folder automatically.
-   - Alternatively, set **Root Directory** to `authorsarc-react`; the `vercel.json` inside that folder is then used.
-
-**Option B: Vercel CLI**
-```bash
-cd authorsarc-react
-npx vercel        # preview deploy
-npx vercel --prod # production deploy
-```
-
-What the config does:
-- **Client-side routes** (`/pricing`, `/how-it-works`, `/our-story`, `/contact`, `/get-started`) are served by `index.html`, so refreshing or sharing a deep link works.
-- **Real files** (JS, CSS, images, video) are always served first; only URLs with no matching file fall back to `index.html`.
-- **Hashed build assets** in `/assets` are cached for a year. Book covers, fonts and the hero video are cached for a week.
-- **Node 18.18+** is required (`engines` in `package.json`, `.nvmrc` = 20).
-
-Before going live, connect the two forms to real endpoints. Both currently simulate sending:
-- `src/pages/GetStarted.jsx`: `onSubmit` (look for `TODO`)
-- `src/pages/Contact.jsx`: `onSubmit` (look for `TODO`)
+- Node 20.9 or newer is required.

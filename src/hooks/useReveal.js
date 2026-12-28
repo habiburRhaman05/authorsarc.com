@@ -1,3 +1,5 @@
+'use client'
+
 import { useEffect } from 'react'
 
 // Adds the `in` class to .reveal elements as they scroll into view (same effect as the landing page).
