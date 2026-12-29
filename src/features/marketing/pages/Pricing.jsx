@@ -25,7 +25,7 @@ function Hero({ c, parts }) {
         </a>}
         <GhostButton to="/get-started">{contact.cta}</GhostButton>
       </div>
-      <DemoLink className="mt-2" />
+      <DemoLink quiet className="mt-2" />
       <p className="mt-2 text-[14px] text-[#6D7078]">{promise}</p>
     </PageHero>
   )

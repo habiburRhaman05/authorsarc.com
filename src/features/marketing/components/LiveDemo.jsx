@@ -59,7 +59,7 @@ export function LiveDemo({ c }) {
       <div className="mx-auto max-w-6xl">
         <div className="reveal mx-auto max-w-5xl text-center">
           <Eyebrow>{c.eyebrow}</Eyebrow>
-          <h2 className="mt-2 font-serif text-[29px] font-semibold leading-[1.12] text-ink sm:text-[38px] md:text-[40px] lg:text-[54px]">
+          <h2 className="mt-2 font-serif text-[26px] min-[360px]:text-[29px] font-semibold leading-[1.12] text-ink sm:text-[38px] md:text-[40px] lg:text-[54px]">
             <Rich mark="italic text-rust" short="whitespace-nowrap">{c.heading}</Rich>
           </h2>
           <p className="mx-auto mt-4 max-w-[40rem] text-[16px] leading-[1.6] text-[#4E5058] sm:text-[18px] md:mt-5 md:text-[20px]">

@@ -2,7 +2,7 @@
 
 import { ArrowDown, Plus, ArrowRight } from 'lucide-react'
 import { StyleBrowser } from '@/features/marketing/components/Templates'
-import { AriaFrame, AriaNote, Body, CtaButton, DemoLink, Eyebrow, PageHero, Title } from '@/components/brand/Brand'
+import { AriaFrame, AriaNote, Body, CtaButton, DemoLink, Eyebrow, PageHero, TextLink, Title } from '@/components/brand/Brand'
 import { MarketingPage } from '@/features/marketing/components/PageParts'
 import { AriaFaq, ClosingCta, NobodyTellsYou } from '@/features/marketing/components/Sections'
 import { useOffers } from '@/content/ContentProvider'
@@ -20,7 +20,7 @@ function Hero({ c, parts }) {
         <CtaButton />
         {c.second && chapters && <a href="#journey" className="group inline-flex items-center gap-3 rounded-full border border-ink/20 bg-white py-2 pl-6 pr-2 font-serif text-[16px] font-semibold text-ink transition hover:-translate-y-0.5">{c.second}<span className="grid size-9 place-items-center rounded-full bg-ink text-white transition group-hover:translate-y-0.5"><ArrowDown className="size-4" strokeWidth={2.5} /></span></a>}
       </div>
-      <DemoLink className="mt-2" />
+      <DemoLink quiet className="mt-2" />
       {chapters && <ol className="mx-auto mt-7 flex max-w-3xl flex-wrap items-center justify-center gap-1.5 sm:mt-10 sm:gap-2">
         {chapters.map(({ label }, i) => (
           <li key={i} className="flex items-center gap-2">
@@ -105,6 +105,7 @@ const Grow = ({ c }) => (
         <div className="mt-5 flex flex-col items-center gap-4 sm:flex-row sm:items-center">
           <CtaButton />
           <DemoLink />
+          <TextLink to="/6x9temp">Free Resources</TextLink>
         </div>
       </div>
     </div>

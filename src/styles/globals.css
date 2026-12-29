@@ -151,7 +151,7 @@ html { scroll-behavior: smooth; }
   ::-webkit-scrollbar { width:0; }
 
   @media (prefers-reduced-motion: reduce) {
-    *, *::before, *::after { animation:none !important; transition:none !important; }
+    *:not([data-playing], [data-playing] *), *::before, *::after { animation:none !important; transition:none !important; }
     .dash-line { stroke-dashoffset:0 !important; }
     .reveal, .reveal-l, .reveal-r, .w > span, .fade-up { opacity:1 !important; transform:none !important; }
   }

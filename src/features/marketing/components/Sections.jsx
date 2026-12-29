@@ -237,9 +237,9 @@ export function ClosingCta({ note }) {
         <div className={door.panel}>
           <h2 className="text-balance font-serif text-[clamp(27px,8.9vw,52px)] font-semibold leading-[1.06] tracking-[-0.02em] text-white md:text-[clamp(34px,4.9vw,76px)]"><Rich mark="text-ink">{c.heading}</Rich></h2>
           {note && <p className="mt-4 max-w-[34ch] text-[17px] font-medium leading-[1.5] text-ink md:text-[20px]">{note}</p>}
-          <div className="mt-7 flex flex-col items-start gap-2 md:mt-9 xl:flex-row xl:items-center xl:gap-6">
+          <div className="mt-7 flex flex-col items-start gap-3 md:mt-9 xl:flex-row xl:items-center xl:gap-4">
             <CtaButton className="btn-ink-dark whitespace-nowrap" />
-            <DemoLink className="hover:text-white" />
+            <DemoLink />
           </div>
         </div>
       </div>

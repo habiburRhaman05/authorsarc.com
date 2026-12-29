@@ -26,7 +26,7 @@ export const HOME = {
       note: 'The address the button opens is set under Site settings.',
       fields: {
         eyebrow: eyebrow('Free sneak peek'),
-        heading: title('Picture *your book* on a website like this.'),
+        heading: title('Picture your book\non a website like this.'),
         text: long('Text', 'Type in your title and your name. Aria shows you your own author website, before you sign up for anything.'),
         videoNote: text('Line under the video', 'Real screens from the Sneak Peek, shown with a sample book.'),
         button: text('Button', 'Preview My Website Free', { required: true }),
@@ -35,9 +35,10 @@ export const HOME = {
       },
     },
     firstStep: {
-      title: 'Three steps', optional: true, note: 'Three of your templates are shown below the steps.',
+      title: 'Three steps', optional: true, note: 'Your live templates slide by below the steps.',
       fields: {
-        heading: title('Three steps to your *author website.*'),
+        eyebrow: eyebrow('How it works'),
+        heading: title('Three steps to\nyour *author website.*'),
         steps: rows('Steps', { title: text('Step', '', { required: true }), text: long('Text', '', { rows: 2 }) }, [
           ['Tell us about your book', 'Your title, cover, bio and Amazon link. You already have all of it.'],
           ['Choose your look', 'Pick the style that fits your story. You can change it later.'],

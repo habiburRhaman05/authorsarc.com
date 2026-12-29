@@ -50,7 +50,7 @@ export function SiteHeader({ overlay = false, shadow = true }) {
       <div className="px-4 sm:px-5">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between md:h-[72px]">
           <Link to="/" aria-label="AuthorsARC home"><Logo className="h-[30px] min-[360px]:h-9 md:h-11" /></Link>
-          <nav className="hidden items-center gap-7 font-serif text-[15px] font-medium text-ink/80 lg:flex">
+          <nav className="hidden items-center gap-4 whitespace-nowrap font-serif text-[14px] font-medium text-ink/80 lg:flex xl:gap-7 xl:text-[15px]">
             {nav.map(([t, h], i) => isExternal(h)
               ? <a key={i} href={h} target="_blank" rel="noopener" className={linkCls({ isActive: false })}>{t}</a>
               : <NavLink key={i} to={h} end className={linkCls}>{t}</NavLink>)}

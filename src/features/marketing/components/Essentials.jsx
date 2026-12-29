@@ -12,6 +12,27 @@ import s from './Essentials.module.css'
  * The places of the notes go with the order of the points.
  */
 
+/* Pen strokes from each note to its place on the page: [width, the line, its last bend and its tip]. Drawn from left to right; the ones on
+   the right are mirrored. The line starts at the note, at half its height (y = 0). */
+const ARROWS = [
+  [82, 'M0 0C18 14 48 8 76 -20', [48, 8], [76, -20]],
+  [82, 'M0 0C20 -17 52 -17 77 2', [52, -17], [77, 2]],
+  [170, 'M0 0C32 30 74 32 79 11C83 -7 61 -10 62 9C63 31 118 32 164 5', [118, 32], [164, 5]],
+  [82, 'M0 0C10 -22 42 -32 76 -23', [42, -32], [76, -23]],
+  [216, 'M0 0C52 -25 138 -16 209 23', [138, -16], [209, 23]],
+]
+
+function Arrow({ width, line, bend, tip }) {
+  const back = Math.atan2(bend[1] - tip[1], bend[0] - tip[0])
+  const side = (turn, length) => `${(tip[0] + Math.cos(back + turn) * length).toFixed(1)} ${(tip[1] + Math.sin(back + turn) * length).toFixed(1)}`
+  return (
+    <svg aria-hidden="true" viewBox={`0 0 ${width} 1`} className={s.arrow} style={{ '--reach': width - 46 }}>
+      <path pathLength="1" d={line} />
+      <path pathLength="1" d={`M${side(0.55, 15)}Q${side(0.22, 6)} ${tip.join(' ')}Q${side(-0.3, 6)} ${side(-0.62, 13)}`} />
+    </svg>
+  )
+}
+
 function AuthorPage() {
   return (
     <div role="img" aria-label="An author website: the book, a button to buy it, and a form where readers sign up for the next one" className={s.page}>
@@ -49,6 +70,7 @@ export default function Essentials({ c, copy }) {
           <ul className={s.notes}>
             {c.points.slice(0, 5).map(({ title, text }, i) => (
               <li key={i}>
+                <Arrow width={ARROWS[i][0]} line={ARROWS[i][1]} bend={ARROWS[i][2]} tip={ARROWS[i][3]} />
                 <p className="text-balance font-serif text-[20px] font-semibold leading-[1.2] text-ink xl:text-[23px]">{title}</p>
                 {text && <p className="mt-1.5 text-balance text-[16px] leading-[1.45] text-[#5E6169]">{text}</p>}
               </li>

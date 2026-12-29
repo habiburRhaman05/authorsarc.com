@@ -22,7 +22,7 @@ export default function IsbnBarcode() {
         <section className="bg-[#F2EADD] px-5 py-14 text-center md:py-20">
           <Title className="mx-auto max-w-4xl">Your book has a barcode. <br /><Hl>Now give it a home.</Hl></Title>
           <Body className="mx-auto mt-4 max-w-xl text-balance md:text-[19px]">One website for your book, your story and your readers.</Body>
-          <div className="mt-7 flex flex-col items-center justify-center gap-2 sm:flex-row sm:gap-6"><CtaButton /><DemoLink /></div>
+          <div className="mt-7 flex flex-col items-center justify-center gap-3 sm:flex-row sm:gap-4"><CtaButton /><DemoLink /></div>
         </section>
       </main>
       <Footer />

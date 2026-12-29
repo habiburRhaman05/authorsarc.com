@@ -211,6 +211,7 @@ export default function BooksPage({ data, reload, goTo, sub, setSub }) {
       {tab === 'library'
         ? <Library books={data.books} limit={limit} interval={data.billing.interval} reload={reload} goTo={goTo} addSignal={addSignal} onBarcode={(b) => { setBarcodeOf(b); setSub('barcode') }} />
         : tab === 'featured' ? <FeaturedTexts /> : <BarcodeMaker books={data.books.filter((b) => b.isbn)} start={barcodeOf} />}
+      {tab === 'library' && <p className="mt-6 text-[14px] text-ink/65">Formatting your next book for print? <a href="/6x9temp" target="_blank" rel="noopener" className="font-semibold text-rustdeep underline underline-offset-2">Get the free 6×9 Word template</a></p>}
     </>
   )
 }

@@ -4,84 +4,56 @@ import { AriaFrame, Body, CtaButton, DemoLink, Eyebrow, TextLink, Title } from '
 import { useOffers } from '@/content/ContentProvider'
 import { Paragraphs, Rich } from '@/content/Rich'
 import { cn } from '@/lib/utils'
-import { LOOKS, Stage, STEP_TIME, StepLine, useBookToSite } from './BookToSite'
+import { Stage, STEP_TIME, StepMark, useBookToSite } from './BookToSite'
 import { PlanCard } from './PlanCards'
+import StylesSlider from './StylesSlider'
 
 /*
  * The home page is one path: the promise, a website to look at, three steps, what you get, the price, then people and
  * questions. Details belong on How It Works, Pricing and Our Story.
  */
 
-/** Three looks that differ clearly; others take their place when one is not on the website. */
-const SAMPLES = ['classic', 'creative', 'modern']
-function sampleStyles(templates) {
-  const live = templates.filter((t) => t.status === 'live' && t.image.src && t.demo)
-  const picked = SAMPLES.map((id) => live.find((t) => t.id === id)).filter(Boolean)
-  return [...picked, ...live.filter((t) => !picked.includes(t))].slice(0, 3)
-}
-
 export function ThreeSteps({ c, copy }) {
-  const samples = sampleStyles(useOffers().templates)
-  const { ref, step, look, playing, goTo, setLook } = useBookToSite()
+  const styles = useOffers().templates.filter((t) => t.status === 'live' && t.image.src && t.demo)
+  const { ref, step, playing, goTo, stage } = useBookToSite()
   return (
     <section id={copy ? undefined : 'how'} className="bg-paper px-5 py-14 md:py-24">
       <div className="mx-auto max-w-6xl">
-        <Title className="text-balance text-center lg:text-left"><Rich>{c.heading}</Rich></Title>
-        {/* two columns of the same height: the steps with the button, and one panel with the picture and its looks */}
+        <div className="text-center">
+          <Eyebrow>{c.eyebrow}</Eyebrow>
+          <Title className="mt-2 text-balance text-[27px] min-[360px]:text-[29px]"><Rich>{c.heading}</Rich></Title>
+        </div>
+        {/* two columns of the same height: the steps with the button, and one panel with the film */}
         <div className="mt-7 grid gap-x-14 gap-y-7 md:mt-10 lg:grid-cols-[1fr_1.3fr]">
-          <div ref={ref} className="rounded-[24px] bg-[#FFE0D3] pb-4 sm:rounded-[28px] sm:pb-6 lg:order-2">
-            <Stage step={step} look={look} />
-            <div role="group" aria-label="Try a look" className="flex items-center justify-center gap-3">
-              <span aria-hidden className="hidden text-[15px] font-medium text-ink/75 sm:inline">Try a look</span>
-              <span className="flex rounded-full bg-white p-1">
-                {LOOKS.map(([id, name]) => {
-                  const on = step > 0 && look === id
-                  return <button key={id} type="button" aria-pressed={on} onClick={() => setLook(id)} className={cn('min-h-11 rounded-full px-4 text-[15px] font-semibold transition-colors sm:px-5', on ? 'bg-ink text-white' : 'text-ink hover:text-rustdeep')}>{name}</button>
-                })}
-              </span>
-            </div>
-          </div>
+          <div ref={ref} className="grid items-center overflow-hidden rounded-[24px] bg-[#FFE0D3] sm:rounded-[28px] lg:order-2"><Stage {...stage} /></div>
           <div className="flex flex-col">
             <ol className="flex flex-1 flex-col">
               {c.steps.map(({ title, text }, i) => {
                 const on = i === Math.min(step, c.steps.length - 1)
                 return (
                   <li key={i} className="flex flex-1">
-                    <button type="button" onClick={() => goTo(i)} aria-current={on ? 'step' : undefined} className="group relative grid w-full grid-cols-[auto_1fr] content-center gap-x-4 py-4 pl-5 text-left md:gap-x-5 md:pl-7">
-                      <StepLine state={i < step || (on && !playing) ? 'done' : on ? 'playing' : 'waiting'} time={STEP_TIME[i]} />
-                      <span className={cn('w-[1ch] font-serif text-[30px] font-semibold leading-none transition-colors duration-500 md:text-[38px]', on ? 'text-rust' : 'text-ink/35')}>{i + 1}</span>
-                      <span>
-                        <span className={cn('block font-serif text-[21px] font-semibold leading-tight transition-colors duration-500 sm:text-[24px] lg:text-[26px]', on ? 'text-ink' : 'text-ink/60 group-hover:text-ink')}>{title}</span>
-                        <span className="mt-1.5 block text-balance text-[16px] leading-[1.5] text-[#5E6169] md:text-[17px]">{text}</span>
+                    <button type="button" onClick={() => goTo(i)} aria-current={on ? 'step' : undefined} className={cn('group relative flex w-full items-center gap-4 rounded-[20px] px-3 py-4 text-left transition-[background-color,box-shadow] duration-500 sm:gap-5 sm:px-5 lg:py-5', on ? 'bg-white shadow-[0_8px_22px_-16px_rgba(25,26,34,.22)]' : 'hover:bg-white/60')}>
+                      <StepMark number={i + 1} state={i < step ? 'done' : !on ? 'waiting' : playing ? 'playing' : 'here'} time={STEP_TIME[i]} first={i === 0} last={i === c.steps.length - 1} />
+                      <span className="min-w-0">
+                        <span className="block font-serif text-[20px] font-semibold leading-tight text-ink sm:text-[24px]">{title}</span>
+                        <span className="mt-1 block text-[15.5px] leading-[1.45] text-balance text-[#5E6169] sm:text-[16.5px]">{text}</span>
                       </span>
                     </button>
                   </li>
                 )
               })}
             </ol>
-            <div className="mt-6 flex flex-col items-center gap-1 sm:flex-row sm:justify-center sm:gap-6 lg:flex-col lg:items-start lg:gap-1 xl:flex-row xl:items-center xl:justify-start xl:gap-5"><CtaButton className="whitespace-nowrap" /><DemoLink className="whitespace-nowrap" /></div>
+            <div className="mt-6 flex flex-col items-center gap-3 sm:flex-row sm:justify-center lg:flex-col lg:items-start xl:flex-row xl:items-center xl:justify-start"><CtaButton className="whitespace-nowrap xl:gap-3 xl:pl-6" /><DemoLink className="xl:gap-3 xl:pl-6" /></div>
           </div>
         </div>
 
-        {samples.length > 0 && (
+        {styles.length > 0 && (
           <div id={copy ? undefined : 'styles-slider'} className="mt-14 scroll-mt-28 md:mt-24">
             <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-1">
               <p className="font-serif text-[20px] font-semibold text-ink sm:text-[26px]">{c.stylesText}</p>
               {c.stylesLink && <TextLink to="/how-it-works#styles">{c.stylesLink}</TextLink>}
             </div>
-            <ul className="-mx-5 mt-4 flex snap-x snap-mandatory scroll-px-5 gap-4 overflow-x-auto px-5 pb-2 [scrollbar-width:none] md:mx-0 md:grid md:grid-cols-[1.5fr_1fr_1fr] md:gap-5 md:overflow-visible md:px-0 [&::-webkit-scrollbar]:hidden">
-              {samples.map((t) => (
-                <li key={t.id} className="w-[80%] shrink-0 snap-start sm:w-[48%] md:w-auto">
-                  <a href={t.demo} target="_blank" rel="noopener" className="group block">
-                    <span className="block h-[210px] overflow-hidden rounded-[16px] border-2 border-black sm:h-[230px] md:h-[250px] lg:h-[300px]">
-                      <img src={t.image.src} alt={t.image.alt || `Sample author website in the ${t.name} style`} loading="lazy" className="size-full object-cover object-left-top transition-transform duration-700 group-hover:scale-[1.04]" />
-                    </span>
-                    <span className="mt-2.5 block font-serif text-[18px] font-semibold text-ink underline-offset-4 group-hover:underline md:text-[20px]">{t.name}</span>
-                    {t.blurb && <span className="block text-[15px] text-[#5E6169] md:text-[16px]">{t.blurb}</span>}
-                  </a>
-                </li>
-              ))}
-            </ul>
+            <StylesSlider templates={styles} />
           </div>
         )}
       </div>

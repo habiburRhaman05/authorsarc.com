@@ -1,10 +1,50 @@
 import { useMemo, useState } from 'react'
 import { toast } from 'sonner'
-import { Barcode, Download, Printer } from 'lucide-react'
-import { Btn, Field, Section, Select, TextInput, Tip, TwoCol } from '@/components/dashboard/kit'
+import { Barcode, Check, Download, X } from 'lucide-react'
+import { Btn, Field, Section, Select, TextInput, TwoCol } from '@/components/dashboard/kit'
 import { CURRENCIES, downloadBarcode, drawBarcode, parseIsbn, parsePrice } from '@/lib/barcode'
 
 const attempt = (make) => { try { return [make(), ''] } catch (e) { return [null, e.message] } }
+
+const EDITIONS = [['Paperback', true, 'its own ISBN'], ['Hardcover', true, 'its own ISBN'], ['Ebook', false, 'no barcode']]
+const COVER_MM = 152.4 // a 6 inch wide book, so the barcode on it has its true size
+
+/** The lower part of a back cover with the barcode in its usual corner, and what to know before printing. */
+function BackCover({ drawing }) {
+  return (
+    <div className="grid overflow-hidden rounded-2xl border border-sand bg-white shadow-[0_1px_2px_rgba(25,26,34,.04)] sm:grid-cols-2 xl:grid-cols-1">
+      <div className="flex min-h-[230px] items-start justify-center bg-[#FFE0D3] px-9 pb-7">
+        <div className="relative h-full min-h-[204px] w-full max-w-[270px] rounded-b-[4px] bg-rust shadow-[0_16px_26px_-12px_rgba(25,26,34,.45)]">
+          <div aria-hidden="true" className="absolute inset-y-0 right-0 w-[7px] rounded-br-[4px] bg-black/10" />
+          <div aria-hidden="true" className="space-y-2 px-6 pt-6">
+            {[100, 94, 98, 62].map((w) => <div key={w} className="h-1 rounded-full bg-white/55" style={{ width: `${w}%` }} />)}
+          </div>
+          <div className="absolute bottom-[14px] right-[21px]" style={{ width: `${((drawing ? drawing.mm[0] : 50) / COVER_MM) * 100}%` }}>
+            {drawing
+              ? <img src={`data:image/svg+xml,${encodeURIComponent(drawing.svg)}`} alt="Your barcode on a 6 by 9 inch back cover, at its true size" className="block w-full bg-white" />
+              : <div className="grid aspect-[5/3] place-items-center bg-white"><Barcode className="size-9 text-ink/25" strokeWidth={1.25} aria-hidden /></div>}
+          </div>
+        </div>
+      </div>
+      <div className="p-5 sm:p-6">
+        <h3 className="font-serif text-[20px] font-semibold leading-tight text-ink">On your back cover</h3>
+        <ul className="mt-3 space-y-2 text-[14px] leading-snug text-ink/75">
+          {['Place it at 100% size.', 'Keep the white edge around it.', 'Scan a test print with your phone.'].map((rule) => <li key={rule} className="flex gap-2.5"><Check className="mt-0.5 size-4 shrink-0 text-rust" strokeWidth={2.75} aria-hidden />{rule}</li>)}
+        </ul>
+        <h3 className="mt-5 border-t border-sand pt-5 font-serif text-[20px] font-semibold leading-tight text-ink">Do I need one?</h3>
+        <ul className="mt-2 divide-y divide-sand text-[14px]">
+          {EDITIONS.map(([name, needed, note]) => (
+            <li key={name} className="flex items-center gap-2.5 py-2">
+              <span className={`grid size-5 shrink-0 place-items-center rounded-full ${needed ? 'bg-rust text-white' : 'bg-ink/10 text-ink/60'}`}>{needed ? <Check className="size-3" strokeWidth={3.5} aria-hidden /> : <X className="size-3" strokeWidth={3} aria-hidden />}</span>
+              <span className="font-semibold text-ink">{name}<span className="sr-only">{needed ? ': yes,' : ': no,'}</span></span><span className="ml-auto text-ink/65">{note}</span>
+            </li>
+          ))}
+        </ul>
+        <p className="mt-2 text-[13.5px] leading-snug text-ink/65">Printing with Amazon KDP? It can add the barcode for you.</p>
+      </div>
+    </div>
+  )
+}
 
 /**
  * The barcode for the back cover of a printed book: on the public page /isbn-barcode and in the dashboard under Books.
@@ -37,12 +77,7 @@ export default function BarcodeMaker({ books = [], start }) {
   }
 
   return (
-    <TwoCol aside={(
-      <>
-        <Tip icon={Printer} title="On your back cover"><p>Keep it at 100% size and leave the white edge around it, or shops may not be able to scan it.</p><p>Before you print a lot of copies, test it with a barcode app on your phone.</p></Tip>
-        <Tip icon={Barcode} title="Do I need one?"><p>Only printed books do, an ebook does not. If you print with Amazon KDP, it can add the barcode for you.</p><p>Each printed edition has its own ISBN, so paperback and hardcover each get their own barcode.</p></Tip>
-      </>
-    )}>
+    <TwoCol aside={<BackCover drawing={drawing} />}>
       <Section title="Your book" desc="We only need the ISBN. The price is up to you.">
         <div className="grid gap-5 sm:grid-cols-2">
           {books.length > 0 && <Field label="Book" className="sm:col-span-2">{(id) => <Select id={id} value={bookId} onChange={choose}>{books.map((b) => <option key={b.id} value={b.id}>{b.title}</option>)}<option value="">Another ISBN</option></Select>}</Field>}

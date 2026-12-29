@@ -48,11 +48,12 @@ export function TextLink({ to, href, plain, children, className }) {
   return <Anchor to={to} href={href} className={cn('btn-roll inline-flex min-h-11 items-center gap-2 text-ink transition-colors hover:text-rust', label, className)}><RollLabel line={!plain}>{children}</RollLabel></Anchor>
 }
 
-/** The quiet way in beside every main button: see a free demo (the Sneak Peek) before signing up. */
-export function DemoLink({ className }) {
+/** The second way in beside every main button: a free demo (the Sneak Peek) before signing up. quiet: a text link, where two buttons already stand. */
+export function DemoLink({ quiet, className }) {
   const { contact } = useSettings()
   if (!contact.demoCta) return null
-  return <a href={contact.demo} target="_blank" rel="noopener" className={cn('btn-roll inline-flex min-h-11 items-center gap-2 text-ink transition-colors hover:text-rust', label, className)}><RollLabel line>{contact.demoCta}</RollLabel></a>
+  const look = quiet ? 'btn-roll inline-flex min-h-11 items-center gap-2 text-ink transition-colors hover:text-rust' : 'btn-ink btn-ink-line whitespace-nowrap'
+  return <a href={contact.demo} target="_blank" rel="noopener" className={cn(look, label, className)}>{quiet ? <RollLabel line>{contact.demoCta}</RollLabel> : <InkFill>{contact.demoCta}</InkFill>}</a>
 }
 
 /** For visitors who made their demo earlier: the sign-up opens and brings it over. */
