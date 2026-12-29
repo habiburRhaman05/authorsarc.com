@@ -67,6 +67,7 @@ export function PlanCard({ card, yearly = false, period, narrow, className }) {
             </div>
           )}
           {isSoon && card.text && <p className={cn('mt-5 font-serif text-[20px] leading-snug sm:mt-7 sm:text-[23px]', amount && '!mt-3')}>{card.text}</p>}
+          {now && price.trialDays > 0 && <p className={cn('mt-3 text-[15px] font-semibold sm:text-[16px]', dark ? 'text-gold' : 'text-rustdeep')}>Free for {price.trialDays} days. $0 today, card needed.</p>}
           {terms && !isSoon && <p className={cn('mt-2 text-[14px] sm:text-[15px]', muted, !amount && 'mt-5 sm:mt-7')}>{terms}</p>}
           {!isSoon && <CtaButton to={to} className="mt-5 w-full sm:mt-6 sm:text-[17px]">{card.button}</CtaButton>}
           {card.points.length > 0 && (

@@ -1,7 +1,7 @@
 'use client'
 
 import { ArrowDown } from 'lucide-react'
-import { Body, Eyebrow, GhostButton, PageHero, Title } from '@/components/brand/Brand'
+import { Body, DemoLink, Eyebrow, GhostButton, PageHero, Title } from '@/components/brand/Brand'
 import { MarketingPage } from '@/features/marketing/components/PageParts'
 import { AriaFaq, ClosingCta, FoundationPricing } from '@/features/marketing/components/Sections'
 import { useOffers, useSettings } from '@/content/ContentProvider'
@@ -25,12 +25,13 @@ function Hero({ c, parts }) {
         </a>}
         <GhostButton to="/get-started">{contact.cta}</GhostButton>
       </div>
-      <p className="mt-4 text-[14px] text-[#6D7078]">{promise}</p>
+      <DemoLink className="mt-2" />
+      <p className="mt-2 text-[14px] text-[#6D7078]">{promise}</p>
     </PageHero>
   )
 }
 
-const Plans = () => <FoundationPricing more={false} />
+const Plans = () => <FoundationPricing />
 
 function Menu({ c }) {
   const { addOns } = useOffers()

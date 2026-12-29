@@ -21,6 +21,7 @@ export const SEO = {
     ourStory: page('Our Story', '/our-story', 'Our Story'),
     reviews: page('Reviews', '/reviews', 'Reviews', 'Real authors talking about their books and what changed once they had a home online.'),
     contact: page('Contact', '/contact', 'Contact'),
+    barcode: page('Free ISBN Barcode', '/isbn-barcode', 'Free ISBN Barcode Generator', 'Make a print-ready ISBN barcode for your book’s back cover, with or without a price. Free, no account needed. Download it as PNG, JPG or SVG.'),
     privacy: page('Privacy Policy', '/privacy-policy', 'Privacy Policy'),
     share: {
       title: 'Picture for shared links',

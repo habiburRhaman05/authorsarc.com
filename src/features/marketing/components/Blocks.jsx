@@ -10,7 +10,7 @@ import { videoOf, youtubeCover } from '@/content/reviews'
 import { Link } from '@/lib/router'
 import { cn } from '@/lib/utils'
 import PlanCards from './PlanCards'
-import ReviewsMarquee from './ReviewsMarquee'
+import ReviewCards from './ReviewCards'
 import { Answers } from './Sections'
 import { TemplateSlider } from './Templates'
 import { embedSrc } from './VideoStories'
@@ -138,7 +138,7 @@ const Questions = ({ c }) => c.items.length > 0 && (
 
 function Reviews({ c }) {
   const { written } = useReviews('onReviews')
-  return written.length > 0 && <section className={cn('overflow-hidden py-14 md:py-24', TONE[c.tone])}><div className="px-5"><Head c={c} gap="" /></div><ReviewsMarquee list={written} /></section>
+  return written.length > 0 && <section className={cn('px-4 py-14 sm:px-5 md:py-24', TONE[c.tone])}><div className="mx-auto max-w-6xl"><Head c={c} gap="" /><ReviewCards list={written} /></div></section>
 }
 
 /** Nothing is loaded from YouTube or Vimeo before the visitor presses play. */

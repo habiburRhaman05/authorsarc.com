@@ -14,6 +14,8 @@ export const fetchAuthors = ({ q = '', status = '', page = 1 } = {}) =>
 export const fetchAuthor = (email) => get(author(email))
 export const createLoginLink = (email) => send('POST', `${author(email)}/login-link`)
 export const retryBuild = (email) => send('POST', `${author(email)}/retry-build`)
+/** Connects a payment made with another email to a waiting author and starts the build. */
+export const linkPayment = (email, paidEmail) => send('POST', `${author(email)}/link-payment`, { paidEmail })
 export const resyncAuthor = (email, what) => send('POST', `${author(email)}/resync`, { what })
 export const setAuthorAccess = (email, patch) => send('POST', `${author(email)}/access`, patch)
 export const reactivateAuthor = (email, interval) => send('POST', `${author(email)}/reactivate`, { interval, managed: true })

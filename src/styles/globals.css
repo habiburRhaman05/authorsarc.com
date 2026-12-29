@@ -79,15 +79,9 @@ html { scroll-behavior: smooth; }
   .reveal:not(.in) .dash-line { animation:none; }
   @keyframes dashdraw { to { stroke-dashoffset:0; } }
 
-  /* reviews marquee */
-  .rv-mask { padding-block:8px; -webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent); mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent); }
-  .rv-track { display:flex; width:max-content; animation:rvm 70s linear infinite; }
-  .rv-track.rv-rev { animation-direction:reverse; animation-duration:80s; }
-  .rv-mask:hover .rv-track { animation-play-state:paused; }
-  .rv-row { display:flex; flex-shrink:0; }
+  /* review card */
   .rv-card { transition:transform .4s cubic-bezier(.16,1,.3,1), box-shadow .4s, border-color .4s; }
   .rv-card:hover { box-shadow:0 24px 50px -28px rgba(240,91,69,.45); }
-  @keyframes rvm { to { transform:translateX(-50%); } }
 
   /* marquee */
   .marquee { display:flex; width:max-content; animation:marq 38s linear infinite; }
@@ -108,6 +102,7 @@ html { scroll-behavior: smooth; }
   /* button hovers: markup in components/ButtonEffects.jsx */
   .btn-ink { --dot:#fff; --dot-icon:#F05B45; position:relative; isolation:isolate; overflow:hidden; display:inline-flex; align-items:center; gap:16px; min-height:50px; padding:6px 6px 6px 26px; border-radius:9999px;
     background:#F05B45; color:#fff; line-height:1.2; box-shadow:0 10px 24px -12px rgba(240,91,69,.8); transition:color .35s, transform .2s; }
+  .btn-ink-dark { --dot:#F05B45; --dot-icon:#191A22; background:#191A22; box-shadow:none; }
   .btn-ink-line { --dot:#191A22; --dot-icon:#fff; background:transparent; color:#191A22; box-shadow:inset 0 0 0 1px #191A22; }
   .btn-label { flex:1 1 auto; text-align:center; }
   .btn-dot { position:relative; flex:none; display:grid; place-items:center; width:38px; height:38px; color:var(--dot-icon); transition:color .3s; }

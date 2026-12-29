@@ -2,8 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { ArrowUpRight, ChevronLeft, ChevronRight } from 'lucide-react'
-import { InkFill, RollLabel } from '@/components/brand/ButtonEffects'
-import { Eyebrow } from '@/components/brand/Brand'
+import { RollLabel } from '@/components/brand/ButtonEffects'
 import { useOffers } from '@/content/ContentProvider'
 import { Rich } from '@/content/Rich'
 import { cn } from '@/lib/utils'
@@ -143,72 +142,57 @@ function Slider({ templates, cur, setCur }) {
   )
 }
 
-/** Only the slider, for other pages. */
+/** Only the slider, for pages the team builds. */
 export function TemplateSlider() {
   const { templates } = useOffers()
   const [cur, setCur] = useState(0)
   return templates.length > 0 && <Slider templates={templates} cur={cur} setCur={setCur} />
 }
 
-export default function Templates({ c }) {
+/** The slider with everything about the chosen style. c: { moreHeading, moreText } */
+export function StyleBrowser({ c }) {
   const { templates } = useOffers()
   const [cur, setCur] = useState(0)
   if (templates.length === 0) return null
   const x = templates[cur]
-
   return (
-    <section id="styles-slider" className="relative bg-[#F2EADD] px-5 pb-14 pt-14 overflow-hidden sm:px-6 md:pb-28 md:pt-20">
-      <div className="max-w-6xl mx-auto">
-        <div className="text-center max-w-4xl mx-auto mb-8 reveal md:mb-12">
-          <Eyebrow>{c.eyebrow}</Eyebrow>
-          <h2 className="font-serif text-[29px] sm:text-[38px] md:text-[56px] lg:text-[72px] leading-[1.15] mt-2 font-semibold text-ink" style={{ textWrap: 'balance' }}><Rich>{c.heading}</Rich></h2>
-          <p className="text-ink/80 mt-3 text-[15.5px] sm:mt-4 sm:text-[17px] md:text-[20px] leading-[1.5] max-w-3xl mx-auto">{c.text}</p>
-          <div className="mt-5 flex flex-wrap justify-center gap-1.5 text-[12px] font-medium text-stone-700 sm:mt-6 sm:gap-2.5 sm:text-[13px]">
-            {c.ticks.map((t, i) => (
-              <span key={i} className="inline-flex items-center gap-1 rounded-full border border-sand bg-white px-2.5 py-1 sm:gap-1.5 sm:px-3.5 sm:py-1.5"><span className="material-symbols-outlined text-rust text-[14px] sm:text-[16px]">check_circle</span>{t}</span>
-            ))}
-          </div>
+    <>
+      <Slider templates={templates} cur={cur} setCur={setCur} />
+      {/* style details */}
+      <div className="mt-10 grid grid-cols-2 gap-3 max-w-5xl mx-auto sm:gap-5 md:mt-16 lg:grid-cols-3">
+        <div className="card spot col-span-2 p-5 reveal sm:p-7 lg:col-span-1">
+          <span className="text-[12px] font-semibold uppercase tracking-[.16em] text-rust">Best for</span>
+          <h4 className="font-serif text-[20px] font-semibold mt-1.5 leading-snug sm:mt-2 sm:text-2xl">{x.best}</h4>
+          <p className="text-sm text-ink/60 mt-2 leading-relaxed">{x.text}</p>
         </div>
-
-        <Slider templates={templates} cur={cur} setCur={setCur} />
-
-        {/* style details */}
-        <div className="mt-10 grid grid-cols-2 gap-3 max-w-5xl mx-auto sm:gap-5 md:mt-16 lg:grid-cols-3">
-          <div className="card spot col-span-2 p-5 reveal sm:p-7 lg:col-span-1">
-            <span className="text-[12px] font-semibold uppercase tracking-[.16em] text-rust">Best for</span>
-            <h4 className="font-serif text-[20px] font-semibold mt-1.5 leading-snug sm:mt-2 sm:text-2xl">{x.best}</h4>
-            <p className="text-sm text-ink/60 mt-2 leading-relaxed">{x.text}</p>
+        <div className="card spot p-4 reveal sm:p-7" style={{ '--d': '.1s' }}>
+          <span className="text-[10.5px] font-semibold uppercase tracking-[.14em] text-rust sm:text-[12px] sm:tracking-[.16em]">Colour palette</span>
+          <div className="flex gap-2 mt-3 sm:gap-3 sm:mt-4">
+            {x.colors.map((c) => <span key={c} className="size-8 rounded-full border border-stone-200 shadow-inner sm:size-12" style={{ background: c }} />)}
           </div>
-          <div className="card spot p-4 reveal sm:p-7" style={{ '--d': '.1s' }}>
-            <span className="text-[10.5px] font-semibold uppercase tracking-[.14em] text-rust sm:text-[12px] sm:tracking-[.16em]">Colour palette</span>
-            <div className="flex gap-2 mt-3 sm:gap-3 sm:mt-4">
-              {x.colors.map((c) => <span key={c} className="size-8 rounded-full border border-stone-200 shadow-inner sm:size-12" style={{ background: c }} />)}
-            </div>
-            <p className="text-[12px] text-ink/60 mt-3 leading-snug sm:text-sm sm:mt-4 sm:leading-relaxed">{x.colorsText}</p>
-          </div>
-          <div className={cn('card spot p-4 reveal sm:p-7', x.touches.length === 0 && 'hidden')} style={{ '--d': '.2s' }}>
-            <span className="text-[10.5px] font-semibold uppercase tracking-[.14em] text-rust sm:text-[12px] sm:tracking-[.16em]">Signature touches</span>
-            <ul className="mt-2.5 space-y-1.5 text-[12px] leading-snug text-stone-700 sm:mt-3 sm:space-y-2.5 sm:text-sm">
-              {x.touches.map((t) => <li key={t} className="flex items-start gap-1.5 sm:items-center sm:gap-2.5"><span className="material-symbols-outlined text-forest text-[15px] sm:text-[18px]">check_circle</span>{t}</li>)}
-            </ul>
-          </div>
+          <p className="text-[12px] text-ink/60 mt-3 leading-snug sm:text-sm sm:mt-4 sm:leading-relaxed">{x.colorsText}</p>
         </div>
-
-        {/* every style includes */}
-        <div className="mt-12 text-center max-w-2xl mx-auto reveal md:mt-20">
-          <h3 className="font-serif text-[24px] sm:text-3xl md:text-[40px] font-semibold"><Rich>{c.moreHeading}</Rich></h3>
-          <p className="text-ink/60 mt-2 text-[14.5px] sm:mt-3 sm:text-base">{c.moreText}</p>
+        <div className={cn('card spot p-4 reveal sm:p-7', x.touches.length === 0 && 'hidden')} style={{ '--d': '.2s' }}>
+          <span className="text-[10.5px] font-semibold uppercase tracking-[.14em] text-rust sm:text-[12px] sm:tracking-[.16em]">Signature touches</span>
+          <ul className="mt-2.5 space-y-1.5 text-[12px] leading-snug text-stone-700 sm:mt-3 sm:space-y-2.5 sm:text-sm">
+            {x.touches.map((t) => <li key={t} className="flex items-start gap-1.5 sm:items-center sm:gap-2.5"><span className="material-symbols-outlined text-forest text-[15px] sm:text-[18px]">check_circle</span>{t}</li>)}
+          </ul>
         </div>
-        <div className="mt-6 grid grid-cols-2 gap-2.5 max-w-5xl mx-auto sm:mt-10 sm:gap-4 lg:grid-cols-3">
-          {featureCards.map(([icon, title, text, delay]) => (
-            <div key={title} className="card spot flex flex-col gap-2.5 p-4 reveal sm:flex-row sm:gap-4 sm:p-5" style={{ '--d': delay }}>
-              <span className="shrink-0 size-9 rounded-xl bg-forest text-gold grid place-items-center sm:size-11"><span className="material-symbols-outlined text-[20px] sm:text-[24px]">{icon}</span></span>
-              <div><h5 className="font-semibold text-[13.5px] leading-tight sm:text-sm">{title}</h5><p className="text-[12px] leading-snug text-ink/60 mt-1">{text}</p></div>
-            </div>
-          ))}
-        </div>
-        <div className="mt-8 text-center reveal md:mt-12"><a href="/get-started" className="btn-ink font-serif text-[16px] font-semibold"><InkFill>{c.button}</InkFill></a></div>
       </div>
-    </section>
+
+      {/* every style includes */}
+      <div className="mt-12 text-center max-w-2xl mx-auto reveal md:mt-20">
+        <h3 className="font-serif text-[24px] sm:text-3xl md:text-[40px] font-semibold"><Rich>{c.moreHeading}</Rich></h3>
+        <p className="text-ink/60 mt-2 text-[14.5px] sm:mt-3 sm:text-base">{c.moreText}</p>
+      </div>
+      <div className="mt-6 grid grid-cols-2 gap-2.5 max-w-5xl mx-auto sm:mt-10 sm:gap-4 lg:grid-cols-3">
+        {featureCards.map(([icon, title, text, delay]) => (
+          <div key={title} className="card spot flex flex-col gap-2.5 p-4 reveal sm:flex-row sm:gap-4 sm:p-5" style={{ '--d': delay }}>
+            <span className="shrink-0 size-9 rounded-xl bg-forest text-gold grid place-items-center sm:size-11"><span className="material-symbols-outlined text-[20px] sm:text-[24px]">{icon}</span></span>
+            <div><h5 className="font-semibold text-[13.5px] leading-tight sm:text-sm">{title}</h5><p className="text-[12px] leading-snug text-ink/60 mt-1">{text}</p></div>
+          </div>
+        ))}
+      </div>
+    </>
   )
 }

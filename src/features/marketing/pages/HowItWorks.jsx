@@ -1,10 +1,10 @@
 'use client'
 
 import { ArrowDown, Plus, ArrowRight } from 'lucide-react'
-import { TemplateSlider } from '@/features/marketing/components/Templates'
-import { AriaFrame, AriaNote, Body, CtaButton, Eyebrow, PageHero, TextLink, Title } from '@/components/brand/Brand'
+import { StyleBrowser } from '@/features/marketing/components/Templates'
+import { AriaFrame, AriaNote, Body, CtaButton, DemoLink, Eyebrow, PageHero, Title } from '@/components/brand/Brand'
 import { MarketingPage } from '@/features/marketing/components/PageParts'
-import { AriaFaq, ClosingCta } from '@/features/marketing/components/Sections'
+import { AriaFaq, ClosingCta, NobodyTellsYou } from '@/features/marketing/components/Sections'
 import { useOffers } from '@/content/ContentProvider'
 import { Rich } from '@/content/Rich'
 import { cn } from '@/lib/utils'
@@ -20,6 +20,7 @@ function Hero({ c, parts }) {
         <CtaButton />
         {c.second && chapters && <a href="#journey" className="group inline-flex items-center gap-3 rounded-full border border-ink/20 bg-white py-2 pl-6 pr-2 font-serif text-[16px] font-semibold text-ink transition hover:-translate-y-0.5">{c.second}<span className="grid size-9 place-items-center rounded-full bg-ink text-white transition group-hover:translate-y-0.5"><ArrowDown className="size-4" strokeWidth={2.5} /></span></a>}
       </div>
+      <DemoLink className="mt-2" />
       {chapters && <ol className="mx-auto mt-7 flex max-w-3xl flex-wrap items-center justify-center gap-1.5 sm:mt-10 sm:gap-2">
         {chapters.map(({ label }, i) => (
           <li key={i} className="flex items-center gap-2">
@@ -48,7 +49,7 @@ const Journey = ({ c }) => (
             <span className="absolute left-0 top-1 z-10 grid size-[37px] place-items-center rounded-full border-[3px] border-paper bg-rust font-serif text-[16px] font-bold text-white shadow-[0_8px_20px_-6px_rgba(240,91,69,.7)] sm:size-[46px] sm:text-[20px] md:left-1/2 md:top-1/2 md:size-14 md:-translate-x-1/2 md:-translate-y-1/2 md:text-[24px]">{i + 1}</span>
             <div className={cn('relative mx-auto w-full max-w-[230px] sm:max-w-[420px]', i % 2 === 1 && 'md:order-2')}>
               <div aria-hidden className={cn('absolute -inset-2 -z-0 rounded-[32px] opacity-70 sm:-inset-3 sm:rounded-[40px]', i % 2 ? 'bg-gold/20' : 'bg-rust/10', i % 2 ? 'rotate-2' : '-rotate-2')} />
-              <AriaFrame src={image.src} alt={image.alt} className="relative" bare />
+              <AriaFrame src={image.src} alt={image.alt} className="relative" imgClass="aspect-[4/5]" bare />
             </div>
             <div className={cn('rounded-[22px] border border-black/10 bg-white p-5 shadow-[0_30px_70px_-45px_rgba(25,26,34,.5)] sm:rounded-[28px] sm:p-6 md:p-8', i % 2 === 1 ? 'reveal-l' : 'reveal-r')}>
               <span className="inline-block rounded-full bg-rust/10 px-2.5 py-0.5 text-[10.5px] font-bold uppercase tracking-[1.5px] text-rust sm:px-3 sm:py-1 sm:text-[12px] sm:tracking-[2px]">Chapter {i + 1} · {label}</span>
@@ -67,13 +68,13 @@ const Journey = ({ c }) => (
 )
 
 const Look = ({ c }) => useOffers().templates.length > 0 && (
-  <section className="bg-[#F2EADD] px-5 py-14 md:py-24">
+  <section id="styles" className="scroll-mt-16 overflow-hidden bg-[#F2EADD] px-5 py-14 md:py-24">
     <div className="mx-auto max-w-6xl">
       <div className="reveal mx-auto max-w-2xl text-center">
         <Eyebrow>{c.eyebrow}</Eyebrow>
         <Title className="mt-2"><Rich>{c.heading}</Rich></Title>
       </div>
-      <div className="mt-8 md:mt-12"><TemplateSlider /></div>
+      <div className="mt-8 md:mt-12"><StyleBrowser c={c} /></div>
     </div>
   </section>
 )
@@ -103,7 +104,7 @@ const Grow = ({ c }) => (
         <p className="font-serif text-[21px] font-semibold text-ink sm:text-[24px] md:text-[30px]">{c.closing}</p>
         <div className="mt-5 flex flex-col items-center gap-4 sm:flex-row sm:items-center">
           <CtaButton />
-          <TextLink to="/pricing">See Pricing</TextLink>
+          <DemoLink />
         </div>
       </div>
     </div>
@@ -113,7 +114,7 @@ const Grow = ({ c }) => (
 const Faq = () => <AriaFaq place="onHowItWorks" />
 const Closing = ({ c }) => <ClosingCta note={c.note} />
 
-const SECTIONS = { hero: Hero, journey: Journey, look: Look, grow: Grow, faq: Faq, closing: Closing }
+const SECTIONS = { hero: Hero, journey: Journey, look: Look, nobody: NobodyTellsYou, grow: Grow, faq: Faq, closing: Closing }
 
 export default function HowItWorks({ parts }) {
   return <MarketingPage sections={SECTIONS} parts={parts} />

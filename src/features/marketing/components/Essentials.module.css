@@ -1,0 +1,47 @@
+/* The page is drawn in parts of its own width (cqw), so the notes stay beside the right places. It is 100 x 94. */
+.spread { position:relative; margin-top:32px; }
+.page { container-type:inline-size; position:relative; width:100%; max-width:560px; margin:0 auto; aspect-ratio:100/94; border-radius:16px; overflow:hidden; background:#fff; color:#191A22; }
+.page > * { position:absolute; left:0; right:0; }
+.page strong { display:block; font-family:Fraunces,Georgia,serif; font-weight:600; }
+
+.nav { top:0; height:11cqw; display:flex; align-items:center; gap:4.4cqw; padding:0 8cqw; font-size:max(2.4cqw,11px); color:#5E6169; }
+.nav b { margin-right:auto; color:#191A22; font:600 max(3.2cqw,14px)/1 Fraunces,Georgia,serif; }
+.hero { top:11cqw; height:59cqw; display:flex; align-items:center; gap:7cqw; padding:0 8cqw; background:#DFE5C8; }
+.hero img { width:31cqw; border-radius:.6cqw; box-shadow:1.6cqw 2cqw 4cqw -1.4cqw rgba(30,45,25,.5); }
+.hero strong { font-size:6.8cqw; line-height:1.1; letter-spacing:-.02em; }
+.buy { display:inline-block; margin-top:5cqw; padding:2.3cqw 5cqw; border-radius:9cqw; background:#191A22; color:#fff; font-size:max(2.8cqw,12px); font-weight:600; }
+.signup { bottom:0; height:24cqw; display:grid; align-content:center; gap:2.6cqw; padding:0 8cqw; background:#234A3C; color:#fff; }
+.signup strong { font-size:4.2cqw; line-height:1.2; }
+
+/* The form, and what takes its place when the reader has signed up. */
+.swap { display:grid; height:8cqw; overflow:hidden; font-size:max(2.7cqw,11.5px); font-weight:600; }
+.swap > div { grid-area:1/1; display:flex; align-items:center; gap:1.6cqw; transition:transform .6s cubic-bezier(.65,0,.15,1) 2s; }
+.field, .join { height:8cqw; line-height:8cqw; border-radius:9cqw; overflow:hidden; }
+.field { width:40cqw; padding:0 3.4cqw; background:#fff; color:#191A22; font-weight:500; }
+.field b { display:inline-block; font-weight:500; clip-path:inset(0 100% 0 0); }
+.join { padding:0 4cqw; background:#F05B45; color:#191A22; }
+.added { transform:translateY(110%); }
+.added i { width:1.8cqw; height:1.8cqw; border-radius:50%; background:#F05B45; }
+.play .field b { clip-path:inset(0); transition:clip-path 1s steps(16) .7s; }
+.play .swap > div:first-child { transform:translateY(-110%); }
+.play .swap > .added { transform:none; }
+
+.notes { display:grid; gap:20px; margin-top:32px; text-align:center; }
+@media (min-width:640px) and (max-width:1023px) { .notes { grid-template-columns:repeat(6,1fr); gap:28px 24px; margin-top:44px; } .notes li { grid-column:span 2; } .notes li:nth-child(4) { grid-column:2/span 2; } }
+
+/* Wide screens: the notes stand in the margins, level with their place on the page. */
+@media (min-width:1024px) {
+  .spread { --page:clamp(480px,48vw,580px); --gap:56px; margin-top:52px; }
+  .page { width:var(--page); max-width:none; }
+  .notes { display:block; margin:0; text-align:left; }
+  .notes li { position:absolute; right:0; width:calc((100% - var(--page))/2 - var(--gap)); top:calc(var(--page)*var(--y)/100); transform:translateY(-50%); }
+  .notes li::before { content:""; position:absolute; top:50%; right:calc(100% + 14px); width:calc(var(--gap) - 14px); height:1px; background:rgba(25,26,34,.3); transform:scaleX(0); transform-origin:100% 50%; transition:transform .8s cubic-bezier(.65,0,.15,1); }
+  .notes li:nth-child(1), .notes li:nth-child(2), .notes li:nth-child(4) { right:auto; left:0; text-align:right; }
+  .notes li:nth-child(1)::before, .notes li:nth-child(2)::before, .notes li:nth-child(4)::before { right:auto; left:calc(100% + 14px); transform-origin:0 50%; }
+  .play.play .notes li::before { transform:none; }
+  .notes li:nth-child(1) { --y:9.5; }
+  .notes li:nth-child(2) { --y:42; }
+  .notes li:nth-child(3) { --y:50; }
+  .notes li:nth-child(4), .notes li:nth-child(5) { --y:82; }
+}
+@media (prefers-reduced-motion:reduce) { .field b, .swap > div, .notes li::before { transition:none !important; } }

@@ -2,7 +2,7 @@
 
 import { Fragment, useEffect, useRef, useState } from 'react'
 import { ArrowDown } from 'lucide-react'
-import { AriaNote, Body, CtaButton, Eyebrow, GhostButton, TextLink, Title } from '@/components/brand/Brand'
+import { AriaNote, Body, CtaButton, DemoLink, Eyebrow, GhostButton, Title } from '@/components/brand/Brand'
 import { AriaFaq } from '@/features/marketing/components/Sections'
 import { MarketingPage } from '@/features/marketing/components/PageParts'
 import { Inline, Rich } from '@/content/Rich'
@@ -228,7 +228,7 @@ const Ending = ({ c }) => (
       {c.quote && <AriaNote className="mx-auto mt-5 max-w-xl sm:mt-6" textClass="md:text-[21px]">{c.quote}</AriaNote>}
       <div className="mt-7 flex flex-col items-center justify-center gap-4 sm:mt-10 sm:flex-row sm:gap-5">
         <CtaButton />
-        <TextLink to="/how-it-works">See How It Works</TextLink>
+        <DemoLink />
       </div>
     </div>
   </section>

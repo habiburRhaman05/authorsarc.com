@@ -1,5 +1,6 @@
 'use client'
 
+import { TextLink } from '@/components/brand/Brand'
 import { RollLabel } from '@/components/brand/ButtonEffects'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
@@ -188,8 +189,12 @@ export function StoryWall({ list, heading, text, cta, className }) {
 /** Homepage block inside "From our authors". */
 export function HomeStories({ heading, text }) {
   const { videos } = useReviews('onHome')
+  const all = { to: '/reviews', label: 'See all reviews' }
   return (
-    <StoryWall list={videos} className="reveal mx-auto mt-9 max-w-6xl px-4 sm:px-5 md:mt-14"
-      heading={heading} text={text} cta={{ to: '/reviews', label: 'See all reviews' }} />
+    <>
+      <StoryWall list={videos} className="reveal mx-auto mt-9 max-w-6xl px-4 sm:px-5 md:mt-14" heading={heading} text={text} cta={all} />
+      {/* one or two videos have no card with the button */}
+      {videos.length < 3 && <div className="mt-6 text-center"><TextLink to={all.to}>{all.label}</TextLink></div>}
+    </>
   )
 }

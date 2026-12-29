@@ -9,7 +9,7 @@ import { toast } from 'sonner'
 import { ArrowUpRight, CheckCircle2, Copy, Loader2, Mail, Phone, Send, Sparkles } from 'lucide-react'
 import { Form } from '@/components/ui/form'
 import { TextAreaField, TextField } from '@/features/onboarding/components/Fields'
-import { Body, CtaButton, Eyebrow, GhostButton, PageHero, Title } from '@/components/brand/Brand'
+import { Body, CtaButton, DemoLink, Eyebrow, PageHero, Title } from '@/components/brand/Brand'
 import { sendContactMessage } from '@/features/marketing/api'
 import { AriaFaq } from '@/features/marketing/components/Sections'
 import { MarketingPage } from '@/features/marketing/components/PageParts'
@@ -164,7 +164,7 @@ const Ending = ({ c }) => (
       <div className="relative text-center md:text-left">
         <img src="/aria/aria-guide.webp" alt="" aria-hidden loading="lazy" className="mx-auto mb-4 size-16 rounded-full border-2 border-black bg-white object-cover object-top md:hidden" />
         <h2 className="font-serif text-[24px] font-bold leading-[1.2] text-ink sm:text-[30px] md:text-[42px]"><Rich mark="story-shine">{c.heading}</Rich></h2>
-        <div className="mt-5 flex flex-wrap justify-center gap-3 sm:mt-7 sm:gap-4 md:justify-start"><CtaButton className="whitespace-nowrap" /><GhostButton to="/how-it-works" className="whitespace-nowrap">See How It Works</GhostButton></div>
+        <div className="mt-5 flex flex-wrap items-center justify-center gap-3 sm:mt-7 sm:gap-4 md:justify-start"><CtaButton className="whitespace-nowrap" /><DemoLink /></div>
       </div>
       <img src="/aria/aria-guide.webp" alt="Aria, the AuthorsARC guide" loading="lazy" className="relative mx-auto hidden aspect-[3/4] w-[210px] rotate-3 rounded-3xl border-2 border-black bg-white object-cover object-top shadow-[6px_8px_0_0_rgba(0,0,0,.12)] md:block" />
     </div>

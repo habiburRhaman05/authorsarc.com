@@ -2,9 +2,10 @@
 
 import { useEffect, useState } from 'react'
 import { toast } from 'sonner'
-import { BookOpen, Info, Pencil, Plus, Sparkles, Star, Trash2 } from 'lucide-react'
+import { Barcode, BookOpen, Info, Pencil, Plus, Sparkles, Star, Trash2 } from 'lucide-react'
 import { addBook, editBook, featureBook, removeBook } from '@/features/dashboard/api'
 import { cn } from '@/lib/utils'
+import BarcodeMaker from '@/components/tools/BarcodeMaker'
 import ImageUpload from '@/features/dashboard/components/ImageUpload'
 import { Badge, Btn, Card, Drawer, EmptyState, Field, PageHeader, Section, Select, SubTabs, TextArea, TextInput, Tip, TwoCol, useConfirm } from '@/components/dashboard/kit'
 import { SiteField, SiteGate } from '@/features/dashboard/components/site'
@@ -86,7 +87,7 @@ function BookDrawer({ initial, onClose, onSaved }) {
   )
 }
 
-function BookCard({ book, featured, showFeature, onEdit, onFeature, onDelete }) {
+function BookCard({ book, featured, showFeature, onEdit, onFeature, onBarcode, onDelete }) {
   const [label, tone] = STATUS[book.status] ?? [book.status, 'neutral']
   return (
     <Card className={cn('group flex gap-5 p-4 transition hover:shadow-[0_14px_32px_-20px_rgba(25,26,34,.35)] sm:p-5', featured && 'ring-2 ring-gold/60')}>
@@ -104,6 +105,7 @@ function BookCard({ book, featured, showFeature, onEdit, onFeature, onDelete }) 
         <div className="mt-auto flex flex-wrap items-center gap-1.5 pt-3">
           <Btn size="sm" icon={Pencil} onClick={onEdit}>Edit</Btn>
           {showFeature && !featured && <Btn size="sm" variant="ghost" icon={Star} onClick={onFeature}>Feature</Btn>}
+          {book.isbn && <Btn size="sm" variant="ghost" icon={Barcode} onClick={onBarcode}>Barcode</Btn>}
           <Btn size="icon-sm" variant="danger-ghost" onClick={onDelete} aria-label={`Delete ${book.title}`} className="ml-auto"><Trash2 className="size-3.5" /></Btn>
         </div>
       </div>
@@ -111,7 +113,7 @@ function BookCard({ book, featured, showFeature, onEdit, onFeature, onDelete }) 
   )
 }
 
-function Library({ books, limit, interval, reload, goTo, addSignal }) {
+function Library({ books, limit, interval, reload, goTo, addSignal, onBarcode }) {
   const confirm = useConfirm()
   const [editing, setEditing] = useState(null)
   const atLimit = books.length >= limit
@@ -146,7 +148,7 @@ function Library({ books, limit, interval, reload, goTo, addSignal }) {
         <Card><EmptyState icon={BookOpen} title="Add your first book" action={<Btn variant="primary" icon={Plus} onClick={() => setEditing(EMPTY)}>Add a book</Btn>}>Your books appear on your website’s Books page, with covers and buy links.</EmptyState></Card>
       ) : (
         <div className="grid gap-4 md:grid-cols-2">
-          {books.map((b) => <BookCard key={b.id} book={b} featured={b.id === featuredId && books.length > 1} showFeature={books.length > 1} onEdit={() => setEditing({ ...clean(b), id: b.id })} onFeature={() => feature(b)} onDelete={() => del(b)} />)}
+          {books.map((b) => <BookCard key={b.id} book={b} featured={b.id === featuredId && books.length > 1} showFeature={books.length > 1} onEdit={() => setEditing({ ...clean(b), id: b.id })} onFeature={() => feature(b)} onBarcode={() => onBarcode(b)} onDelete={() => del(b)} />)}
           {!atLimit && (
             <button type="button" onClick={() => setEditing(EMPTY)} className="flex min-h-[190px] flex-col items-center justify-center rounded-2xl border-2 border-dashed border-sand text-sm font-semibold text-muted-foreground transition hover:border-primary/50 hover:bg-white hover:text-primary">
               <Plus className="size-6" /><span className="mt-2">Add a book</span>
@@ -195,7 +197,8 @@ function FeaturedTexts() {
 }
 
 export default function BooksPage({ data, reload, goTo, sub, setSub }) {
-  const tab = sub === 'featured' ? 'featured' : 'library'
+  const tab = ['featured', 'barcode'].includes(sub) ? sub : 'library'
+  const [barcodeOf, setBarcodeOf] = useState(null)
   const limit = data.bookLimit ?? 3
   const [addSignal, setAddSignal] = useState(0)
   const atLimit = data.books.length >= limit
@@ -203,11 +206,11 @@ export default function BooksPage({ data, reload, goTo, sub, setSub }) {
     <>
       <PageHeader title="Books" desc="Your catalog, and the book your website puts first."
         actions={tab === 'library' && data.books.length > 0 && <Btn variant="primary" icon={Plus} disabled={atLimit} title={atLimit ? 'Book limit reached for your plan' : undefined} onClick={() => setAddSignal((n) => n + 1)}>Add book</Btn>}>
-        <SubTabs items={[['library', 'All books', data.books.length], ['featured', <span key="f" className="inline-flex items-center gap-1.5"><Sparkles className="size-3.5" />Featured book page</span>]]} value={tab} onChange={setSub} />
+        <SubTabs items={[['library', 'All books', data.books.length], ['featured', <span key="f" className="inline-flex items-center gap-1.5"><Sparkles className="size-3.5" />Featured book page</span>], ['barcode', <span key="b" className="inline-flex items-center gap-1.5"><Barcode className="size-3.5" />ISBN barcode</span>]]} value={tab} onChange={(next) => { setBarcodeOf(null); setSub(next) }} />
       </PageHeader>
       {tab === 'library'
-        ? <Library books={data.books} limit={limit} interval={data.billing.interval} reload={reload} goTo={goTo} addSignal={addSignal} />
-        : <FeaturedTexts />}
+        ? <Library books={data.books} limit={limit} interval={data.billing.interval} reload={reload} goTo={goTo} addSignal={addSignal} onBarcode={(b) => { setBarcodeOf(b); setSub('barcode') }} />
+        : tab === 'featured' ? <FeaturedTexts /> : <BarcodeMaker books={data.books.filter((b) => b.isbn)} start={barcodeOf} />}
     </>
   )
 }

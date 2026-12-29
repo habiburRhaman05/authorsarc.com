@@ -18,7 +18,9 @@ import { AriaFrame, AriaSays, Body, Eyebrow, Hl, Title } from '@/components/bran
 import DashboardRedirectLoader from '@/features/onboarding/components/DashboardRedirectLoader'
 import { submitGetStarted, lookupIsbn } from '@/features/onboarding/api'
 import { setSession } from '@/lib/session'
-import { useSettings } from '@/content/ContentProvider'
+import { useOffers, useSettings } from '@/content/ContentProvider'
+import StartFromPreview from '@/features/onboarding/components/StartFromPreview'
+import { pictureFile, readPreview } from '@/features/onboarding/sneakPeek'
 import { isValidIsbn, GENRES, STEP_FIELDS, defaultValues, requiredFields, hiddenFields, FIELD_LABELS, resolver } from '@/features/onboarding/schema'
 
 const DRAFT_KEY = 'authorsarc-get-started-draft-v1'
@@ -86,7 +88,7 @@ function Rail({ step, setStep, maxStep, percent, saved }) {
         <AriaFrame src={`/aria/hiw-${Math.min(step, 2) + 1}.webp`} alt="Aria helping you get started" className="!opacity-100 !transform-none" bare />
         <p className="mt-5 font-serif text-[18px] font-semibold text-ink">What happens next</p>
         <ul className="mt-3 space-y-3 text-[15px] leading-relaxed text-[#6D7078]">
-          <li className="flex gap-3"><span className="grid size-6 shrink-0 place-items-center rounded-full bg-rust text-[12px] font-bold text-white">1</span>Choose your plan.</li>
+          <li className="flex gap-3"><span className="grid size-6 shrink-0 place-items-center rounded-full bg-rust text-[12px] font-bold text-white">1</span>Choose your plan. Your free trial starts there.</li>
           <li className="flex gap-3"><span className="grid size-6 shrink-0 place-items-center rounded-full bg-rust text-[12px] font-bold text-white">2</span>We build your author home from your details.</li>
           <li className="flex gap-3"><span className="grid size-6 shrink-0 place-items-center rounded-full bg-rust text-[12px] font-bold text-white">3</span>Review it, go live, and grow your ARC.</li>
         </ul>
@@ -113,7 +115,7 @@ export default function GetStarted() {
     const q = {}
     if (params.get('isbn')) q.isbn = params.get('isbn')
     if (params.get('instagram')) q.instagram = params.get('instagram').replace(/^@/, '')
-    return { ...defaultValues, ...draft, ...q, mode: 'published', photo: undefined, cover: undefined, backCover: undefined, logo: undefined }
+    return { ...defaultValues, ...draft, ...q, mode: draft.mode === 'prepublished' ? 'prepublished' : 'published', photo: undefined, cover: undefined, backCover: undefined, logo: undefined }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
@@ -131,6 +133,24 @@ export default function GetStarted() {
     if (touched.length) trigger(touched)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mode])
+
+  // A Sneak Peek preview fills the form, from a pasted link or because the preview itself led here with its details.
+  const { templates } = useOffers()
+  const [filled, setFilled] = useState(false)
+  const fillFrom = async (preview, email) => {
+    const found = readPreview(preview, templates.filter((t) => t.status === 'live').map((t) => t.id))
+    if (!found) return false
+    for (const [name, value] of Object.entries(found.values)) setValue(name, value, { shouldDirty: true })
+    const files = await Promise.all(found.pictures.map(async ([name, url]) => [name, await pictureFile(url, name)]))
+    for (const [name, file] of files) if (file) setValue(name, file, { shouldDirty: true })
+    if (email && !getValues('email')) setValue('email', email, { shouldDirty: true })
+    setFilled(true)
+    return true
+  }
+  useEffect(() => {
+    if (params.get('title')) fillFrom(new URLSearchParams(window.location.search))
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
   // progress = required fields filled
   const percent = useMemo(() => {
@@ -242,6 +262,8 @@ export default function GetStarted() {
                 <AriaSays className="mt-5">See? You already did most of the homework.</AriaSays>
               </div>
             </div>
+
+            <StartFromPreview onFill={fillFrom} filled={filled} open={params.get('demo') === 'saved'} />
 
             <Form {...form}>
               <form onSubmit={handleSubmit(onSubmit, onInvalid)} noValidate className="mt-10 grid gap-6 lg:grid-cols-[300px_1fr] lg:gap-8">

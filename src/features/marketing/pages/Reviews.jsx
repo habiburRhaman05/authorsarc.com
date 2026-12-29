@@ -1,13 +1,12 @@
 'use client'
 
-import { Body, Eyebrow, PageHero, Title } from '@/components/brand/Brand'
+import { Body, DemoLink, Eyebrow, PageHero, Title } from '@/components/brand/Brand'
 import { useReviews, useSettings } from '@/content/ContentProvider'
 import { Rich } from '@/content/Rich'
 import { MarketingPage } from '@/features/marketing/components/PageParts'
-import { ReviewCard } from '@/features/marketing/components/ReviewsMarquee'
+import ReviewCards from '@/features/marketing/components/ReviewCards'
 import { AriaFaq, ClosingCta } from '@/features/marketing/components/Sections'
 import { StoryWall } from '@/features/marketing/components/VideoStories'
-import { cn } from '@/lib/utils'
 
 /* Texts: REVIEWS_PAGE in src/content/smallPages.js; the reviews and videos have their own page in the admin area. */
 
@@ -35,13 +34,11 @@ function Videos({ c }) {
           <Title className="mt-2"><Rich>{c.heading}</Rich></Title>
         </div>
         <StoryWall list={videos} className="reveal mt-8 md:mt-12" heading={c.cardHeading} text={c.cardText} cta={{ to: '/get-started', label: contact.cta }} />
+        <div className="mt-6 text-center"><DemoLink /></div>
       </div>
     </section>
   )
 }
-
-/* Fewer reviews get fewer, centred columns. */
-const COLUMNS = { 1: 'sm:max-w-md', 2: 'sm:grid sm:max-w-3xl sm:grid-cols-2', 3: 'sm:grid sm:grid-cols-2 lg:grid-cols-3' }
 
 function Written({ c }) {
   const { written } = useReviews('onReviews')
@@ -53,10 +50,7 @@ function Written({ c }) {
           <Eyebrow>{c.eyebrow}</Eyebrow>
           <Title className="mt-2"><Rich>{c.heading}</Rich></Title>
         </div>
-        {/* phone: one row to swipe through; larger screens: a grid */}
-        <div className={cn('reveal -mx-4 mt-8 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-3 [scrollbar-width:none] sm:mx-auto sm:gap-5 sm:overflow-visible sm:px-0 sm:pb-0 md:mt-12 [&::-webkit-scrollbar]:hidden', COLUMNS[written.length] ?? 'sm:grid sm:grid-cols-2 lg:grid-cols-4')}>
-          {written.map((r, i) => <div key={r.id} className="flex w-[84%] shrink-0 snap-center sm:w-auto"><ReviewCard r={r} i={i} fluid /></div>)}
-        </div>
+        <ReviewCards list={written} />
       </div>
     </section>
   )

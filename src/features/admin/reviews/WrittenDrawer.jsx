@@ -1,12 +1,11 @@
 import { useState } from 'react'
 import { ImagePlus, Star } from 'lucide-react'
 import { Avatar, Btn, Field, TextArea, TextInput } from '@/components/dashboard/kit'
-import { ReviewCard } from '@/features/marketing/components/ReviewsMarquee'
-import { REVIEW_PAGES, WRITTEN } from '@/content/reviews'
+import { ReviewCard } from '@/features/marketing/components/ReviewCards'
+import { WRITTEN } from '@/content/reviews'
 import { cn } from '@/lib/utils'
 import MediaPicker from '../media/MediaPicker'
 import { ItemDrawer, Marked, useItemForm } from '../components/ItemDrawer'
-import Places from '../components/Places'
 
 export default function WrittenDrawer({ item, isNew, onDone, onClose }) {
   const editor = useItemForm({ item, fields: WRITTEN, onDone, onClose })
@@ -30,8 +29,7 @@ export default function WrittenDrawer({ item, isNew, onDone, onClose }) {
         </div>
         <Stars value={form.stars} onChange={(stars) => set({ stars })} />
       </div>
-      <Places pages={REVIEW_PAGES} form={form} set={set} />
-      {form.quote.trim() && form.name.trim() && <div><p className="mb-2 text-[13px] font-semibold text-ink">On your website</p><ReviewCard r={form} i={0} fluid /></div>}
+      {form.quote.trim() && form.name.trim() && <div><p className="mb-2 text-[13px] font-semibold text-ink">On your Reviews page</p><ReviewCard r={form} i={0} /></div>}
       {picking && <MediaPicker current={form.photo.src} onClose={() => setPicking(false)} onPick={(m) => { set({ photo: { src: m.url, alt: '' } }); setPicking(false) }} />}
     </ItemDrawer>
   )

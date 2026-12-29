@@ -35,8 +35,10 @@ export const SETTINGS = {
       title: 'Contact and buttons',
       fields: {
         email: email('Contact email', 'plottwist@authorsarc.com', { required: true, hint: 'Shown in the footer, on the contact page and in help messages.' }),
-        cta: text('Main button', 'Build My Author Site', { required: true, hint: 'The coral button on every page. It opens the sign-up.' }),
-        demo: link('Sneak Peek address', DEMO, { required: true, typed: true, hint: 'Opened by the button in the Sneak Peek promotion on the home page.' }),
+        cta: text('Main button', 'Start My Author Website', { required: true, hint: 'The coral button on every page. It opens the sign-up.' }),
+        demo: link('Sneak Peek address', DEMO, { required: true, typed: true, hint: 'Opened by every demo button and link.' }),
+        demoCta: text('Demo link', 'Rather see a free demo first?', { hint: 'The quiet link beside the main button on every page. Leave empty to hide it.' }),
+        haveDemo: text('Link for people with a demo', 'Already have a demo? Start from it', { hint: 'Opens the sign-up and brings their demo over. Leave empty to hide it.' }),
       },
     },
     announcement: {
@@ -71,8 +73,8 @@ export const SETTINGS = {
         heading: heading('Headline', 'You wrote the book.\nWe help with what comes next.'),
         text: long('Text', 'A simple author home that grows with you through every chapter of your author journey (ARC).', { rows: 2 }),
         columns: rows('Columns', COLUMN, [
-          { id: 'explore', title: 'Explore', links: links([['Home', '/'], ['How It Works', '/how-it-works'], ['Author Websites', '/#styles-slider'], ['Website Styles', '/#styles-slider'], ['Pricing', '/pricing'], ['Our Story', '/our-story'], ['Reviews', '/reviews'], ['Live Demo', DEMO], ['FAQ', '/#faq']]) },
-          { id: 'company', title: 'AuthorsARC', links: links([['Contact', '/contact'], ['Publishing Services', 'mailto:'], ['Marketing', 'mailto:'], ['Services', 'mailto:'], ['Resources', 'mailto:']]) },
+          { id: 'explore', title: 'Explore', links: links([['Home', '/'], ['How It Works', '/how-it-works'], ['Author Websites', '/how-it-works#styles'], ['Website Styles', '/how-it-works#styles'], ['Pricing', '/pricing'], ['Our Story', '/our-story'], ['Reviews', '/reviews'], ['Live Demo', DEMO], ['FAQ', '/#faq']]) },
+          { id: 'company', title: 'AuthorsARC', links: links([['Contact', '/contact'], ['Free ISBN Barcode', '/isbn-barcode'], ['Publishing Services', 'mailto:'], ['Marketing', 'mailto:'], ['Services', 'mailto:'], ['Resources', 'mailto:']]) },
         ], { item: 'column', max: 4 }),
         showEmail: toggle('Show the contact email below the last column', true),
         emailTitle: text('Headline above the email', 'Contact'),

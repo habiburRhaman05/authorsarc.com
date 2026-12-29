@@ -6,6 +6,7 @@ const STATUS = {
 }
 const EVENTS = {
   webhook_failed: 'A GHL message failed', build_failed: 'Website build failed', books_sync_failed: 'Books did not reach the website',
+  payment_email_reported: 'Paid with another email, please connect the payment', payment_linked: 'Payment connected',
   plan_change_unmatched: 'Plan change without a matching author', duplicate_subaccount: 'Duplicate sub-account',
 }
 const words = (key) => { const text = key.replace(/_/g, ' '); return text[0].toUpperCase() + text.slice(1) }

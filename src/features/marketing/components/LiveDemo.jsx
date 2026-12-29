@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { ArrowUpRight, Pause, Play } from 'lucide-react'
 import { InkFill } from '@/components/brand/ButtonEffects'
-import { Eyebrow } from '@/components/brand/Brand'
+import { Eyebrow, HaveDemo } from '@/components/brand/Brand'
 import { useSettings } from '@/content/ContentProvider'
 import { Rich } from '@/content/Rich'
 
@@ -88,6 +88,7 @@ export function LiveDemo({ c }) {
             <InkFill icon={ArrowUpRight} up>{c.button}</InkFill>
           </a>
           <p className="text-[13.5px] text-ink/65 sm:text-[14px]">{c.note}</p>
+          <HaveDemo />
           {c.quote && <figure className="mt-4 flex items-center gap-3 text-left">
             <img src="/sneak-peek/aria-avatar.webp" alt="" loading="lazy" className="size-11 shrink-0 rounded-full border-2 border-white object-cover shadow-md sm:size-12" />
             <blockquote className="font-serif text-[15px] italic leading-snug text-ink sm:text-[16.5px]">{c.quote} <span className="font-semibold not-italic text-rust">Aria</span></blockquote>

@@ -1,8 +1,8 @@
 /* Where a link can lead without typing an address (see features/admin/content/LinkField.jsx). */
 
 export const LINK_TARGETS = {
-  Pages: [['Home', '/'], ['How It Works', '/how-it-works'], ['Our Story', '/our-story'], ['Pricing', '/pricing'], ['Reviews', '/reviews'], ['Contact', '/contact'], ['Privacy Policy', '/privacy-policy'], ['Sign-up', '/get-started'], ['Log in', '/login']],
-  'Parts of the home page': [['Website styles', '/#styles-slider'], ['Questions and answers', '/#faq']],
+  Pages: [['Home', '/'], ['How It Works', '/how-it-works'], ['Our Story', '/our-story'], ['Pricing', '/pricing'], ['Reviews', '/reviews'], ['Contact', '/contact'], ['Free ISBN Barcode', '/isbn-barcode'], ['Privacy Policy', '/privacy-policy'], ['Sign-up', '/get-started'], ['Log in', '/login']],
+  'Parts of a page': [['Website styles', '/how-it-works#styles'], ['Questions and answers', '/#faq']],
   Other: [['An email to your contact address', 'mailto:']],
 }
 

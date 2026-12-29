@@ -28,7 +28,7 @@ export default function ReviewsPage() {
   const { values } = editor
 
   const row = (item, put) => {
-    const places = placesOf(item)
+    const places = tab === 'videos' ? placesOf(item) : ['Reviews page']
     const large = tab === 'videos' && largeOn(values.videos.list, item)
     return {
       dim: !item.show || places.length === 0,

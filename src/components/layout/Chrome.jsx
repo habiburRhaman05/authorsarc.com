@@ -24,7 +24,7 @@ function AnnouncementBar({ bar }) {
 
 /**
  * The one site header used on every page.
- * Always floats over the page so each hero's background runs behind it seamlessly.
+ * A bar across the whole screen; what is in it keeps to the width of the page. It lies over the page, so each page leaves room for it.
  */
 export function SiteHeader({ overlay = false, shadow = true }) {
   const [open, setOpen] = useState(false)
@@ -43,14 +43,13 @@ export function SiteHeader({ overlay = false, shadow = true }) {
   const hasBar = announcement.show && announcement.text
   const linkCls = ({ isActive }) => cn('navlink transition-colors hover:text-ink', isActive && 'text-ink font-semibold')
   const header = (
-    <header className={cn('inset-x-0 top-0', hasBar ? 'absolute' : 'fixed', 'z-50 px-3 pt-3 transition-all duration-300 sm:px-6', scrolled && 'pt-2')}>
-      <div className="mx-auto max-w-6xl">
-        <div className={cn(
-          'flex items-center justify-between rounded-full border bg-white/90 py-2 pl-5 pr-2 backdrop-blur-xl transition-all duration-300',
-          scrolled ? 'border-sand' : 'border-white/70',
-          shadow && (scrolled ? 'shadow-[0_18px_45px_-20px_rgba(11,20,38,.35)]' : 'shadow-[0_8px_30px_-16px_rgba(11,20,38,.25)]'),
-        )}>
-          <Link to="/" aria-label="AuthorsARC home"><Logo className="h-9 md:h-11" /></Link>
+    <header className={cn(
+      'inset-x-0 top-0', hasBar ? 'absolute' : 'fixed', 'z-50 border-b border-sand bg-white/95 backdrop-blur-xl transition-shadow duration-300',
+      shadow && scrolled && 'shadow-[0_14px_30px_-22px_rgba(11,20,38,.45)]',
+    )}>
+      <div className="px-4 sm:px-5">
+        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between md:h-[72px]">
+          <Link to="/" aria-label="AuthorsARC home"><Logo className="h-[30px] min-[360px]:h-9 md:h-11" /></Link>
           <nav className="hidden items-center gap-7 font-serif text-[15px] font-medium text-ink/80 lg:flex">
             {nav.map(([t, h], i) => isExternal(h)
               ? <a key={i} href={h} target="_blank" rel="noopener" className={linkCls({ isActive: false })}>{t}</a>
@@ -62,20 +61,20 @@ export function SiteHeader({ overlay = false, shadow = true }) {
             ) : (
               <>
                 <Link to="/login" className="hidden px-3 text-[13px] font-medium text-ink/70 hover:text-ink sm:inline">{menu.login}</Link>
-                <Link to="/get-started" className="btn-gold btn-roll flex items-center gap-1.5 rounded-full px-5 py-2.5 text-[13px] font-semibold"><RollLabel>{menu.start}</RollLabel></Link>
+                <Link to="/get-started" className="btn-gold btn-roll flex items-center gap-1.5 rounded-full px-4 min-[360px]:px-5 py-2.5 text-[13px] font-semibold"><RollLabel>{menu.start}</RollLabel></Link>
               </>
             )}
             <button onClick={() => setOpen((o) => !o)} aria-label="Menu" aria-expanded={open} className="grid size-10 place-items-center rounded-full text-ink hover:bg-ink/5 lg:hidden">{open ? <X className="size-5" /> : <Menu className="size-5" />}</button>
           </div>
         </div>
         {open && (
-          <div className="mt-2 flex flex-col gap-1 rounded-3xl border border-sand bg-white p-3 shadow-xl animate-in fade-in slide-in-from-top-2 lg:hidden" onClick={() => setOpen(false)}>
+          <div className="mx-auto flex max-h-[calc(100dvh-4rem)] max-w-6xl flex-col overflow-y-auto border-t border-sand py-2 animate-in fade-in slide-in-from-top-2 lg:hidden" onClick={() => setOpen(false)}>
             {nav.map(([t, h], i) => isExternal(h) ? (
-              <a key={i} href={h} target="_blank" rel="noopener" className="rounded-xl px-4 py-3 text-[15px] font-medium text-ink hover:bg-secondary">{t}</a>
+              <a key={i} href={h} target="_blank" rel="noopener" className="rounded-xl px-3 py-3 text-[15px] font-medium text-ink hover:bg-secondary">{t}</a>
             ) : (
-              <NavLink key={i} to={h} end className={({ isActive }) => cn('rounded-xl px-4 py-3 text-[15px] font-medium text-ink hover:bg-secondary', isActive && 'bg-accent text-rustdeep')}>{t}</NavLink>
+              <NavLink key={i} to={h} end className={({ isActive }) => cn('rounded-xl px-3 py-3 text-[15px] font-medium text-ink hover:bg-secondary', isActive && 'bg-accent text-rustdeep')}>{t}</NavLink>
             ))}
-            <Link to={auth?.token ? home : '/login'} className="rounded-xl px-4 py-3 text-[15px] font-medium text-ink hover:bg-secondary">{auth?.token ? 'Dashboard' : menu.login}</Link>
+            <Link to={auth?.token ? home : '/login'} className="rounded-xl px-3 py-3 text-[15px] font-medium text-ink hover:bg-secondary">{auth?.token ? 'Dashboard' : menu.login}</Link>
           </div>
         )}
       </div>

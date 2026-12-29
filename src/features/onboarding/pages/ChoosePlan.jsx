@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from '@/lib/router'
-import { ArrowUpRight, BookOpen, Check, Eye, Loader2, X } from 'lucide-react'
+import { ArrowUpRight, BookOpen, Check, Loader2, ShieldCheck } from 'lucide-react'
 import { GsFooter, GsHeader } from '@/components/layout/Chrome'
 import { AriaSays, Body, Eyebrow, Hl, Title } from '@/components/brand/Brand'
 import { Button } from '@/components/ui/button'
@@ -16,133 +16,80 @@ import { PLAN_LEVELS } from '@/content/pricing'
 import { templateId } from '@/content/templates'
 
 const MONTHLY_BOOKS = 3
+const LEVELS = Object.keys(PLAN_LEVELS)
 const tierOf = (p) => (p?.tier === 'momentum' ? 'momentum' : 'foundation')
+const priceIn = (plan, interval) => plan?.prices.find((p) => p.interval === interval)
+const amountOf = (price) => price.label.split('/')[0]
+const inDays = (days) => new Date(Date.now() + days * 86_400_000).toLocaleDateString('en-US', { month: 'long', day: 'numeric' })
 function savings(plan) {
-  const m = plan.prices.find((p) => p.interval === 'month')?.amount
-  const y = plan.prices.find((p) => p.interval === 'year')?.amount
-  if (!m || !y || y >= m * 12) return 0
-  return Math.round(((m * 12 - y) / (m * 12)) * 100)
+  const [m, y] = [priceIn(plan, 'month')?.amount, priceIn(plan, 'year')?.amount]
+  return m && y && y < m * 12 ? Math.round((1 - y / (m * 12)) * 100) : 0
 }
 
-/** What a plan includes, in the words of its card on the website. */
-function Included({ card, plan, limit }) {
-  const all = card?.points.length ? card.points : (plan.includes ?? []).map((title) => ({ title, soon: false }))
-  return all.slice(0, limit).map(({ title, soon }) => (
-    <li key={title} className="flex gap-2"><Check className="mt-0.5 size-4 shrink-0 text-forest" /><span>{title}{soon && <span className="ml-1.5 whitespace-nowrap rounded-full border border-black/15 px-1.5 text-[10.5px] font-semibold text-muted-foreground">Rolling out soon</span>}</span></li>
-  ))
-}
-
-/** Side panel: the website this plan gives you. */
-function Preview({ plan, meta, card, interval, action, onClose }) {
-  const price = plan.prices.find((p) => p.interval === interval) ?? plan.prices[0]
-  useEffect(() => {
-    const onKey = (e) => e.key === 'Escape' && onClose()
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [onClose])
-  return (
-    <div className="fixed inset-0 z-50 flex justify-end">
-      <button type="button" aria-label="Close preview" onClick={onClose} className="absolute inset-0 bg-ink/40 backdrop-blur-sm animate-in fade-in" />
-      <aside className="relative flex h-full w-full max-w-2xl flex-col overflow-y-auto bg-white shadow-2xl animate-in slide-in-from-right duration-300">
-        <div className="sticky top-0 z-10 flex items-center justify-between border-b border-sand bg-white/95 px-6 py-4 backdrop-blur">
-          <div>
-            <p className="text-[11px] font-semibold uppercase tracking-[.18em] text-primary">Website preview</p>
-            <h3 className="font-serif text-2xl">{plan.style}{meta && <span className="text-muted-foreground"> · {meta.blurb}</span>}</h3>
-          </div>
-          <button type="button" onClick={onClose} aria-label="Close" className="grid size-10 place-items-center rounded-full hover:bg-secondary"><X className="size-5" /></button>
-        </div>
-        <div className="space-y-6 p-6">
-          {meta?.image.src && (
-            <div className="overflow-hidden rounded-2xl border border-sand shadow-lg">
-              <div className="flex items-center gap-1.5 border-b border-sand bg-secondary px-3 py-2"><span className="size-2.5 rounded-full bg-[#F87171]" /><span className="size-2.5 rounded-full bg-[#FBBF24]" /><span className="size-2.5 rounded-full bg-[#34D399]" /><span className="ml-3 truncate text-xs text-muted-foreground">yourname.com</span></div>
-              <img src={meta.image.src} alt={`${plan.style} website template`} className="w-full" />
-            </div>
-          )}
-          {meta && (
-            <div className="flex flex-wrap items-center justify-between gap-4">
-              <p className="text-sm text-muted-foreground"><b className="text-foreground">Best for:</b> {meta.best}</p>
-              <div className="flex gap-2">{meta.colors.map((c) => <span key={c} className="size-7 rounded-full border border-black/10" style={{ background: c }} />)}</div>
-            </div>
-          )}
-          <div className="rounded-2xl bg-secondary p-5">
-            <p className="text-2xl font-bold">{price.label}</p>
-            {plan.trialDays > 0 && <p className="mt-1 text-sm text-muted-foreground">{plan.trialDays}-day free trial, cancel any time</p>}
-            <ul className="mt-4 grid gap-2 text-sm sm:grid-cols-2">
-              <li className="flex gap-2"><BookOpen className="mt-0.5 size-4 shrink-0 text-primary" />{interval === 'year' ? 'Unlimited books' : `Up to ${MONTHLY_BOOKS} books`}</li>
-              <Included card={card} plan={plan} />
-            </ul>
-          </div>
-          <div className="flex flex-wrap gap-3">
-            {action}
-            {meta?.demo && <a href={meta.demo} target="_blank" rel="noopener" className="inline-flex h-10 items-center gap-1.5 rounded-full border border-sand px-5 text-sm font-semibold hover:bg-secondary">Open the live template <ArrowUpRight className="size-4" /></a>}
-          </div>
-        </div>
-      </aside>
-    </div>
-  )
-}
-
+/** Foundation or Momentum, monthly or yearly. The style was chosen at sign-up: GHL has one plan per style, so it only picks the payment link. */
 export default function ChoosePlan() {
   const offers = useOffers()
-  const session = getSession()
-  const auth = getAuth()
+  const [params] = useSearchParams()
+  const [session] = useState(getSession)
+  const [auth] = useState(getAuth)
   const isAuthor = auth?.token && auth?.user?.role === 'author'
   const [plans, setPlans] = useState(null)
   const [mine, setMine] = useState(null) // overview of a signed-in author: { plan, upgradeUrl, billing }
   const [error, setError] = useState('')
   const [interval, setInterval] = useState('month')
-  const [params] = useSearchParams()
-  const [tier, setTier] = useState(params.get('tier') === 'momentum' || session?.tier === 'momentum' ? 'momentum' : 'foundation')
-  const [preview, setPreview] = useState(null)
 
   useEffect(() => {
     fetchPlans(session?.email || auth?.user?.email).then((d) => setPlans(d.plans ?? d)).catch((e) => setError(e.message))
-    if (isAuthor) myOverview().then((d) => { setMine(d); if (d.plan?.interval) setInterval(d.plan.interval); if (d.tier) setTier(d.tier) }).catch(() => {})
+    if (isAuthor) myOverview().then((d) => { setMine(d); if (d.plan?.interval) setInterval(d.plan.interval) }).catch(() => {})
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   const current = mine?.plan
   const subscribed = Boolean(current) && mine?.billing?.status !== 'cancelled'
-  const chosen = (session?.style || current?.style || '').toLowerCase()
-  // Both tiers are listed only once Momentum is on sale; until then this page shows Foundation as before.
+  const style = templateId(String((subscribed ? current.style : session?.style || current?.style || mine?.profile?.style) || ''))
   // Someone who already has a plan sees every plan, also one that is no longer offered to new authors.
   const choice = subscribed ? plans || [] : plansToChoose(plans || [], offers)
   const cardFor = (level) => offers.cards.find((card) => card.plan === level)
   const nameOf = (level) => cardFor(level)?.name ?? PLAN_LEVELS[level]
-  const styleMeta = (style) => offers.templates.find((t) => t.id === templateId(String(style)))
-  const tiers = [...new Set(choice.map(tierOf))]
-  const shownTier = tiers.includes(tier) ? tier : tiers[0] ?? 'foundation'
-  const visible = choice.filter((p) => tierOf(p) === shownTier && p.prices.some((x) => x.interval === interval))
-  const bestSaving = Math.max(0, ...choice.map(savings))
+  const styleName = offers.templates.find((t) => t.id === style)?.name ?? current?.style
+  const levels = LEVELS.map((level) => {
+    const all = choice.filter((p) => tierOf(p) === level)
+    // An author who has a website keeps its look, so any style's plan does when theirs is not known.
+    return { level, card: cardFor(level), plan: all.find((p) => templateId(p.style) === style) ?? (isAuthor ? all[0] : undefined), any: all[0] }
+  }).filter((x) => x.any)
+  const bestSaving = Math.max(0, ...levels.map((x) => savings(x.plan ?? x.any)))
+  const wanted = params.get('tier') || session?.tier
 
-  const actionFor = (p, price, big = false) => {
-    const isCurrent = subscribed && current.planId === p.id && current.interval === interval
-    const cls = cn('w-full', big && 'h-11')
-    if (isCurrent) return <Button disabled className={cls}>Your current plan</Button>
-    // Already subscribed: another payment link would create a second sub-account and a second charge.
+  const actionFor = ({ level, plan }, price) => {
+    const cls = 'h-12 w-full text-[16px]'
     if (subscribed) {
+      if (tierOf(current) === level && current.interval === interval) return <Button disabled className={cls}>Your current plan</Button>
+      // Another payment link would create a second sub-account and a second charge.
       return mine?.upgradeUrl
         ? <Button asChild className={cls}><a href={mine.upgradeUrl} target="_blank" rel="noopener">Switch in billing <ArrowUpRight /></a></Button>
         : <Button disabled className={cls}>Contact support to switch</Button>
     }
-    return price?.paymentUrl
-      ? <Button asChild className={cls}><a href={price.paymentUrl}>Start free trial</a></Button>
-      : <Button disabled className={cls}>Coming soon</Button>
+    // Paying without a sign-up would leave a payment nobody belongs to.
+    if (!session?.email && !isAuthor) return <Button asChild className={cls}><Link to={`/get-started${level === 'momentum' ? '?tier=momentum' : ''}`}>Start my website</Link></Button>
+    if (!plan || !price?.paymentUrl) return <Button disabled className={cls}>Coming soon for your style</Button>
+    return <Button asChild className={cls}><a href={price.paymentUrl}>{plan.trialDays > 0 ? `Start my ${plan.trialDays}-day free trial` : `Choose ${nameOf(level)}`}</a></Button>
   }
 
   return (
     <div className="min-h-screen bg-paper text-foreground">
       <GsHeader />
-      <main className="mx-auto max-w-6xl px-4 pb-16 pt-32 sm:px-6 md:pt-40">
+      <main className="mx-auto max-w-5xl px-4 pb-16 pt-32 sm:px-6 md:pt-40">
         <div className="text-center">
-          <Eyebrow>{subscribed ? 'Your plan' : 'Chapter two · Choose'}</Eyebrow>
-          <Title as="h1" className="mt-3 md:text-[58px]">{subscribed ? <>Your AuthorsARC <Hl>plan.</Hl></> : <>Choose the look that feels like <Hl>you.</Hl></>}</Title>
-          {!subscribed && <AriaSays className="mt-4">This one says mysterious novelist. This one says I own bookmarks.</AriaSays>}
+          <Eyebrow>{subscribed ? 'Your plan' : 'Chapter two · Choose your plan'}</Eyebrow>
+          <Title as="h1" className="mt-3 md:text-[58px]">{subscribed ? <>Your AuthorsARC <Hl>plan.</Hl></> : <>Pick your plan. <Hl>Start free.</Hl></>}</Title>
+          {!subscribed && <AriaSays className="mt-4">Only two choices. I promised Paul I’d keep it short.</AriaSays>}
         </div>
         <Body className="mx-auto mt-4 max-w-2xl text-center">
           {subscribed
-            ? 'Every plan includes your author website. The style decides how it looks; yearly plans add unlimited books.'
-            : 'Your details are saved. Pick the look you love and start your free trial - your website is built right after.'}
+            ? 'Every plan includes your author website. Yearly plans add unlimited books.'
+            : session?.email && styleName
+              ? <>Your details are saved, and your website will use the <b className="font-semibold text-ink">{styleName}</b> style. We build it as soon as your trial starts.</>
+              : 'Both plans include your author website, in the style you choose.'}
         </Body>
 
         {subscribed && (
@@ -156,84 +103,64 @@ export default function ChoosePlan() {
           </div>
         )}
 
-        {tiers.length > 1 && (
-          <div role="tablist" aria-label="Plan" className="mx-auto mt-8 grid max-w-2xl grid-cols-2 gap-3">
-            {tiers.map((t) => (
-              <button key={t} type="button" role="tab" aria-selected={shownTier === t} onClick={() => setTier(t)}
-                className={cn('rounded-2xl border-2 bg-white p-4 text-left transition', shownTier === t ? 'border-rust ring-4 ring-rust/15' : 'border-black/15 hover:border-black/40')}>
-                <span className="block font-serif text-xl font-semibold text-ink">{nameOf(t)}</span>
-                <span className="mt-1 block text-xs leading-snug text-muted-foreground sm:text-[13px]">{cardFor(t)?.text}</span>
-              </button>
-            ))}
-          </div>
-        )}
-
         <div className="mt-8 flex justify-center">
-          <div className="inline-flex rounded-full bg-[#EDE6DA] p-1">
+          <div role="group" aria-label="Billing period" className="inline-flex rounded-full bg-[#EDE6DA] p-1">
             {['month', 'year'].map((i) => (
-              <button key={i} type="button" onClick={() => setInterval(i)} className={cn('rounded-full px-5 py-2 text-sm font-semibold transition', interval === i ? 'border border-rust bg-white text-ink' : 'text-ink/50 hover:text-ink')}>
+              <button key={i} type="button" aria-pressed={interval === i} onClick={() => setInterval(i)} className={cn('min-h-11 rounded-full border px-5 text-sm font-semibold transition', interval === i ? 'border-rust bg-white text-ink' : 'border-transparent text-ink/60 hover:text-ink')}>
                 {i === 'month' ? 'Monthly' : 'Yearly'}
-                {i === 'year' && bestSaving > 0 && <span className={cn('ml-2 rounded-full px-2 py-0.5 text-[10px]', 'text-rust')}>Save {bestSaving}%</span>}
+                {i === 'year' && bestSaving > 0 && <span className="ml-2 text-[12px] text-rustdeep">Save up to {bestSaving}%</span>}
               </button>
             ))}
           </div>
         </div>
 
-        {error && <p className="mt-10 text-center text-red-600">Could not load plans: {error}</p>}
+        {error && <p role="alert" className="mt-10 text-center text-red-700">Could not load plans: {error}</p>}
         {!plans && !error && <div className="mt-16 flex justify-center"><Loader2 className="size-6 animate-spin" /></div>}
 
-        <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {visible.map((p) => {
-            const price = p.prices.find((x) => x.interval === interval)
-            const meta = styleMeta(p.style)
-            const isCurrent = subscribed && current.planId === p.id && current.interval === interval
-            const highlight = isCurrent || (!subscribed && chosen && p.style.toLowerCase() === chosen)
-            const card = cardFor(tierOf(p))
-            const extra = (card?.points ?? p.includes ?? []).length - 5
+        <div className={cn('mx-auto mt-8 grid gap-6', levels.length > 1 ? 'md:grid-cols-2' : 'max-w-xl')}>
+          {levels.map((x) => {
+            const { level, card, any } = x
+            const plan = x.plan ?? any
+            const price = priceIn(plan, interval) ?? plan.prices[0]
+            if (!price) return null
+            const yearly = price.interval === 'year'
+            const saving = yearly ? savings(plan) : 0
+            const mark = subscribed ? tierOf(current) === level : wanted === level
+            const points = card?.points.length ? card.points : (plan.includes ?? []).map((title) => ({ title, soon: false }))
             return (
-              <div key={p.id} className={cn('group flex flex-col overflow-hidden rounded-[32px] border-2 bg-white shadow-[8px_9px_14px_0_rgba(112,112,112,.5)] transition hover:-translate-y-1', highlight ? 'border-rust ring-4 ring-rust/20' : 'border-black')}>
-                <button type="button" onClick={() => setPreview(p)} className="relative block aspect-[3/2] overflow-hidden bg-secondary text-left" aria-label={`Preview the ${p.style} website`}>
-                  {meta?.image.src && <img src={meta.image.src} alt="" loading="lazy" className="size-full object-cover object-top transition-transform duration-700 group-hover:scale-105" />}
-                  <span className="absolute inset-0 flex items-center justify-center bg-ink/0 opacity-0 transition group-hover:bg-ink/35 group-hover:opacity-100"><span className="inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-2 text-sm font-semibold"><Eye className="size-4" />Preview website</span></span>
-                  {highlight && <span className="absolute left-3 top-3 rounded-full bg-primary px-3 py-1 text-xs font-semibold text-white shadow">{isCurrent ? 'Current plan' : 'Your chosen style'}</span>}
-                </button>
-                <div className="flex flex-1 flex-col p-6">
-                  {tiers.length > 1 && <p className="text-[11px] font-bold uppercase tracking-[1.5px] text-rust">{nameOf(tierOf(p))}</p>}
-                  <div className="flex items-baseline justify-between gap-2">
-                    <h2 className="font-serif text-[26px] font-semibold text-ink">{p.style}</h2>
-                    {meta && <span className="text-xs text-muted-foreground">{meta.blurb}</span>}
+              <section key={level} aria-label={nameOf(level)} className={cn('flex flex-col rounded-[28px] border-2 bg-white p-6 sm:p-8', mark ? 'border-rust ring-4 ring-rust/15' : 'border-black/15')}>
+                <h2 className="font-serif text-[30px] font-semibold leading-tight text-ink">{nameOf(level)}</h2>
+                {card?.text && <p className="mt-1.5 text-[15.5px] leading-snug text-[#5B5E67]">{card.text}</p>}
+                <p className="mt-5 font-serif text-[46px] font-bold leading-none text-ink">{amountOf(price)}<span className="font-sans text-[16px] font-medium text-[#5B5E67]"> / {yearly ? 'year' : 'month'}</span></p>
+                {saving > 0 && <p className="mt-2 text-sm font-semibold text-forest">Save {saving}% compared with monthly</p>}
+                {!subscribed && plan.trialDays > 0 && (
+                  <div className="mt-5 rounded-2xl bg-[#FFF3EA] p-4 text-[14.5px] leading-snug text-ink">
+                    <p className="font-semibold">Free for {plan.trialDays} days. You pay $0 today.</p>
+                    <p className="mt-1 text-ink/75">We ask for a card to start. Your first payment of {amountOf(price)} is on {inDays(plan.trialDays)}. Cancel before then and you pay nothing.</p>
                   </div>
-                  <p className="mt-2 font-serif text-[36px] font-bold text-rust">{price.label.split('/')[0]}<span className="text-base font-medium text-muted-foreground">/{interval === 'year' ? 'year' : 'month'}</span></p>
-                  {interval === 'year' && savings(p) > 0 && <p className="text-xs font-semibold text-forest">Save {savings(p)}% vs monthly</p>}
-                  {p.trialDays > 0 && <p className="mt-1 text-sm text-muted-foreground">{p.trialDays}-day free trial</p>}
-                  {p.description && <p className="mt-3 text-sm text-muted-foreground">{p.description}</p>}
-                  <ul className="mt-4 flex-1 space-y-2 border-t border-sand pt-4 text-sm">
-                    <li className="flex gap-2 font-semibold"><BookOpen className="mt-0.5 size-4 shrink-0 text-primary" />{interval === 'year' ? 'Unlimited books' : `Up to ${MONTHLY_BOOKS} books`}</li>
-                    <Included card={card} plan={p} limit={5} />
-                    {extra > 0 && <li><button type="button" onClick={() => setPreview(p)} className="text-xs font-semibold text-primary hover:underline">+ {extra} more</button></li>}
-                  </ul>
-                  <div className="mt-5 grid gap-2">
-                    {actionFor(p, price)}
-                    <button type="button" onClick={() => setPreview(p)} className="text-sm font-semibold text-muted-foreground hover:text-foreground">Preview website</button>
-                  </div>
-                </div>
-              </div>
+                )}
+                <div className="mt-5">{actionFor(x, priceIn(x.plan, interval))}</div>
+                <ul className="mt-6 space-y-2.5 border-t border-sand pt-6 text-[15px]">
+                  <li className="flex gap-2.5 font-semibold"><BookOpen className="mt-0.5 size-[18px] shrink-0 text-rust" />{yearly ? 'Unlimited books' : `Up to ${MONTHLY_BOOKS} books`}</li>
+                  {level === 'momentum' && card?.pointsTitle && <li className="font-semibold">{card.pointsTitle}</li>}
+                  {points.map(({ title, soon }) => (
+                    <li key={title} className="flex gap-2.5"><Check className="mt-0.5 size-[18px] shrink-0 text-forest" /><span>{title}{soon && <span className="ml-1.5 whitespace-nowrap rounded-full border border-black/15 px-2 py-px text-[11px] font-semibold text-muted-foreground">Rolling out soon</span>}</span></li>
+                  ))}
+                </ul>
+              </section>
             )
           })}
         </div>
-        {!subscribed && <p className="mt-10 text-center text-sm text-muted-foreground">Already paid? <Link className="underline" to="/building">See your build progress</Link></p>}
+
+        {!subscribed && session?.email && levels.length > 0 && (
+          <p className="mx-auto mt-8 flex max-w-2xl items-start gap-3 rounded-2xl border border-black/10 bg-white p-4 text-[15px] text-ink">
+            <ShieldCheck className="mt-0.5 size-5 shrink-0 text-rust" />
+            <span>On the payment page, please keep the email <b className="[overflow-wrap:anywhere] font-semibold">{session.email}</b>. It connects your payment to your website.</span>
+          </p>
+        )}
+        {!subscribed && <p className="mt-8 text-center text-sm text-muted-foreground">Already paid? <Link className="underline" to="/building">See your build progress</Link></p>}
       </main>
       <GsFooter />
-      {preview && (
-        <Preview
-          plan={preview}
-          meta={styleMeta(preview.style)}
-          card={cardFor(tierOf(preview))}
-          interval={interval}
-          onClose={() => setPreview(null)}
-          action={<div className="min-w-[200px]">{actionFor(preview, preview.prices.find((x) => x.interval === interval) ?? preview.prices[0], true)}</div>}
-        />
-      )}
     </div>
   )
 }

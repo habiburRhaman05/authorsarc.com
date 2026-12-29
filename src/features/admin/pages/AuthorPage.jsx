@@ -4,9 +4,9 @@ import { useEffect, useState } from 'react'
 import { toast } from 'sonner'
 import { ArrowLeft, ExternalLink, KeyRound, RefreshCw, RotateCcw } from 'lucide-react'
 import { PageSkeleton } from '@/components/dashboard/DashboardShell'
-import { Badge, Btn, ErrorNote, PageHeader, Section, Select, TwoCol, useConfirm } from '@/components/dashboard/kit'
+import { Badge, Btn, ErrorNote, PageHeader, Section, Select, TextInput, TwoCol, useConfirm } from '@/components/dashboard/kit'
 import { Link } from '@/lib/router'
-import { createLoginLink, deactivateAuthor, fetchAuthor, reactivateAuthor, resyncAuthor, retryBuild, setAuthorAccess, setAuthorLogin } from '../api'
+import { createLoginLink, deactivateAuthor, linkPayment, fetchAuthor, reactivateAuthor, resyncAuthor, retryBuild, setAuthorAccess, setAuthorLogin } from '../api'
 import { useStaff } from '../AdminShell'
 import LinkBox from '../components/LinkBox'
 import { dateTime, eventLabel, StatusBadge, TierBadge } from '../components/status'
@@ -36,6 +36,7 @@ export default function AuthorPage({ email }) {
         <a key={k} href={data.links[k]} target="_blank" rel="noreferrer" className="inline-flex h-9 items-center gap-1.5 rounded-full border border-sand bg-white px-3.5 text-sm font-semibold text-ink hover:border-ink/25">{label}<ExternalLink className="size-3.5 text-muted-foreground" /></a>
       ))} />
       <TwoCol aside={<><Login {...props} /><History events={data.events} /></>}>
+        {author.status === 'pending_checkout' && props.canManage && <Payment {...props} />}
         <Website {...props} />
         <Access {...props} />
         <Details author={author} books={data.books} />
@@ -46,6 +47,20 @@ export default function AuthorPage({ email }) {
 }
 
 const Row = ({ label, children }) => (children ? <div className="flex flex-col gap-0.5 py-2.5 sm:flex-row sm:gap-4"><dt className="w-40 shrink-0 text-muted-foreground">{label}</dt><dd className="min-w-0 break-words text-ink">{children}</dd></div> : null)
+
+/** The author signed up but their payment came in under another email. */
+function Payment({ email, data, act, busy }) {
+  const [paidEmail, setPaidEmail] = useState(data.reportedPayment ?? '')
+  return (
+    <Section title="Connect a payment" desc="For an author who paid with a different email than they signed up with.">
+      {data.reportedPayment && <p className="mb-4 rounded-xl bg-[#FFF3EA] p-3 text-sm text-ink">The author says they paid with <b className="font-semibold">{data.reportedPayment}</b>. Please check in GHL that this payment is theirs.</p>}
+      <form className="flex flex-col gap-2 sm:flex-row" onSubmit={(e) => { e.preventDefault(); act('payment', () => linkPayment(email, paidEmail), 'Payment connected, the website is being built') }}>
+        <TextInput type="email" required aria-label="Email they paid with" placeholder="Email they paid with" value={paidEmail} onChange={(e) => setPaidEmail(e.target.value)} />
+        <Btn variant="primary" type="submit" className="shrink-0" loading={busy === 'payment'}>Connect and build</Btn>
+      </form>
+    </Section>
+  )
+}
 
 function Website({ email, data: { author }, act, busy }) {
   return (

@@ -5,11 +5,11 @@ import { cn } from '@/lib/utils'
 // Soft Aria tints, rotated through the cards: peach, cream, sage, blush.
 const TINTS = ['bg-[#FFF3EA]', 'bg-white', 'bg-[#EEF2E6]', 'bg-[#FDEDE9]']
 
-/** One written review. fluid: fills its column (reviews page) instead of the fixed marquee width. again: a copy that keeps the row moving. */
-export function ReviewCard({ r, i, fluid, again }) {
+/** One written review; fills its column. */
+export function ReviewCard({ r, i }) {
   const { name, role, quote, photo, stars } = r
   return (
-    <figure aria-hidden={again || undefined} className={`rv-card relative flex flex-col gap-3 overflow-hidden rounded-[24px] border border-black/10 p-5 sm:gap-4 sm:rounded-[28px] sm:p-7 transition duration-300 hover:-translate-y-1 hover:border-rust/40 ${fluid ? 'h-full w-full sm:!p-6' : 'mx-2 w-[270px] shrink-0 sm:mx-3 sm:w-[390px]'} ${TINTS[i % TINTS.length]}`}>
+    <figure className={`rv-card relative flex flex-col gap-3 overflow-hidden rounded-[24px] border border-black/10 p-5 sm:gap-4 sm:rounded-[28px] sm:p-6 transition duration-300 hover:-translate-y-1 hover:border-rust/40 h-full w-full ${TINTS[i % TINTS.length]}`}>
       <span aria-hidden className="pointer-events-none absolute right-6 top-3 h-14 select-none font-serif text-[88px] leading-[1.1] text-rust/20">”</span>
       <div className="relative flex items-center gap-2">
         {stars && <span role="img" aria-label={`${stars} of 5 stars`} className="text-[15px] tracking-[2px] text-[#E7A91B]">{'★'.repeat(Number(stars))}<span className="text-ink/15">{'★'.repeat(5 - Number(stars))}</span></span>}
@@ -29,29 +29,14 @@ export function ReviewCard({ r, i, fluid, again }) {
   )
 }
 
-function Track({ list, count, rev }) {
-  const row = list.map((r, i) => <ReviewCard key={i} r={r} i={i} again={i >= count} />)
-  return (
-    <div className={'rv-track' + (rev ? ' rv-rev' : '')}>
-      <div className="rv-row">{row}</div>
-      <div className="rv-row" aria-hidden="true">{row}</div>
-    </div>
-  )
-}
+/* Fewer reviews get fewer, centred columns. */
+const COLUMNS = { 1: 'sm:max-w-md', 2: 'sm:grid sm:max-w-3xl sm:grid-cols-2' }
 
-/** Two moving rows. Up to three reviews stand still instead: moving, the same few would come by again and again. */
-export default function ReviewsMarquee({ list }) {
-  if (list.length === 0) return null
-  if (list.length <= 3) {
-    return <div className="mx-auto mt-8 flex max-w-6xl flex-wrap justify-center gap-4 px-4 sm:mt-14 sm:gap-6">{list.map((r, i) => <div key={r.id} className="flex w-full max-w-[370px]"><ReviewCard r={r} i={i} fluid /></div>)}</div>
-  }
-  // A row has to be wider than the screen, so a short list is repeated.
-  const long = list.length < 8 ? [...list, ...list] : list
-  const half = Math.floor(list.length / 2)
+/** The written reviews, standing still. Phone: one row to swipe through; larger screens: a grid. */
+export default function ReviewCards({ list, className }) {
   return (
-    <div className="rv-mask mt-8 flex flex-col gap-4 sm:mt-14 sm:gap-6">
-      <Track list={long} count={list.length} />
-      <Track list={[...long.slice(half), ...long.slice(0, half)]} count={list.length} rev />
+    <div className={cn('reveal -mx-4 mt-8 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-3 [scrollbar-width:none] sm:mx-auto sm:gap-5 sm:overflow-visible sm:px-0 sm:pb-0 md:mt-12 [&::-webkit-scrollbar]:hidden', COLUMNS[list.length] ?? 'sm:grid sm:grid-cols-2 lg:grid-cols-3', className)}>
+      {list.map((r, i) => <div key={r.id} className="flex w-[84%] shrink-0 snap-center sm:w-auto"><ReviewCard r={r} i={i} /></div>)}
     </div>
   )
 }

@@ -6,11 +6,12 @@ import { InkFill } from '@/components/brand/ButtonEffects'
 import { ChevronDown, ChevronLeft, ChevronRight, Plus } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { joinNewsletter } from '@/features/marketing/api'
+import { useSeen } from './BookToSite'
+import door from './Door.module.css'
 import PlanCards from './PlanCards'
-import ReviewsMarquee from './ReviewsMarquee'
 import { useFaqs, useHome, useOffers, useReviews } from '@/content/ContentProvider'
 import { Paragraphs, Rich } from '@/content/Rich'
-import { AriaFrame, Body, CtaButton, Eyebrow, Lead, TextLink, Title } from '@/components/brand/Brand'
+import { AriaFrame, Body, CtaButton, DemoLink, Eyebrow, Title } from '@/components/brand/Brand'
 
 /* Homepage sections. Layout and sizes follow authorsarc.com (the client's own site). c: the texts and pictures of the section, edited
    in the admin area; the built-in ones are in src/content/home.js. */
@@ -46,7 +47,7 @@ export function JoinTheArc({ c }) {
           {done ? (
             <div role="status" className="lg:min-h-[250px]">
               <h2 className="mt-2 font-serif text-[29px] font-semibold leading-[1.12] text-ink sm:text-[38px] lg:text-[46px]">{c.doneHeading}</h2>
-              <p className="mt-3 text-[16px] leading-[1.55] text-ink/75 sm:text-[18px]">{c.doneText}</p>
+              <p className="mt-3 whitespace-pre-line text-[16px] leading-[1.55] text-ink/75 sm:text-[18px]">{c.doneText}</p>
             </div>
           ) : (
             <>
@@ -122,66 +123,10 @@ export function NobodyTellsYou({ c }) {
   )
 }
 
-// ---------- Your first step ----------
-export function FirstStep({ c, copy }) {
-  return (
-    <section id={copy ? undefined : 'how'} className={cn(SAND, 'px-5 py-14 md:py-24')}>
-      <div className="mx-auto grid max-w-6xl items-start gap-9 md:grid-cols-[1fr_1.05fr] md:gap-16">
-        <div className="reveal-l">
-          <Eyebrow>{c.eyebrow}</Eyebrow>
-          <Title className="mt-2"><Rich>{c.heading}</Rich></Title>
-          <Lead className="mt-4 sm:mt-5">{c.lead}</Lead>
-          <Body className="mt-4 md:text-[19px]">{c.text}</Body>
-          <ol className="mt-6 space-y-4 sm:mt-8 sm:space-y-6">
-            {c.steps.map(({ title, text }, i) => (
-              <li key={i}>
-                <p className="flex items-baseline gap-2.5 font-serif text-[20px] font-semibold leading-tight text-black sm:gap-3 sm:text-[26px] md:text-[32px]"><span className="text-[17px] text-gold sm:text-[22px] md:text-[26px]">0{i + 1}</span>{title}</p>
-                <Body className="mt-1 md:text-[19px]">{text}</Body>
-              </li>
-            ))}
-          </ol>
-          <div className="mt-7 flex flex-col items-start gap-3 sm:mt-8 sm:gap-4">
-            <CtaButton />
-            <TextLink href="#styles-slider">See the website styles</TextLink>
-          </div>
-        </div>
-        <AriaFrame src={c.image.src} alt={c.image.alt} caption={c.caption} className="w-full md:sticky md:top-28" imgClass="aspect-[549/413]" />
-      </div>
-    </section>
-  )
-}
-
-// ---------- More than a website ----------
-export function MoreThanWebsite({ c }) {
-  return (
-    <section className="bg-paper px-5 py-14 md:py-24">
-      <div className="mx-auto grid max-w-6xl items-center gap-9 md:grid-cols-[.85fr_1fr] md:gap-16">
-        <AriaFrame src={c.image.src} alt={c.image.alt} caption={c.caption} className="order-2 mx-auto w-full max-w-[260px] sm:max-w-[463px] md:order-1" imgClass="aspect-[463/700]" />
-        <div className="reveal-r order-1 md:order-2">
-          <Eyebrow>{c.eyebrow}</Eyebrow>
-          <Title className="mt-2"><Rich>{c.heading}</Rich></Title>
-          <Body className="mt-5 md:text-[19px]">{c.text}</Body>
-          <ol className="mt-5 space-y-3 sm:mt-6 sm:space-y-4">
-            {c.points.map(({ title, text }, i) => (
-              <li key={i}><Body className="md:text-[19px]"><b className="font-semibold text-ink">{i + 1}. {title}</b>{text && ` - ${text}`}</Body></li>
-            ))}
-          </ol>
-          <h3 className="mt-6 font-serif text-[21px] font-semibold text-ink sm:mt-8 sm:text-[24px] md:text-[28px]">{c.closing}</h3>
-          <Body className="mt-1 md:text-[19px]">{c.closingText}</Body>
-          <div className="mt-6 flex flex-col items-start gap-3 sm:mt-7 sm:gap-4">
-            <CtaButton />
-            <TextLink to="/how-it-works">See what AuthorsARC can grow into</TextLink>
-          </div>
-        </div>
-      </div>
-    </section>
-  )
-}
-
-// ---------- Reviews: the moving cards the client likes ----------
+// ---------- Reviews: the videos; the written ones are on the Reviews page ----------
 export function WarmReviews({ c }) {
-  const { videos, written } = useReviews('onHome')
-  if (videos.length + written.length === 0) return null
+  const { videos } = useReviews('onHome')
+  if (videos.length === 0) return null
   return (
     <section id="reviews" className={cn(SAND, 'relative overflow-hidden py-14 md:py-24')}>
       <div className="reveal relative mx-auto max-w-4xl px-5 text-center">
@@ -190,27 +135,19 @@ export function WarmReviews({ c }) {
         <Body className="mx-auto mt-4 max-w-2xl">{c.text}</Body>
       </div>
       <HomeStories heading={c.videosHeading} text={c.videosText} />
-      <ReviewsMarquee list={written} />
     </section>
   )
 }
 
 // ---------- Pricing ----------
-export function FoundationPricing({ more = true }) {
+/** All plans and the add-ons, for the Pricing page. */
+export function FoundationPricing() {
   const c = useHome('pricing')
   const { addOns } = useOffers()
   return (
     <section id="pricing" className="relative scroll-mt-24 overflow-hidden bg-paper px-5 py-14 md:py-20">
       <div aria-hidden className="pointer-events-none absolute left-1/2 top-24 size-[520px] -translate-x-1/2 rounded-full bg-rust/10 blur-3xl" />
       <div className="relative mx-auto max-w-6xl">
-        {more && (
-          <div className="reveal mx-auto mb-14 max-w-3xl text-center">
-            <Eyebrow>{c.eyebrow}</Eyebrow>
-            <Title className="mt-2 md:text-[52px]"><Rich>{c.heading}</Rich></Title>
-            <Body className="mt-4">{c.text}</Body>
-          </div>
-        )}
-
         <PlanCards />
 
         <div className="mt-12 grid items-center gap-8 border-t border-black/10 pt-10 md:mt-20 md:grid-cols-[1.1fr_.9fr] md:gap-14 md:pt-16">
@@ -227,34 +164,10 @@ export function FoundationPricing({ more = true }) {
             <p className="mt-6 font-serif text-[20px] font-semibold leading-tight text-ink sm:mt-8 sm:text-[22px] md:text-[28px]">{c.closing}</p>
             <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-3">
               <CtaButton />
-              {more && <TextLink to="/pricing">See everything that’s included</TextLink>}
+              <DemoLink />
             </div>
           </div>
           <AriaFrame src="/aria/grow.webp" alt="Start simple, grow from there: a young tree growing from the AuthorsARC foundation" className="mx-auto w-full max-w-[240px] sm:max-w-[380px]" />
-        </div>
-      </div>
-    </section>
-  )
-}
-
-// ---------- Why AuthorsARC exists ----------
-export function WhyWeExist({ c, copy }) {
-  return (
-    <section id={copy ? undefined : 'story'} className={cn(SAND, 'px-5 py-14 md:py-24')}>
-      <div className="mx-auto grid max-w-6xl items-center gap-9 md:grid-cols-[.9fr_1fr] md:gap-16">
-        <AriaFrame src={c.image.src} alt={c.image.alt} className="order-2 mx-auto w-full max-w-[260px] sm:max-w-[468px] md:order-1" imgClass="aspect-[468/700]" />
-        <div className="reveal-r order-1 md:order-2">
-          <Eyebrow>{c.eyebrow}</Eyebrow>
-          <Title className="mt-2 md:text-[52px]"><Rich mark="italic text-rust">{c.heading}</Rich></Title>
-          <div className="mt-5 space-y-3 text-[16px] leading-[1.55] text-ink sm:mt-6 sm:space-y-4 sm:text-[18px] md:text-[20px]">
-            <Paragraphs>{c.text}</Paragraphs>
-          </div>
-          <h3 className="mt-6 font-serif text-[21px] font-semibold leading-snug text-ink sm:mt-7 sm:text-[24px] md:text-[28px]">{c.closing}</h3>
-          <p className="mt-2 text-[16px] font-semibold text-ink sm:text-[18px] md:text-[20px]">{c.closingText}</p>
-          <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3 sm:mt-7">
-            <CtaButton />
-            <TextLink to="/our-story" plain>Read Our Story</TextLink>
-          </div>
         </div>
       </div>
     </section>
@@ -282,6 +195,8 @@ export function AriaFaq({ place = 'onHome' }) {
   const c = useHome('faq')
   const groups = useFaqs(place)
   if (groups.length === 0) return null
+  // Beside only a few questions the picture would leave half the section empty.
+  const long = groups.reduce((n, group) => n + group.items.length, 0) > 6
   return (
     <section id="faq" className="bg-paper px-5 py-14 md:py-24">
       <div className="mx-auto grid max-w-6xl gap-7 md:grid-cols-[.75fr_1fr] md:gap-14">
@@ -291,7 +206,7 @@ export function AriaFaq({ place = 'onHome' }) {
             <Title className="mt-2 tracking-[-1px] md:text-[54px]"><Rich>{c.heading}</Rich></Title>
             <Body className="mt-4">{c.text}</Body>
           </div>
-          <AriaFrame src={c.image.src} alt={c.image.alt} caption={c.caption} className="mt-10 hidden w-full max-w-[300px] md:block" imgClass="aspect-[4/5]" />
+          {long && <AriaFrame src={c.image.src} alt={c.image.alt} caption={c.caption} className="mt-10 hidden w-full max-w-[300px] md:block" imgClass="aspect-[4/5]" />}
         </div>
         <div className="reveal-r">
           {groups.map((group) => (
@@ -301,28 +216,31 @@ export function AriaFaq({ place = 'onHome' }) {
             </div>
           ))}
           <p className="mt-6 text-[16px] font-medium text-ink sm:mt-7 sm:text-[17px] md:text-[19px]">{c.closing}</p>
-          <div className="mt-5 flex flex-col items-start gap-3">
-            <CtaButton />
-            <TextLink to="/how-it-works" plain>See How It Works</TextLink>
-          </div>
-          <AriaFrame src={c.image.src} alt={c.image.alt} caption={c.caption} className="mx-auto mt-8 w-full max-w-[240px] md:hidden" imgClass="aspect-[4/5]" />
+          {long && <AriaFrame src={c.image.src} alt={c.image.alt} caption={c.caption} className="mx-auto mt-8 w-full max-w-[240px] md:hidden" imgClass="aspect-[4/5]" />}
         </div>
       </div>
     </section>
   )
 }
 
-// ---------- Closing ----------
+// ---------- Closing: the section is a coral door. It opens once and Aria is behind it with the key ----------
 export function ClosingCta({ note }) {
   const c = useHome('closing')
+  const [ref, seen] = useSeen(0.4)
   return (
-    <section className={cn(SAND, 'px-5 py-14 md:py-24')}>
-      <div className="reveal mx-auto max-w-4xl text-center">
-        <h2 className="font-serif text-[26px] font-bold leading-[1.2] text-black sm:text-[32px] md:text-[43px]"><Rich>{c.heading}</Rich></h2>
-        {note && <Body className="mt-4">{note}</Body>}
-        <div className="mt-6 flex flex-col items-center gap-2 sm:mt-8 sm:gap-3">
-          <CtaButton className="magnetic" />
-          <TextLink to="/how-it-works" plain>See How It Works</TextLink>
+    <section data-closing className={cn(door.door, seen && door.open)}>
+      <div ref={ref} className={door.room}>
+        <img src="/aria/door-aria.webp" alt="Aria behind the door, holding up a brass key" loading="lazy" className={door.aria} />
+        <div aria-hidden className={door.leaf}><img src="/aria/door-edge.webp" alt="" /></div>
+      </div>
+      <div className={door.front}>
+        <div className={door.panel}>
+          <h2 className="text-balance font-serif text-[clamp(27px,8.9vw,52px)] font-semibold leading-[1.06] tracking-[-0.02em] text-white md:text-[clamp(34px,4.9vw,76px)]"><Rich mark="text-ink">{c.heading}</Rich></h2>
+          {note && <p className="mt-4 max-w-[34ch] text-[17px] font-medium leading-[1.5] text-ink md:text-[20px]">{note}</p>}
+          <div className="mt-7 flex flex-col items-start gap-2 md:mt-9 xl:flex-row xl:items-center xl:gap-6">
+            <CtaButton className="btn-ink-dark whitespace-nowrap" />
+            <DemoLink className="hover:text-white" />
+          </div>
         </div>
       </div>
     </section>

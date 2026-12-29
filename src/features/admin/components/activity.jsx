@@ -18,6 +18,7 @@ const DONE = {
   'plan_link.removed': (t) => <>removed the payment link of {t}</>,
   'author.login_link': (t) => <>made a login link for {t}</>,
   'author.build_retried': (t) => <>restarted the website build of {t}</>,
+  'author.payment_linked': (t) => <>connected a payment to {t}</>,
   'author.synced': (t) => <>synced {t}</>,
   'author.activated': (t) => <>activated {t}</>,
   'author.access_changed': (t) => <>changed the access of {t}</>,

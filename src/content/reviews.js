@@ -17,9 +17,10 @@ export function videoOf(address) {
 
 export const youtubeCover = (id) => `https://i.ytimg.com/vi/${id}/hqdefault.jpg`
 
-/** The pages a review can show on. */
+/** The pages a video can show on. Written reviews are on the Reviews page only. */
 export const REVIEW_PAGES = { onHome: 'Home page', onReviews: 'Reviews page' }
-const PLACES = { show: toggle('Show on the website', true), onHome: toggle('Home page', true), onReviews: toggle('Reviews page', true) }
+const SHOW = { show: toggle('Show on the website', true) }
+const PLACES = { ...SHOW, onHome: toggle('Home page', true), onReviews: toggle('Reviews page', true) }
 
 export const VIDEO = {
   id: text('Id', ''),
@@ -42,7 +43,7 @@ export const WRITTEN = {
   photo: image('Photo', { src: '', alt: '' }),
   /** '1' to '5', or '' for no stars. */
   stars: text('Stars', '5'),
-  ...PLACES,
+  ...SHOW,
 }
 
 export const REVIEWS = {
@@ -63,6 +64,5 @@ const storyOf = ({ id, name, role, quote, url, cover, focus, upright, onHome, on
 
 /** Runs on the server, so what is hidden never reaches a visitor's browser. */
 export const visibleReviews = ({ videos, written }) => {
-  const isOn = (item) => item.show && (item.onHome || item.onReviews)
-  return { videos: videos.list.filter(isOn).map(storyOf).filter(Boolean), written: written.list.filter(isOn) }
+  return { videos: videos.list.filter((v) => v.show && (v.onHome || v.onReviews)).map(storyOf).filter(Boolean), written: written.list.filter((r) => r.show) }
 }

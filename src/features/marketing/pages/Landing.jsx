@@ -5,15 +5,16 @@ import { useEffect } from 'react'
 import { SiteHeader } from '@/components/layout/Chrome'
 
 import AriaHero from '@/features/marketing/components/AriaHero'
-import { JoinTheArc, NobodyTellsYou, FirstStep, MoreThanWebsite, WarmReviews, FoundationPricing, WhyWeExist, AriaFaq, ClosingCta } from '@/features/marketing/components/Sections'
-import Templates from '@/features/marketing/components/Templates'
+import { JoinTheArc, WarmReviews, AriaFaq, ClosingCta } from '@/features/marketing/components/Sections'
+import Essentials from '@/features/marketing/components/Essentials'
+import { PaulAndAria, SimplePrice, ThreeSteps } from '@/features/marketing/components/HomeSections'
 import { LiveDemo } from '@/features/marketing/components/LiveDemo'
 import PageParts from '@/features/marketing/components/PageParts'
 import Footer from '@/components/layout/Footer'
 
 const SECTIONS = {
-  hero: AriaHero, join: JoinTheArc, nobody: NobodyTellsYou, firstStep: FirstStep, templates: Templates, demo: LiveDemo,
-  more: MoreThanWebsite, reviews: WarmReviews, pricing: FoundationPricing, story: WhyWeExist, faq: AriaFaq, closing: ClosingCta,
+  hero: AriaHero, demo: LiveDemo, firstStep: ThreeSteps, essentials: Essentials, pricing: SimplePrice,
+  reviews: WarmReviews, story: PaulAndAria, faq: AriaFaq, closing: ClosingCta, join: JoinTheArc,
 }
 
 /** parts: see getParts in content/server.js. */

@@ -1,5 +1,5 @@
-import { eyebrow, lastCall, picture, QUESTIONS, title } from './common'
-import { long, rows, text } from './fields'
+import { caption, eyebrow, lastCall, picture, QUESTIONS, title } from './common'
+import { heading, long, rows, text } from './fields'
 
 const CHAPTER = { label: text('Short name', '', { required: true }), title: text('Headline', '', { required: true }), text: long('Text', '', { rows: 4 }), quote: long('Aria says', '', { rows: 2 }), image: picture('', '') }
 const chapter = (n, label, headline, words, quote) => [label, headline, words, quote, { src: `/aria/hiw-${n}.webp`, alt: `Aria, chapter ${n}: ${headline}` }]
@@ -34,7 +34,21 @@ export const HOW_IT_WORKS = {
     },
     look: {
       title: 'Website designs', single: true, optional: true, note: 'The designs themselves are under “Templates” in the menu.',
-      fields: { eyebrow: eyebrow('Chapter two, up close'), heading: title('Choose the look that feels like *you.*') },
+      fields: { eyebrow: eyebrow('Chapter two, up close'), heading: title('Choose the look that feels like *you.*'), moreHeading: heading('Second headline', 'Every style includes *everything.*'), moreText: text('Text below it', 'Switch looks any time - your books, bio and readers move with you.') },
+    },
+    nobody: {
+      title: 'The part nobody tells you', optional: true,
+      fields: {
+        eyebrow: eyebrow('The part nobody tells you'),
+        heading: title('You published the book. Now how does anyone find it?'),
+        text: long('First text', 'You spent months, maybe years, writing it. Then came editing, formatting, the cover, publishing, and finally seeing your book out in the world. And almost immediately, a completely different job landed in your lap.'),
+        strong: text('Line in bold', 'Reviews. Amazon. Websites. Social media. Email lists. Ads. Book signings. Events. Sales.'),
+        more: long('Second text', "Suddenly you're not just an author. You're expected to figure out how to get noticed, find readers, and turn attention into book sales."),
+        image: picture('/aria/signing.webp', 'Aria trying to hand out her book on a busy, snowy street', 'An upright picture works best here.'),
+        caption: caption('Is this what marketing my book is supposed to be?'),
+        closing: text('Closing headline', "You shouldn't have to become a full-time marketer just to give your book a chance."),
+        closingText: text('Closing text', "That's the gap AuthorsARC was built to close."),
+      },
     },
     grow: {
       title: 'Grow from here', optional: true,

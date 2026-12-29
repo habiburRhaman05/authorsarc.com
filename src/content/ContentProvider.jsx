@@ -15,10 +15,10 @@ export const HomeProvider = ({ value, children }) => <HomeContext.Provider value
 /** What authors say: { videos, written }, see visibleReviews in ./reviews. */
 export const ReviewsProvider = ({ value, children }) => <ReviewsContext.Provider value={value}>{children}</ReviewsContext.Provider>
 
-/** The videos and written reviews of one page: 'onHome' | 'onReviews'. */
+/** The videos of one page ('onHome' | 'onReviews') and all written reviews. */
 export function useReviews(place) {
   const { videos, written } = useContext(ReviewsContext)
-  return { videos: videos.filter((v) => v[place]), written: written.filter((r) => r[place]) }
+  return { videos: videos.filter((v) => v[place]), written }
 }
 
 /** Questions and answers, see visibleFaqs in ./faqs. */

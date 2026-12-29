@@ -48,6 +48,20 @@ export function TextLink({ to, href, plain, children, className }) {
   return <Anchor to={to} href={href} className={cn('btn-roll inline-flex min-h-11 items-center gap-2 text-ink transition-colors hover:text-rust', label, className)}><RollLabel line={!plain}>{children}</RollLabel></Anchor>
 }
 
+/** The quiet way in beside every main button: see a free demo (the Sneak Peek) before signing up. */
+export function DemoLink({ className }) {
+  const { contact } = useSettings()
+  if (!contact.demoCta) return null
+  return <a href={contact.demo} target="_blank" rel="noopener" className={cn('btn-roll inline-flex min-h-11 items-center gap-2 text-ink transition-colors hover:text-rust', label, className)}><RollLabel line>{contact.demoCta}</RollLabel></a>
+}
+
+/** For visitors who made their demo earlier: the sign-up opens and brings it over. */
+export function HaveDemo({ className }) {
+  const { contact } = useSettings()
+  if (!contact.haveDemo) return null
+  return <Link to="/get-started?demo=saved" className={cn('inline-flex min-h-11 items-center text-[15px] font-semibold text-rustdeep underline decoration-rust/40 underline-offset-4 transition-colors hover:decoration-rust sm:text-[16px]', className)}>{contact.haveDemo}</Link>
+}
+
 /** Aria illustration in the frame used on authorsarc.com, with its bold caption. */
 /** bare: the picture already has its own photo frame (her How It Works scenes), so add none. */
 export function AriaFrame({ src, alt, caption, className, imgClass, bare }) {
