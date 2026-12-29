@@ -3,6 +3,7 @@ import { draftMode } from 'next/headers'
 import { SettingsProvider } from '@/content/ContentProvider'
 import { getSettings, pageMetadata } from '@/content/server'
 import AppToaster from '@/components/layout/AppToaster'
+import MetaPixel from '@/components/layout/MetaPixel'
 import PreviewBar from '@/components/layout/PreviewBar'
 import ScrollToTop from '@/components/layout/ScrollToTop'
 
@@ -32,7 +33,7 @@ export default async function RootLayout({ children }) {
           <ScrollToTop />
           {children}
           <AppToaster />
-          {isPreview && <PreviewBar />}
+          {isPreview ? <PreviewBar /> : <MetaPixel />}
         </SettingsProvider>
       </body>
     </html>

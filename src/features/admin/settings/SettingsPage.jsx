@@ -19,7 +19,7 @@ import MenuLinkDrawer from './MenuLinkDrawer'
 import SocialDrawer from './SocialDrawer'
 
 const TABS = [['general', 'General'], ['brand', 'Logo & icon'], ['menu', 'Menu'], ['footer', 'Footer'], ['social', 'Social media']]
-const tabOf = (section) => (section === 'contact' || section === 'announcement' ? 'general' : section)
+const tabOf = (section) => (['contact', 'announcement', 'tracking'].includes(section) ? 'general' : section)
 
 const Warning = ({ children }) => <Line className="mt-0.5 flex items-center gap-1 whitespace-normal text-xs font-medium !text-amber-700"><TriangleAlert className="size-3.5 shrink-0" />{children}</Line>
 
@@ -64,7 +64,7 @@ export default function SettingsPage() {
         <SubTabs items={TABS} value={tab} onChange={setTab} />
       </EditorHeader>
       <TwoCol aside={<HowItWorks />}>
-        {tab === 'general' && <><FieldsCard {...card} section="contact" /><FieldsCard {...card} section="announcement" /></>}
+        {tab === 'general' && <><FieldsCard {...card} section="contact" /><FieldsCard {...card} section="announcement" /><FieldsCard {...card} section="tracking" /></>}
         {tab === 'brand' && <BrandTab {...card} />}
         {tab === 'menu' && <>{list}<FieldsCard {...card} section="menu" names={['login', 'start']} title="Buttons beside the menu" desc="Both keep their place at the right." columns /></>}
         {tab === 'footer' && (

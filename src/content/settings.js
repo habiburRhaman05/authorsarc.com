@@ -89,5 +89,12 @@ export const SETTINGS = {
         showEmail: toggle('Show an email icon after them', true),
       },
     },
+    tracking: {
+      title: 'Meta Pixel',
+      note: 'Counts visits to your public pages, for your Facebook and Instagram ads. Sign-up, login and dashboard pages are never counted.',
+      fields: {
+        metaPixel: text('Pixel ID', '254638635901158', { hint: 'You find it in Meta Events Manager. Leave empty to turn it off.', problem: (v) => (v && !/^\d{15,16}$/.test(v) ? 'A Pixel ID is 15 or 16 digits, without spaces.' : '') }),
+      },
+    },
   },
 }
