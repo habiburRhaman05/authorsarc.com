@@ -1,12 +1,14 @@
 'use client'
 
+import { useState } from 'react'
 import { ArrowDown } from 'lucide-react'
 import { AriaNote, Body, Eyebrow, Hl, Title } from '@/components/brand/Brand'
 import { InkFill } from '@/components/brand/ButtonEffects'
 import { SiteHeader } from '@/components/layout/Chrome'
 import Footer from '@/components/layout/Footer'
 import useReveal from '@/hooks/useReveal'
-import { TEMPLATE_URL } from '@/features/marketing/api'
+import { templateUrl } from '@/features/marketing/api'
+import ResourceButton from '@/features/marketing/components/ResourceForm'
 
 /* /6x9temp: this address is printed inside the template itself, so it must never change.
    The file comes from the backend (src/modules/resources); it is not in the public folder. */
@@ -64,9 +66,23 @@ function StepPage({ scene, number }) {
   )
 }
 
-const DownloadButton = ({ className }) => (
-  <a href={TEMPLATE_URL} className={`btn-ink font-serif text-[15px] font-semibold sm:text-[16px] ${className ?? ''}`}><InkFill icon={ArrowDown}>Download the free template</InkFill></a>
-)
+/** Button, then the form, then a thank-you with the download link. The link works for an hour. */
+function GetTemplate() {
+  const [ready, setReady] = useState(null)
+  return (
+    <ResourceButton resource="6x9-template" label="Download the free template" title="Get your free template" text="Tell us your name and email, and the template is yours." button="Get the template"
+      className="mt-7" onOpen={(pass, name) => setReady({ url: templateUrl(pass), name })}>
+      {ready && (
+        <div role="status">
+          <h2 className="pr-10 font-serif text-[25px] font-semibold leading-tight sm:text-[28px]">Thank you, {ready.name}!</h2>
+          <p className="mt-2 text-[16px] leading-[1.55] text-ink/75">Your 6×9 book template is ready. Happy writing.</p>
+          <a href={ready.url} className="btn-ink mt-5 w-full font-serif text-[16px] font-semibold"><InkFill icon={ArrowDown}>Download the template</InkFill></a>
+          <p className="mt-3 text-[13.5px] text-ink/70">Word document (.docx)</p>
+        </div>
+      )}
+    </ResourceButton>
+  )
+}
 
 /** The template's own page, to scale: 40 units are one inch (6 × 9 in; margins 0.75 top and bottom, 0.5 outside, 0.88 at the spine). */
 function Spread() {
@@ -112,8 +128,7 @@ export default function BookTemplate() {
               <Eyebrow>Free 6×9 book template</Eyebrow>
               <Title as="h1" className="mt-3">Your book’s pages, <Hl>already set up.</Hl></Title>
               <Body className="mt-5 max-w-xl">A Microsoft Word file for 6×9 inch print books, with the page size, margins, page numbers and table of contents in place. It’s for authors who format their own paperback or hardcover and would rather be writing.</Body>
-              <DownloadButton className="mt-7" />
-              <p className="mt-3 text-[14px] text-[#6D7078] sm:text-[15px]">Word document (.docx). No sign-up, no email needed.</p>
+              <GetTemplate />
             </div>
             <div className="mx-auto w-full max-w-[540px]"><Spread /></div>
           </div>

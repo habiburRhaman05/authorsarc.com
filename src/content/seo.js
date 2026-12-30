@@ -21,7 +21,7 @@ export const SEO = {
     ourStory: page('Our Story', '/our-story', 'Our Story'),
     reviews: page('Reviews', '/reviews', 'Reviews', 'Real authors talking about their books and what changed once they had a home online.'),
     contact: page('Contact', '/contact', 'Contact'),
-    barcode: page('Free ISBN Barcode', '/isbn-barcode', 'Free ISBN Barcode Generator', 'Make a print-ready ISBN barcode for your book’s back cover, with or without a price. Free, no account needed. Download it as PNG, JPG or SVG.'),
+    barcode: page('Free ISBN Barcode', '/isbn-barcode', 'Free ISBN Barcode Generator', 'Make a print-ready ISBN barcode for your book’s back cover, with or without a price. Free for authors. Download it as PNG, JPG or SVG.'),
     template: page('Free 6×9 book template', '/6x9temp', 'Free 6×9 Book Template for Word', 'Download a free Microsoft Word template for 6×9 inch print books. Page size, margins, page numbers and table of contents are already set up.'),
     privacy: page('Privacy Policy', '/privacy-policy', 'Privacy Policy'),
     share: {
