@@ -3,7 +3,7 @@ import { ArrowDown, X } from 'lucide-react'
 import { InkFill } from '@/components/brand/ButtonEffects'
 import { openResource } from '@/features/marketing/api'
 
-const KEY = 'authorsarc-resources-v1' // { name, email, barcodePass }: a returning author finds the forms filled in
+const KEY = 'authorsarc-resources-v1' // { name, email, barcodePass, mockupPass }: a returning author finds the forms filled in
 export const getVisitor = () => { try { return JSON.parse(localStorage.getItem(KEY)) ?? {} } catch { return {} } }
 export const setVisitor = (more) => { try { localStorage.setItem(KEY, JSON.stringify({ ...getVisitor(), ...more })) } catch { /* private window: the form is simply empty next time */ } }
 
@@ -12,6 +12,7 @@ const INPUT = 'mt-1.5 h-[50px] w-full rounded-full border border-ink/15 bg-white
 /** Name and email in front of a free tool. onOpen(pass, name) is called when the server accepted them. */
 function ResourceForm({ resource, button, icon = ArrowDown, onOpen, className = '' }) {
   const [form, setForm] = useState({ name: '', email: '' })
+  const [consent, setConsent] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   useEffect(() => { const { name = '', email = '' } = getVisitor(); setForm({ name, email }) }, [])
@@ -20,7 +21,7 @@ function ResourceForm({ resource, button, icon = ArrowDown, onOpen, className = 
     e.preventDefault()
     setBusy(true); setError('')
     try {
-      const { pass } = await openResource(resource, form)
+      const { pass } = await openResource(resource, { ...form, consent })
       setVisitor(form)
       onOpen(pass, form.name.trim().split(/\s+/)[0])
     } catch (err) {
@@ -35,9 +36,10 @@ function ResourceForm({ resource, button, icon = ArrowDown, onOpen, className = 
         <label className="text-[14px] font-medium text-ink">Your name<input required name="name" autoComplete="name" maxLength={80} value={form.name} onChange={change} className={INPUT} /></label>
         <label className="text-[14px] font-medium text-ink">Email<input required type="email" name="email" autoComplete="email" maxLength={200} value={form.email} onChange={change} className={INPUT} /></label>
       </div>
+      <label className="mt-4 flex cursor-pointer gap-2.5 text-[14px] leading-[1.45] text-ink/80"><input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} className="mt-px size-5 shrink-0 accent-[#B93420]" /><span>Yes, email me practical publishing and marketing help, new tools and the occasional offer from MGCP, LLC dba AuthorsARC. I can unsubscribe anytime.</span></label>
       <button disabled={busy} className="btn-ink mt-4 w-full font-serif text-[16px] font-semibold disabled:opacity-60"><InkFill icon={icon}>{busy ? 'One moment…' : button}</InkFill></button>
       {error && <p role="alert" className="mt-3 text-[14px] font-medium text-red-800">{error}</p>}
-      <p className="mt-3 text-[13.5px] leading-[1.5] text-ink/70">It’s free. We may email you tips for authors, and you can unsubscribe any time. <a href="/privacy-policy" className="underline underline-offset-2">Privacy policy</a></p>
+      <p className="mt-3 text-[13.5px] leading-[1.5] text-ink/70">It’s free. <a href="/privacy-policy" className="underline underline-offset-2">Privacy policy</a></p>
     </form>
   )
 }

@@ -1,4 +1,5 @@
 import { FAQS } from './faqs'
+import { FREE_RESOURCES } from './freeResources'
 import { HOME } from './home'
 import { HOW_IT_WORKS } from './howItWorks'
 import { OUR_STORY } from './ourStory'
@@ -11,7 +12,7 @@ import { CONTACT, PRICING_PAGE, PRIVACY, REVIEWS_PAGE } from './smallPages'
 import { TEMPLATES } from './templates'
 
 /** The pages the website was built with, in the order of the admin area. */
-export const SITE_PAGES = { home: HOME, howItWorks: HOW_IT_WORKS, ourStory: OUR_STORY, pricingPage: PRICING_PAGE, reviewsPage: REVIEWS_PAGE, contact: CONTACT, privacy: PRIVACY }
+export const SITE_PAGES = { home: HOME, howItWorks: HOW_IT_WORKS, ourStory: OUR_STORY, pricingPage: PRICING_PAGE, reviewsPage: REVIEWS_PAGE, freeResources: FREE_RESOURCES, contact: CONTACT, privacy: PRIVACY }
 /** Everything that can be edited in the admin area. The keys are the same in the backend (modules/content). */
 export const PAGES = { ...SITE_PAGES, faqs: FAQS, pricing: PRICING, reviews: REVIEWS, seo: SEO, settings: SETTINGS, templates: TEMPLATES }
 

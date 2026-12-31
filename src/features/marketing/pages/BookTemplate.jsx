@@ -6,6 +6,7 @@ import { AriaNote, Body, Eyebrow, Hl, Title } from '@/components/brand/Brand'
 import { InkFill } from '@/components/brand/ButtonEffects'
 import { SiteHeader } from '@/components/layout/Chrome'
 import Footer from '@/components/layout/Footer'
+import JoinBar from '@/features/marketing/components/JoinBar'
 import useReveal from '@/hooks/useReveal'
 import { templateUrl } from '@/features/marketing/api'
 import ResourceButton from '@/features/marketing/components/ResourceForm'
@@ -160,6 +161,7 @@ export default function BookTemplate() {
           </div>
         </section>
       </main>
+      <JoinBar />
       <Footer />
     </div>
   )

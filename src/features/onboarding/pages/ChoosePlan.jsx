@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from '@/lib/router'
-import { ArrowUpRight, BookOpen, Check, Loader2, ShieldCheck } from 'lucide-react'
+import { ArrowUpRight, BookOpen, Check, Copy, Loader2 } from 'lucide-react'
 import { GsFooter, GsHeader } from '@/components/layout/Chrome'
 import { AriaSays, Body, Eyebrow, Hl, Title } from '@/components/brand/Brand'
 import { Button } from '@/components/ui/button'
@@ -26,6 +26,22 @@ function savings(plan) {
   return m && y && y < m * 12 ? Math.round((1 - y / (m * 12)) * 100) : 0
 }
 
+/** Payments are matched by email, so it has to be the same one on GHL's payment page. */
+function SameEmail({ email }) {
+  const [copied, setCopied] = useState(false)
+  const copy = () => navigator.clipboard?.writeText(email).then(() => { setCopied(true); setTimeout(() => setCopied(false), 2500) }, () => {})
+  return (
+    <div className="mx-auto mt-8 flex max-w-2xl flex-col gap-4 rounded-[20px] bg-[#FFE0D3] p-5 text-ink sm:flex-row sm:items-center sm:justify-between sm:p-6">
+      <div className="min-w-0">
+        <p className="font-serif text-[20px] font-semibold leading-tight">Use this same email on the payment page</p>
+        <p className="mt-1.5 text-[17px] font-semibold [overflow-wrap:anywhere]">{email}</p>
+        <p className="mt-1 text-[15px] leading-snug text-ink/75">That’s how we know the payment is yours and start building your website.</p>
+      </div>
+      <button type="button" onClick={copy} className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-full border border-ink bg-white px-5 text-[15px] font-semibold hover:bg-paper">{copied ? <Check className="size-4 text-forest" /> : <Copy className="size-4" />}<span aria-live="polite">{copied ? 'Copied' : 'Copy email'}</span></button>
+    </div>
+  )
+}
+
 /** Foundation or Momentum, monthly or yearly. The style was chosen at sign-up: GHL has one plan per style, so it only picks the payment link. */
 export default function ChoosePlan() {
   const offers = useOffers()
@@ -33,6 +49,7 @@ export default function ChoosePlan() {
   const [session] = useState(getSession)
   const [auth] = useState(getAuth)
   const isAuthor = auth?.token && auth?.user?.role === 'author'
+  const email = session?.email || (isAuthor ? auth.user.email : '')
   const [plans, setPlans] = useState(null)
   const [mine, setMine] = useState(null) // overview of a signed-in author: { plan, upgradeUrl, billing }
   const [error, setError] = useState('')
@@ -117,6 +134,8 @@ export default function ChoosePlan() {
         {error && <p role="alert" className="mt-10 text-center text-red-700">Could not load plans: {error}</p>}
         {!plans && !error && <div className="mt-16 flex justify-center"><Loader2 className="size-6 animate-spin" /></div>}
 
+        {!subscribed && email && levels.length > 0 && <SameEmail email={email} />}
+
         <div className={cn('mx-auto mt-8 grid gap-6', levels.length > 1 ? 'md:grid-cols-2' : 'max-w-xl')}>
           {levels.map((x) => {
             const { level, card, any } = x
@@ -152,12 +171,6 @@ export default function ChoosePlan() {
           })}
         </div>
 
-        {!subscribed && session?.email && levels.length > 0 && (
-          <p className="mx-auto mt-8 flex max-w-2xl items-start gap-3 rounded-2xl border border-black/10 bg-white p-4 text-[15px] text-ink">
-            <ShieldCheck className="mt-0.5 size-5 shrink-0 text-rust" />
-            <span>On the payment page, please keep the email <b className="[overflow-wrap:anywhere] font-semibold">{session.email}</b>. It connects your payment to your website.</span>
-          </p>
-        )}
         {!subscribed && <p className="mt-8 text-center text-sm text-muted-foreground">Already paid? <Link className="underline" to="/building">See your build progress</Link></p>}
       </main>
       <GsFooter />

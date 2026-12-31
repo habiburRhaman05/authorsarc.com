@@ -9,7 +9,7 @@ import ScrollToTop from '@/components/layout/ScrollToTop'
 
 export async function generateMetadata() {
   const { title, ...rest } = await pageMetadata('home')
-  const icon = (await getSettings()).brand.icon.src || '/favicon.svg'
+  const icon = (await getSettings()).brand.icon.src || '/icon-coral.svg'
   return { ...rest, title: { default: title.absolute, template: '%s · AuthorsARC' }, icons: { icon: { url: icon, ...(icon.endsWith('.svg') ? { type: 'image/svg+xml' } : {}) }, ...(icon.endsWith('.svg') ? {} : { apple: icon }) } }
 }
 

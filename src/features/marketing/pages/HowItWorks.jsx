@@ -105,7 +105,7 @@ const Grow = ({ c }) => (
         <div className="mt-5 flex flex-col items-center gap-4 sm:flex-row sm:items-center">
           <CtaButton />
           <DemoLink />
-          <TextLink to="/6x9temp">Free Resources</TextLink>
+          <TextLink to="/free-resources">Free Resources</TextLink>
         </div>
       </div>
     </div>

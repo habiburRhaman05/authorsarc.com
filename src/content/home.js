@@ -68,14 +68,12 @@ export const HOME = {
     },
     pricing: {
       title: 'Pricing', optional: true, single: true,
-      note: 'The home page shows the first plan. The add-ons part is on the Pricing page. The plan cards and add-ons are under “Plans & pricing” in the menu.',
+      note: 'The home page shows the first plan. The plan cards and add-ons are under “Plans & pricing” in the menu.',
       fields: {
         eyebrow: eyebrow('Simple pricing'),
         heading: title('Your author website starts at *{price} a month.*', { hint: '{price} becomes the monthly price of the first plan.' }),
         text: long('Text', 'Everything you need for your author home. No setup fee, and nothing to study first.'),
         compare: text('Link to the Pricing page', 'Compare Foundation and Momentum'),
-        addOnsHeading: heading('Add-ons: headline', 'Add what you need, *when you need it.*'),
-        addOnsText: long('Add-ons: text', "Your Foundation stays simple. When you're ready for more, add the tools and services that make sense for your author journey."),
         closing: text('Closing line', 'Start with the foundation. Grow on your terms.'),
       },
     },
@@ -109,6 +107,7 @@ export const HOME = {
         heading: title('A few things you might be *wondering*.'),
         text: long('Text', 'If you still have questions after this, we’re here to help.', { rows: 2 }),
         closing: text('Closing line', 'Still have questions? Start simple. We’ll help with the rest.'),
+        contact: text('Link after the closing line', 'Contact us', { hint: 'Opens the Contact page. Leave empty to hide it.' }),
         image: picture('/aria/faq.webp', 'Aria in a cosy bunny onesie reading Frequently Asked Questions for Dummies by the fire', UPRIGHT),
         caption: caption('Good news: you don’t need to figure out everything tonight.'),
       },

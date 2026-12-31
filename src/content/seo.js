@@ -21,8 +21,10 @@ export const SEO = {
     ourStory: page('Our Story', '/our-story', 'Our Story'),
     reviews: page('Reviews', '/reviews', 'Reviews', 'Real authors talking about their books and what changed once they had a home online.'),
     contact: page('Contact', '/contact', 'Contact'),
+    freeResources: page('Free Resources', '/free-resources', 'Free Resources for Authors', 'Free tools for authors who publish their own books: a 6×9 Word template, an ISBN barcode generator and a 3D book mockup maker.'),
     barcode: page('Free ISBN Barcode', '/isbn-barcode', 'Free ISBN Barcode Generator', 'Make a print-ready ISBN barcode for your book’s back cover, with or without a price. Free for authors. Download it as PNG, JPG or SVG.'),
     template: page('Free 6×9 book template', '/6x9temp', 'Free 6×9 Book Template for Word', 'Download a free Microsoft Word template for 6×9 inch print books. Page size, margins, page numbers and table of contents are already set up.'),
+    mockup: page('Free 3D book mockup maker', '/3d-book-mockup', 'Free 3D Book Mockup Maker', 'Turn your book cover into a 3D mockup in your browser: paperback, hardcover, e-reader or held by a reader. Free for authors, no design program needed.'),
     privacy: page('Privacy Policy', '/privacy-policy', 'Privacy Policy'),
     share: {
       title: 'Picture for shared links',

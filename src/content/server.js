@@ -60,8 +60,8 @@ export const getOwnPages = cache(async () => ((await savedSite()).pages ?? []).m
 export async function getSettings() {
   const [settings, pages] = await Promise.all([getContent('settings'), getOwnPages()])
   const { items } = settings.menu
-  const added = pages.filter(({ details }) => details.inMenu && !items.some((item) => item.link === `/${details.slug}`))
-  return { ...settings, menu: { ...settings.menu, items: [...items, ...added.map(({ details }) => ({ title: details.title, link: `/${details.slug}` }))] } }
+  const added = pages.filter(({ details }) => details.inMenu && !items.some((item) => [item, ...item.links].some(({ link }) => link === `/${details.slug}`)))
+  return { ...settings, menu: { ...settings.menu, items: [...items, ...added.map(({ details }) => ({ title: details.title, link: `/${details.slug}`, links: [] }))] } }
 }
 
 const metadataOf = (seo, { title, description, image, isHome = false }) => {

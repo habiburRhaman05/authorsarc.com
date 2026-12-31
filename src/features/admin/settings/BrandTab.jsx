@@ -20,7 +20,7 @@ export default function BrandTab({ editor }) {
             <Place label="Footer"><div className="grid h-28 place-items-center bg-ink"><span className="bg-black px-2 py-1.5"><Logo onDark className="h-10" /></span></div></Place>
             <Place label="Browser tab">
               <div className="flex h-28 items-end bg-[#DEE1E6] px-4">
-                <div className="flex h-11 w-full max-w-[240px] items-center gap-2.5 rounded-t-xl bg-white px-3.5 font-sans text-[13px] text-ink"><img src={brand.icon.src || '/favicon.svg'} alt="" className="size-4 shrink-0 object-contain" /><span className="truncate">AuthorsARC - You wrote the book.</span></div>
+                <div className="flex h-11 w-full max-w-[240px] items-center gap-2.5 rounded-t-xl bg-white px-3.5 font-sans text-[13px] text-ink"><img src={brand.icon.src || '/icon-coral.svg'} alt="" className="size-4 shrink-0 object-contain" /><span className="truncate">AuthorsARC - You wrote the book.</span></div>
               </div>
             </Place>
           </div>

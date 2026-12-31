@@ -3,13 +3,14 @@
 import { useRef, useState } from 'react'
 import { HomeStories } from './VideoStories'
 import { InkFill } from '@/components/brand/ButtonEffects'
-import { ChevronDown, ChevronLeft, ChevronRight, Plus } from 'lucide-react'
+import { ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react'
+import { Link } from '@/lib/router'
 import { cn } from '@/lib/utils'
-import { joinNewsletter } from '@/features/marketing/api'
+import { useJoin } from '@/features/marketing/useJoin'
 import { useSeen } from './BookToSite'
 import door from './Door.module.css'
 import PlanCards from './PlanCards'
-import { useFaqs, useHome, useOffers, useReviews } from '@/content/ContentProvider'
+import { useFaqs, useHome, useReviews } from '@/content/ContentProvider'
 import { Paragraphs, Rich } from '@/content/Rich'
 import { AriaFrame, Body, CtaButton, DemoLink, Eyebrow, Title } from '@/components/brand/Brand'
 
@@ -20,22 +21,7 @@ const SAND = 'bg-[#F2EADD]'
 
 // ---------- Join the ARC: Aria and Paul stand up out of the card, one short form beside them ----------
 export function JoinTheArc({ c }) {
-  const [done, setDone] = useState(false)
-  const [busy, setBusy] = useState(false)
-  const [error, setError] = useState('')
-  const submit = async (e) => {
-    e.preventDefault()
-    const form = new FormData(e.currentTarget)
-    setBusy(true); setError('')
-    try {
-      await joinNewsletter(String(form.get('name') || ''), String(form.get('email') || ''))
-      setDone(true)
-    } catch (err) {
-      setError(err.message)
-    } finally {
-      setBusy(false)
-    }
-  }
+  const { done, busy, error, submit } = useJoin()
   return (
     <section className="bg-paper px-4 pb-14 pt-16 sm:px-5 md:pb-24 md:pt-20">
       <div className="reveal relative mx-auto grid max-w-[1160px] rounded-[28px] bg-[#FFE0D3] md:rounded-[40px] lg:grid-cols-[420px_1fr] xl:grid-cols-[470px_1fr]">
@@ -140,36 +126,12 @@ export function WarmReviews({ c }) {
 }
 
 // ---------- Pricing ----------
-/** All plans and the add-ons, for the Pricing page. */
+/** All plans, for the Pricing page. The add-ons have their own section below it. */
 export function FoundationPricing() {
-  const c = useHome('pricing')
-  const { addOns } = useOffers()
   return (
     <section id="pricing" className="relative scroll-mt-24 overflow-hidden bg-paper px-5 py-14 md:py-20">
       <div aria-hidden className="pointer-events-none absolute left-1/2 top-24 size-[520px] -translate-x-1/2 rounded-full bg-rust/10 blur-3xl" />
-      <div className="relative mx-auto max-w-6xl">
-        <PlanCards />
-
-        <div className="mt-12 grid items-center gap-8 border-t border-black/10 pt-10 md:mt-20 md:grid-cols-[1.1fr_.9fr] md:gap-14 md:pt-16">
-          <div className="reveal-l">
-            <h3 className="font-serif text-[25px] font-semibold leading-tight text-ink sm:text-[30px] md:text-[40px]"><Rich>{c.addOnsHeading}</Rich></h3>
-            <Body className="mt-3 md:text-[19px]">{c.addOnsText}</Body>
-            <ul className="mt-5 grid grid-cols-2 gap-2 sm:mt-6 sm:gap-3">
-              {addOns.map((item, i) => (
-                <li key={item.id} className={cn("flex items-center gap-2 rounded-2xl border border-black/10 bg-white px-3 py-2.5 text-[13.5px] font-medium leading-tight text-ink sm:gap-3 sm:px-4 sm:py-3 sm:text-[16px]", (i === 0 || i === addOns.length - 1) && "col-span-2 sm:col-span-1")}>
-                  <span className="grid size-6 shrink-0 place-items-center rounded-full bg-rust text-white sm:size-7"><Plus className="size-3.5 sm:size-4" strokeWidth={3} /></span>{item.title}
-                </li>
-              ))}
-            </ul>
-            <p className="mt-6 font-serif text-[20px] font-semibold leading-tight text-ink sm:mt-8 sm:text-[22px] md:text-[28px]">{c.closing}</p>
-            <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-3">
-              <CtaButton />
-              <DemoLink />
-            </div>
-          </div>
-          <AriaFrame src="/aria/grow.webp" alt="Start simple, grow from there: a young tree growing from the AuthorsARC foundation" className="mx-auto w-full max-w-[240px] sm:max-w-[380px]" />
-        </div>
-      </div>
+      <div className="relative mx-auto max-w-6xl"><PlanCards /></div>
     </section>
   )
 }
@@ -215,7 +177,7 @@ export function AriaFaq({ place = 'onHome' }) {
               <Answers items={group.items} />
             </div>
           ))}
-          <p className="mt-6 text-[16px] font-medium text-ink sm:mt-7 sm:text-[17px] md:text-[19px]">{c.closing}</p>
+          <p className="mt-6 text-[16px] font-medium text-ink sm:mt-7 sm:text-[17px] md:text-[19px]">{c.closing}{c.contact && place !== 'onContact' && <> <Link to="/contact" className="whitespace-nowrap font-semibold text-rustdeep underline decoration-rust/40 underline-offset-4 hover:decoration-rust">{c.contact}</Link></>}</p>
           {long && <AriaFrame src={c.image.src} alt={c.image.alt} caption={c.caption} className="mx-auto mt-8 w-full max-w-[240px] md:hidden" imgClass="aspect-[4/5]" />}
         </div>
       </div>

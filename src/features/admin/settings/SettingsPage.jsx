@@ -19,7 +19,7 @@ import MenuLinkDrawer from './MenuLinkDrawer'
 import SocialDrawer from './SocialDrawer'
 
 const TABS = [['general', 'General'], ['brand', 'Logo & icon'], ['menu', 'Menu'], ['footer', 'Footer'], ['social', 'Social media']]
-const tabOf = (section) => (['contact', 'announcement', 'tracking'].includes(section) ? 'general' : section)
+const tabOf = (section) => (['contact', 'announcement', 'tracking'].includes(section) ? 'general' : section === 'join' ? 'footer' : section)
 
 const Warning = ({ children }) => <Line className="mt-0.5 flex items-center gap-1 whitespace-normal text-xs font-medium !text-amber-700"><TriangleAlert className="size-3.5 shrink-0" />{children}</Line>
 
@@ -27,7 +27,7 @@ const LISTS = {
   menu: {
     section: 'menu', name: 'items', icon: Menu, Form: MenuLinkDrawer,
     words: { add: 'Add a link', removed: 'Link removed', kept: 'The page itself stays.', empty: 'The menu is empty', hint: 'Add the pages visitors should find first.', order: 'Drag to change the order. Pages with “Show in the menu” come after these.' },
-    row: (item) => ({ lines: leadsNowhere(item.link) ? <Warning>This link leads nowhere yet.</Warning> : <Line>{linkName(item.link) === item.title ? item.link : linkName(item.link)}</Line> }),
+    row: (item) => ({ lines: item.links.length ? <Line>Dropdown: {item.links.map((l) => l.title).join(', ')}</Line> : leadsNowhere(item.link) ? <Warning>This link leads nowhere yet.</Warning> : <Line>{linkName(item.link) === item.title ? item.link : linkName(item.link)}</Line> }),
   },
   footer: {
     section: 'footer', name: 'columns', icon: Columns3, Form: ColumnDrawer,
@@ -70,6 +70,7 @@ export default function SettingsPage() {
         {tab === 'footer' && (
           <>
             {list}
+            <FieldsCard {...card} section="join" names={['show', 'heading', 'text', 'button', 'note', 'doneHeading', 'doneText']} title="Email list form" desc="Above the footer on every public page. The home page has its own, bigger form." />
             <FieldsCard {...card} section="footer" names={['heading', 'text']} title="Beside the logo" />
             <FieldsCard {...card} section="footer" names={['showEmail', 'emailTitle', 'copyright', 'legal']} title="Contact and last line" />
             <LiveFooter values={editor.values} />

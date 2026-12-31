@@ -2,6 +2,7 @@ import { SiteHeader } from '@/components/layout/Chrome'
 import Footer from '@/components/layout/Footer'
 import useReveal from '@/hooks/useReveal'
 import { BLOCK_VIEWS } from './Blocks'
+import JoinBar from './JoinBar'
 
 /** These leave room for the floating menu themselves. */
 const isOpening = (part) => (part.own ? part.type === 'hero' : part.type === 'top')
@@ -29,6 +30,7 @@ export function MarketingPage({ sections, parts }) {
     <div className="min-h-screen overflow-x-clip bg-paper text-ink">
       <SiteHeader />
       <main><PageParts sections={sections} parts={parts} /></main>
+      <JoinBar parts={parts} />
       <Footer />
     </div>
   )

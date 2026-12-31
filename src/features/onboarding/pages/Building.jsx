@@ -27,7 +27,7 @@ function PaymentHelp({ email, token, supportEmail }) {
       ) : (
         <>
           <p className="font-serif text-[20px] font-semibold">Already paid?</p>
-          <p className="mt-1 text-ink/75">We have not received a payment for <b className="[overflow-wrap:anywhere] font-semibold text-ink">{email}</b> yet. If you paid with a different email, please tell us which one.</p>
+          <p className="mt-1 text-ink/75">We have not received a payment for <b className="[overflow-wrap:anywhere] font-semibold text-ink">{email}</b> yet. Did you type a different email when you paid? Enter it here and we’ll find your payment.</p>
           <form onSubmit={send} className="mt-4 flex flex-col gap-2.5 sm:flex-row">
             <input required type="email" aria-label="Email you paid with" autoComplete="email" placeholder="Email you paid with" value={paidEmail} onChange={(e) => setPaidEmail(e.target.value)} className="h-12 min-w-0 flex-1 rounded-full border border-black/15 bg-white px-5 text-[16px] focus:outline-none focus:ring-4 focus:ring-rust/20" />
             <Button className="h-12" disabled={state.busy}>{state.busy ? 'Sending…' : 'Find my payment'}</Button>

@@ -4,10 +4,11 @@ import { useEffect, useRef, useState } from 'react'
 import { ArrowRight } from 'lucide-react'
 import { Body, CtaButton, DemoLink, Hl, PageHero, Title } from '@/components/brand/Brand'
 import Footer from '@/components/layout/Footer'
+import JoinBar from '@/features/marketing/components/JoinBar'
 import { SiteHeader } from '@/components/layout/Chrome'
 import BarcodeMaker from '@/components/tools/BarcodeMaker'
 import useReveal from '@/hooks/useReveal'
-import { countBarcode } from '@/features/marketing/api'
+import { countDownload } from '@/features/marketing/api'
 import ResourceButton, { getVisitor, setVisitor } from '@/features/marketing/components/ResourceForm'
 
 /** Anyone can type an ISBN. The barcode itself needs a name and email, once per browser; the server checks and counts every barcode that is downloaded. */
@@ -19,7 +20,7 @@ function Tool() {
   const keep = (value) => { setVisitor({ barcodePass: value }); setPass(value) }
   const beforeDownload = async (svg) => {
     if (counted.current === svg) return // the same barcode in another format
-    try { await countBarcode(pass) } catch (e) { if (e.status === 401) keep(''); throw e }
+    try { await countDownload('isbn-barcode', pass) } catch (e) { if (e.status === 401) keep(''); throw e }
     counted.current = svg
   }
   return (
@@ -50,6 +51,7 @@ export default function IsbnBarcode() {
           <div className="mt-7 flex flex-col items-center justify-center gap-3 sm:flex-row sm:gap-4"><CtaButton /><DemoLink /></div>
         </section>
       </main>
+      <JoinBar />
       <Footer />
     </div>
   )

@@ -16,7 +16,7 @@ const nextConfig = {
   },
   async headers() {
     return [
-      { source: '/:dir(books|fonts|aria|sneak-peek)/:path*', headers: [{ key: 'Cache-Control', value: 'public, max-age=604800' }] },
+      { source: '/:dir(books|fonts|aria|sneak-peek|tools)/:path*', headers: [{ key: 'Cache-Control', value: 'public, max-age=604800' }] },
       { source: '/hero.mp4', headers: [{ key: 'Cache-Control', value: 'public, max-age=604800' }] },
     ]
   },

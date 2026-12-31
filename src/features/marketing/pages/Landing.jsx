@@ -11,6 +11,7 @@ import { PaulAndAria, SimplePrice, ThreeSteps } from '@/features/marketing/compo
 import { LiveDemo } from '@/features/marketing/components/LiveDemo'
 import PageParts from '@/features/marketing/components/PageParts'
 import Footer from '@/components/layout/Footer'
+import JoinBar from '@/features/marketing/components/JoinBar'
 
 const SECTIONS = {
   hero: AriaHero, demo: LiveDemo, firstStep: ThreeSteps, essentials: Essentials, pricing: SimplePrice,
@@ -114,6 +115,7 @@ export default function Landing({ parts }) {
         <PageParts sections={SECTIONS} parts={parts} />
       </main>
 
+      <JoinBar parts={parts} />
       <Footer />
 
     </>
