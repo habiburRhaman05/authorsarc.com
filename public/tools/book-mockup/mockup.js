@@ -1,6 +1,8 @@
-/* Paul's 3D Book Mockup Maker, as sent on Dec 31 2026. Its look and words are Paul's; changed for the website: the form saves through our
-   server, photos, fonts and three.js are our own files, and the preview sticks below the menu. */
+/* Paul's 3D Book Mockup Maker, v1.7 as sent on Jan 2 2027. Its look and words are Paul's; changed for the website: the form saves through our
+   server, photos, fonts and three.js are our own files, the preview sticks below the menu, and one heading may wrap on small phones. */
 (function () {
+  var VERSION = '1.7'; // shown in tiny print at the bottom of the page; goes up with each update
+
   /* ---------------- SETTINGS: the only part you need to edit ---------------- */
   var SETTINGS = {
     // true = ask for name + email before the first download. false = no form.
@@ -22,11 +24,11 @@
       { name: 'Girl at a magic school', photo: '', cutout: '' },
       { name: 'Woman at a sunny cafe', photo: '', cutout: '' },
       { name: 'Woman in a cozy bookshop', photo: '', cutout: '' },
-      // more: true puts a person in the "More people" drop-down. Add new ones to the end of this list.
-      { name: 'Hiker by a mountain lake', photo: '', cutout: '', more: true },
-      { name: 'Woman in coral glasses cheering', photo: '', cutout: '', more: true },
-      { name: 'Man in glasses cheering', photo: '', cutout: '', more: true },
-      { name: 'Woman in a cream sweater cheering', photo: '', cutout: '', more: true }
+      // Add new people to the end of this list.
+      { name: 'Hiker by a mountain lake', photo: '', cutout: '' },
+      { name: 'Woman in coral glasses cheering', photo: '', cutout: '' },
+      { name: 'Man in glasses cheering', photo: '', cutout: '' },
+      { name: 'Woman in a cream sweater cheering', photo: '', cutout: '' }
     ],
     // The button people see after they download.
     NEXT_STEP_URL: '/get-started',
@@ -60,7 +62,8 @@ h1{font:700 clamp(32px,5cqw,52px)/1.08 var(--serif);margin:0 0 12px;text-wrap:ba
 .stage:active{cursor:grabbing}
 .stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .checker{background:repeating-conic-gradient(#efe6d9 0 25%,#fffdf9 0 50%) 0 0/24px 24px}
-#wm{opacity:.36;pointer-events:none}
+#ver{margin:28px 0 0;text-align:right;font-size:11px;line-height:1;color:var(--soft);opacity:.6}
+#wm{opacity:.24;pointer-events:none}
 .stage.over::after{content:'Drop it right here';position:absolute;inset:0;display:grid;place-items:center;background:#fff9f1e6;
   font:700 28px var(--serif);border:3px dashed var(--coral);border-radius:18px}
 .msg{position:absolute;inset:0;display:grid;place-items:center;padding:24px;text-align:center;color:var(--soft)}
@@ -96,11 +99,21 @@ input[type=file]:focus-visible+*,.chip input:focus-visible+span{outline:3px soli
 .person.none span{display:block;padding:8px 14px;border:1px solid var(--line);border-radius:99px;background:#fff;font-size:15px}
 .person.none input:checked+span{background:#1d1a17;border-color:#1d1a17;color:#fff}
 .person.none input:focus-visible+span{outline:3px solid #1d1a17;outline-offset:2px}
-#nobodyBox{margin-top:10px}
 details{border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin:0 0 22px;padding:14px 0}
-details.more{border:0;margin:0;padding:12px 0 2px}details.more .people{padding-top:10px}
 summary{cursor:pointer;font:600 19px/1.3 var(--serif)}
-details.more summary{font:500 16px/1.4 var(--sans)}
+#peopleSet{margin-bottom:0}#peopleSet summary{white-space:nowrap}#peopleSet:not([hidden])+#own{border-top:0}
+@container (max-width:400px){#peopleSet summary{white-space:normal}}
+.sub{display:block;font:400 14.5px/1.3 var(--sans);color:var(--soft);margin:2px 0 0 18px}
+.how{display:flex;align-items:center;gap:6px}.how figure{flex:1;margin:0;min-width:0}.how img{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;border:1px solid var(--line);background:var(--sand)}
+.how figcaption{text-align:center;font-size:14px;font-weight:600;margin-top:5px}.how>b{font-size:20px;margin-bottom:24px;color:var(--coral-dark)}
+.wait{margin:0;background:var(--sand);border-radius:12px;padding:12px 14px;font-size:15.5px}
+.step{display:flex;align-items:center;gap:10px;margin:0 0 10px;font:600 18px/1.3 var(--serif)}.step i{flex:none;width:28px;height:28px;border-radius:50%;background:#1d1a17;color:#fff;display:grid;place-items:center;font:600 15px/1 var(--sans)}
+.pick2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.pick2 label{cursor:pointer}.pick2 input{position:absolute;opacity:0;inset:0}
+.pick2 span{display:block;text-align:center;padding:14px 8px;border:1px solid #bda98c;border-radius:12px;background:#fff;font-weight:600}.pick2 input:checked+span{background:#1d1a17;border-color:#1d1a17;color:#fff}.pick2 input:focus-visible+span{outline:3px solid #1d1a17;outline-offset:2px}
+.btn.copy{font-size:17px;padding:15px 18px}.copied{margin:10px 0 0;font-weight:600;color:#1f6b3a}.copied span{display:block;font-weight:400;font-size:14.5px;color:var(--soft)}.copied a{color:inherit}.in{margin:14px 0 4px;font-weight:600}
+.next{margin:10px 0 0;font-weight:600;font-size:15.5px;color:#1f6b3a}.pick2 input:checked+span::before{content:'\\2713\\00a0'}
+.almost{margin-top:12px;background:#fff;border:2px solid var(--coral);border-radius:14px;padding:16px}.almost>b{font:600 19px/1.3 var(--serif)}.almost p{margin:6px 0 12px;font-size:15.5px}.almost .hint{margin:10px 0 0;font-size:14.5px}
+.peek{display:inline-flex;vertical-align:middle;margin:-6px 0 -6px 8px}.peek canvas{width:28px;height:28px;box-sizing:content-box;border-radius:50%;border:2px solid var(--cream);margin-left:-12px;background:var(--sand)}.peek canvas:first-child{margin-left:0}
 .inner{padding-top:16px;display:grid;gap:14px}
 .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .f{display:block;font-size:15px;font-weight:500}
@@ -153,38 +166,6 @@ dialog::backdrop{background:#1d1a17a8}
         <p class="err" id="fileErr" role="alert" hidden></p>
         <p class="hint">Your covers stay on your device. We never see them.</p>
       </fieldset>
-      <fieldset id="peopleSet" hidden><legend>Want somebody to hold it?</legend><div class="people" id="people"></div>
-        <details class="more" id="morePeople" hidden><summary>More people</summary><div class="people" id="people2"></div></details>
-        <div id="nobodyBox"></div></fieldset>
-      <details id="own">
-        <summary>Use your own person (or yourself!)</summary>
-        <div class="inner">
-          <p class="hint" style="margin:0">ChatGPT can make the picture for you. It holds a blank green book, and we swap the green for your cover.</p>
-          <div>
-            <label class="f" for="who">1. Who's holding your book?</label>
-            <textarea id="who" rows="3" maxlength="400" style="margin-top:5px"></textarea>
-            <p class="hint">Change this to anybody you like. <button class="link" type="button" id="me">I want it to be me</button></p>
-            <p class="hint" id="meTip" hidden>Attach a clear photo of yourself in ChatGPT when you paste the prompt. Using somebody else's photo? Ask them first.</p>
-          </div>
-          <div>
-            <label class="f" for="prompt">2. Copy this into ChatGPT</label>
-            <textarea id="prompt" rows="9" readonly style="margin-top:5px"></textarea>
-            <button class="btn ghost full" type="button" id="copy" style="margin-top:8px;padding:12px 20px;font-size:17px">Copy the prompt</button>
-          </div>
-          <div>
-            <p class="f" style="margin:0 0 5px">3. Give the picture a quick look</p>
-            <ul class="look"><li>The book is plain bright green, with nothing on it.</li><li>All four corners of the book show. No fingers on them.</li><li>Nothing else in the picture is bright green.</li></ul>
-          </div>
-          <div>
-            <p class="f" style="margin:0 0 5px">4. Upload it here</p>
-            <label id="ownBox"><input type="file" id="fOwn" accept="image/png,image/jpeg,image/webp">
-              <span class="drop"><img id="ownThumb" alt="" hidden><span class="blank" id="ownBlank" aria-hidden="true">+</span><span><b id="ownName">Choose your picture</b><span id="ownHint">JPG or PNG with the green book.</span></span></span></label>
-            <p class="err" id="ownErr" role="alert" hidden></p>
-            <button class="link" type="button" id="clearOwn" style="margin-top:8px" hidden>Remove this person</button>
-            <p class="hint">This picture stays on your device too. Want no background? Ask ChatGPT for the same picture as a PNG with a transparent background, then upload that one.</p>
-          </div>
-        </div>
-      </details>
       <fieldset id="formatSet"><legend>What are we making?</legend><div class="chips" id="format"></div></fieldset>
       <fieldset id="poseSet"><legend>Pick an angle</legend><div class="chips" id="pose"></div></fieldset>
       <details id="more">
@@ -206,11 +187,61 @@ dialog::backdrop{background:#1d1a17a8}
       </details>
       <fieldset id="pbgSet" hidden><legend>Background</legend><div class="chips" id="pbgs"></div></fieldset>
       <fieldset id="bgSet"><legend>Background</legend><div class="chips" id="bgs"></div></fieldset>
+      <details id="peopleSet" hidden>
+        <summary>Want somebody to hold it?<span class="peek" id="peek" aria-hidden="true"></span></summary>
+        <div class="inner"><div class="people" id="people"></div><div id="nobodyBox"></div></div>
+      </details>
+      <details id="own">
+        <summary>Put yourself in the picture!<span class="sub">or anybody you like</span></summary>
+        <div class="inner">
+          <div class="how" id="how">
+            <figure><img alt="A regular selfie"><figcaption>Your photo</figcaption></figure><b aria-hidden="true">&rarr;</b>
+            <figure><img alt="The same man holding a blank bright green book"><figcaption>Green book</figcaption></figure><b aria-hidden="true">&rarr;</b>
+            <figure><img alt="The same man holding his own book"><figcaption>Your book!</figcaption></figure>
+          </div>
+          <p class="wait"><b>Don't upload your selfie here just yet!</b> First, ChatGPT puts a green book in your hands. Then we turn it into yours.</p>
+          <div>
+            <p class="step"><i>1</i>Who's holding your book?</p>
+            <div class="pick2"><label><input type="radio" name="whom" value="me"><span>Me</span></label><label><input type="radio" name="whom" value="other"><span>Somebody else</span></label></div>
+            <p class="next" id="meNote" role="status" hidden>You're all set here! Move on to step 2.</p>
+            <p class="next" id="otherNote" role="status" hidden>Describe your person below, then move on to step 2.</p>
+            <p class="err" id="pickErr" role="alert" hidden>Pick one of these first, so we know what to write for you.</p>
+            <div id="otherBox" hidden>
+              <label class="f" for="who" style="margin-top:12px">Describe them</label>
+              <textarea id="who" rows="3" maxlength="400" style="margin-top:5px" placeholder="A smiling woman with curly brown hair, wearing a blue sweater"></textarea>
+              <p class="hint">Using a photo of somebody else? Ask them first.</p>
+            </div>
+          </div>
+          <div>
+            <p class="step"><i>2</i>Make your picture in ChatGPT</p>
+            <p class="hint" style="margin:0 0 10px">We already wrote the instructions for you. All you do is paste them in ChatGPT.</p>
+            <a class="btn full copy" href="https://chatgpt.com/" target="_blank" rel="noopener">Copy My Instructions and Open ChatGPT</a>
+            <p class="copied" id="copied" role="status" hidden>Copied! Now paste it into ChatGPT. <span>Didn't open? Go to <a href="https://chatgpt.com/" target="_blank" rel="noopener">chatgpt.com</a>.</span></p>
+            <div id="manual" hidden><p class="hint" style="margin:10px 0 5px">Your browser wouldn't let us copy for you. Copy this, then <a href="https://chatgpt.com/" target="_blank" rel="noopener">open ChatGPT</a>.</p><textarea id="prompt" rows="6" readonly aria-label="Your instructions for ChatGPT"></textarea></div>
+            <div id="doThis" hidden><p class="in">In ChatGPT:</p><ol class="look"><li id="addPhoto">Add a clear photo of yourself or the person holding your book.</li><li>Paste the instructions and hit send.</li><li>Save the picture it makes, then come back here.</li></ol></div>
+          </div>
+          <div>
+            <p class="step"><i>3</i>Upload your new picture</p>
+            <label id="ownBox"><input type="file" id="fOwn" accept="image/png,image/jpeg,image/webp">
+              <span class="drop"><img id="ownThumb" alt="" hidden><span class="blank" id="ownBlank" aria-hidden="true">+</span><span><b id="ownName">Choose my picture</b><span id="ownHint">The one with the green book.</span></span></span></label>
+            <div class="almost" id="almost" role="alert" hidden>
+              <b>Great picture! You just need the green book first.</b>
+              <p>Let's do that now. Click below, add this same photo in ChatGPT, and paste. Then bring the new picture back here.</p>
+              <a class="btn full copy" href="https://chatgpt.com/" target="_blank" rel="noopener">Copy My Instructions and Open ChatGPT</a>
+              <p class="hint">Already have a green book in there? Ask ChatGPT to make it plain, bright green, like a highlighter.</p>
+            </div>
+            <p class="err" id="ownErr" role="alert" hidden></p>
+            <button class="link" type="button" id="clearOwn" style="margin-top:8px" hidden>Remove this person</button>
+            <p class="hint">Make sure all four corners of the book show and nothing else is bright green. Your picture stays on your device.</p>
+          </div>
+        </div>
+      </details>
       <fieldset><legend>Where's it going?</legend><div class="chips" id="sizes"></div></fieldset>
       <button class="btn full" id="dl" type="button" disabled>Get My Mockup</button>
       <p class="hint" id="deal" style="text-align:center">It's free, and your download has no watermark.</p>
     </div>
   </div>
+  <p id="ver"></p>
 </div>
 <dialog id="lead" aria-labelledby="leadH"><form class="dlg" id="leadForm" novalidate>
   <button class="x" type="button" data-close aria-label="Close">&times;</button>
@@ -235,6 +266,7 @@ dialog::backdrop{background:#1d1a17a8}
 </div></dialog>`;
 
   var $ = function (id) { return root.getElementById(id); };
+  $('ver').textContent = 'v' + VERSION;
   $('pp').href = SETTINGS.PRIVACY_URL; $('next').href = SETTINGS.NEXT_STEP_URL;
 
   if (SETTINGS.ASK_FOR_EMAIL) $('deal').textContent += ' I\'ll just ask for your name and email.';
@@ -252,7 +284,7 @@ dialog::backdrop{background:#1d1a17a8}
       var l = document.createElement('label'); l.className = 'chip';
       var i = document.createElement('input'); i.type = 'radio'; i.name = name; i.value = k; i.checked = S[name] === k;
       i.onchange = function () { S[name] = k; onpick(k); };
-      if (name === 'pose') i.onclick = function () { onpick(k); }; // lets people snap back after dragging
+      if (name === 'pose') i.onclick = function () { S.pose = k; onpick(k); }; // lets people snap back after dragging
       var s = document.createElement('span'); s.textContent = label(map[k]); l.append(i, s); el.append(l);
     });
   }
@@ -605,63 +637,80 @@ dialog::backdrop{background:#1d1a17a8}
     g.drawImage(ph.alonePic, 0, 0, ph.W, ph.H * base, w / 2 - c * ph.W * k, h - ph.H * base * k, ph.W * k, ph.H * base * k);
   }
   function personPic(P, to, w, h) { compose(P, P.big, P.pic, to, w, h, P.clear && S.pbg === 'photo' ? 'none' : S.pbg); }
-  function thumbs() { people.forEach(function (P) { compose(P, P.small, hold(P.small, S.front), P.thumb, 180, 240, P.clear ? 'none' : 'photo'); }); }
+  function toBook() { if (!S.person) return; $('nobody').querySelector('input').checked = true; choosePerson(null); }
+  function peek() { // a few tiny faces on the closed drop-down
+    var box = $('peek'); box.textContent = '';
+    [[1, 47], [6, 33], [3, 14]].forEach(function (f) { var P = people[f[0]]; if (!P) return; var c = canvas(72, 72), g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(P.thumb, f[1], 2, 104, 104, 0, 0, 72, 72); box.append(c); });
+  }
+  function thumbs() { people.forEach(function (P) { compose(P, P.small, hold(P.small, S.front), P.thumb, 180, 240, P.clear ? 'none' : 'photo'); }); peek(); }
   function held() { var P = S.person; if (P.cover !== S.front) { P.big = P.big || readPhoto(P.img, 2400, P.corners); P.pic = hold(P.big, S.front); P.cover = S.front; } return P; }
   function choosePerson(P) {
     S.person = P; var on = !!P, many = S.format === 'stack' || S.format === 'set';
-    ['formatSet', 'more', 'bgSet', 'under'].forEach(function (i) { $(i).hidden = on; }); $('poseSet').hidden = on || many; $('gl').hidden = on; $('pbgSet').hidden = !(on && P.cut);
+    ['bgSet', 'under'].forEach(function (i) { $(i).hidden = on; }); $('poseSet').hidden = many; $('gl').hidden = on;
+    // with a person showing, no 3D choice is lit up, and picking one brings the 3D book back
+    ['format', 'pose'].forEach(function (n) { root.querySelectorAll('input[name=' + n + ']').forEach(function (i) { i.checked = !on && i.value === S[n]; }); }); $('pbgSet').hidden = !(on && P.cut);
     $('pbgs').firstChild.hidden = on && !!P.clear; // no original background to keep
     root.querySelectorAll('input[name=pbg]').forEach(function (i) { i.checked = i.value === (on && P.clear && S.pbg === 'photo' ? 'none' : S.pbg); }); paint();
   }
   function addTile(P) {
     var l = document.createElement('label'), i = document.createElement('input'); l.className = P ? 'person' : 'person none'; i.type = 'radio'; i.name = 'person'; i.checked = P ? S.person === P : !S.person; i.onchange = function () { choosePerson(P); };
     if (P) { P.tile = l; P.thumb = canvas(180, 240); i.setAttribute('aria-label', P.name + ' holding your book'); l.append(i, P.thumb); } else { l.id = 'nobody'; var s = document.createElement('span'); s.textContent = 'Nobody, just the book'; l.append(i, s); }
-    (P ? P.more ? $('people2') : $('people') : $('nobodyBox')).append(l); if (P && P.more) $('morePeople').hidden = false; return i;
+    (P ? $('people') : $('nobodyBox')).append(l); return i;
   }
   /* ---------- bring your own person ---------- */
   var mine = null, WHO = 'a friendly woman in her 40s with curly brown hair and a navy sweater', ME = 'the person in the photo I attached, keeping their face, hair and age exactly the same';
+  function whom() { var i = root.querySelector('input[name=whom]:checked'); return i ? i.value : ''; }
   function writePrompt() {
-    var w = $('who').value.trim().replace(/[.\s]+$/, '') || WHO;
+    var w = whom() === 'me' ? ME : ($('who').value.trim().replace(/[.\s]+$/, '') || WHO);
+    if (whom() !== 'me') w = w.charAt(0).toLowerCase() + w.slice(1);
     $('prompt').value = 'Realistic photo of ' + w + '.\n\nThe person is smiling at the camera, shown from the waist up, holding one closed paperback book upright in front of their chest with both hands.\n\n' +
       'The front cover faces the camera and is completely blank, flat, solid bright green (#00FF00), with no text, glare or pattern. All four corners of the book are fully visible and not covered. Only their fingers wrap over the left and right side edges, near the middle.\n\n' +
       'Warm, softly blurred home library background. Nothing else in the picture is green. Horizontal photo with space above the head, highest resolution.';
   }
-  $('who').value = WHO; writePrompt();
-  $('who').oninput = function () { $('meTip').hidden = this.value !== ME; writePrompt(); };
-  $('me').onclick = function () { $('who').value = ME; $('meTip').hidden = false; writePrompt(); };
-  $('copy').onclick = function () {
-    var b = this, say = function (t) { b.textContent = t; setTimeout(function () { b.textContent = 'Copy the prompt'; }, 2500); };
-    var old = function () { $('prompt').focus(); $('prompt').select(); var ok = false; try { ok = document.execCommand('copy'); } catch (e) {} say(ok ? 'Copied! Now paste it into ChatGPT' : 'It\'s highlighted. Press Ctrl+C or Cmd+C'); };
-    if (navigator.clipboard) navigator.clipboard.writeText($('prompt').value).then(function () { say('Copied! Now paste it into ChatGPT'); }, old); else old();
-  };
-  function ownErr(t) { $('ownErr').textContent = t || ''; $('ownErr').hidden = !t; }
+  function setWhom() { var me = whom() === 'me', other = whom() === 'other'; $('otherBox').hidden = $('otherNote').hidden = !other; $('meNote').hidden = !me; $('doThis').hidden = !me && !other; $('pickErr').hidden = true; $('addPhoto').hidden = !me; $('copied').hidden = true; writePrompt(); }
+  root.querySelectorAll('input[name=whom]').forEach(function (i) { i.onchange = setWhom; });
+  $('who').oninput = writePrompt; setWhom();
+  function copyNow(text) { // has to finish before ChatGPT opens, so it uses the quick, old-school way
+    var t = document.createElement('textarea'), ok = false; t.value = text; t.readOnly = true; t.style.cssText = 'position:fixed;left:0;top:0;width:2px;height:2px;opacity:0;font-size:16px'; document.body.append(t);
+    t.focus({ preventScroll: true }); t.select(); t.setSelectionRange(0, text.length); try { ok = document.execCommand('copy'); } catch (e) {} t.remove(); return ok;
+  }
+  root.querySelectorAll('.copy').forEach(function (a) {
+    a.onclick = function (e) {
+      if ($('almost').contains(a)) { root.querySelector('input[name=whom][value=me]').checked = true; setWhom(); } // they gave us a selfie, so it's them
+      if (!whom()) { e.preventDefault(); $('pickErr').hidden = false; root.querySelector('.pick2').scrollIntoView({ block: 'center', behavior: 'smooth' }); return; }
+      var ok = copyNow($('prompt').value); $('copied').hidden = !ok; $('manual').hidden = ok; if (ok) return;
+      e.preventDefault(); $('prompt').focus(); $('prompt').select(); // couldn't copy: show the words instead
+    };
+  });
+  function ownErr(t) { $('almost').hidden = true; $('ownErr').textContent = t || ''; $('ownErr').hidden = !t; }
   function dropMine() { if (!mine) return; if (S.person === mine) { $('nobody').querySelector('input').checked = true; choosePerson(null); } mine.tile.remove(); people.splice(people.indexOf(mine), 1); mine = null; }
   function takeOwn(file) {
     if (!file) return; ownErr();
     if (!/^image\/(png|jpeg|webp)$/.test(file.type)) return ownErr('That one isn\'t a picture I can open. Save it as a JPG or PNG and try again.');
     var u = URL.createObjectURL(file);
     loadImg(u).then(function (im) {
-      var f, P; try { f = findBook(im); P = { name: 'Your person', corners: f.corners, img: im, small: readPhoto(im, 480, f.corners) }; }
-      catch (e) { return ownErr(e.message === 'nogreen' ? 'I can\'t find the green book in that one. It needs to be plain, bright green, like a highlighter. Ask ChatGPT to try again.' : 'I found some green, but I can\'t make out the book\'s shape. Make sure it\'s closed, facing the camera, and all four corners show.'); }
+      var f, P; try { f = findBook(im); P = { name: 'Your person', file: file.name, corners: f.corners, img: im, small: readPhoto(im, 480, f.corners) }; }
+      catch (e) { if (e.message === 'nogreen') { ownErr(); $('almost').hidden = false; $('almost').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); return; } return ownErr('I can see some green, but I can\'t make out the book\'s shape. Make sure it\'s closed, facing the camera, and all four corners show.'); }
       var d = P.small.d.data, w = P.small.W, h = P.small.H, see = 0; for (var i = 3; i < d.length; i += 4) if (d[i] < 20) see++;
       if (see > w * h * .08) { P.cut = im; P.clear = true; } // it came with the background already removed
-      dropMine(); mine = P; people.push(P); addTile(P).checked = true; thumbs(); choosePerson(P);
-      $('ownThumb').src = P.thumb.toDataURL(); $('ownThumb').hidden = $('clearOwn').hidden = false; $('ownBlank').hidden = true; $('ownName').textContent = file.name; $('ownHint').textContent = 'Looking good! Added next to the others.';
+      dropMine(); mine = P; people.push(P); addTile(P).checked = true; thumbs(); choosePerson(P); $('peopleSet').open = true;
+      $('ownThumb').src = P.thumb.toDataURL(); $('ownThumb').hidden = $('clearOwn').hidden = false; $('ownBlank').hidden = true; $('ownName').textContent = file.name; $('ownHint').textContent = 'There you are! Holding your own book.';
       if (f.hidden) ownErr('Heads up: it looks like a corner of the book is covered. If the cover looks crooked, ask ChatGPT for one with all four corners showing.');
     }, function () { ownErr('That picture wouldn\'t open. Try saving it again as a JPG or PNG.'); });
   }
   $('fOwn').onchange = function () { takeOwn(this.files[0]); this.value = ''; };
-  $('clearOwn').onclick = function () { dropMine(); ownErr(); $('ownThumb').hidden = this.hidden = true; $('ownBlank').hidden = false; $('ownName').textContent = 'Choose your picture'; $('ownHint').textContent = 'JPG or PNG with the green book.'; };
+  $('clearOwn').onclick = function () { dropMine(); ownErr(); $('ownThumb').hidden = this.hidden = true; $('ownBlank').hidden = false; $('ownName').textContent = 'Choose my picture'; $('ownHint').textContent = 'The one with the green book.'; };
   function loadImg(u) { return new Promise(function (ok, no) { var im = new Image(); im.crossOrigin = 'anonymous'; im.onload = function () { ok(im); }; im.onerror = no; im.src = u; }); }
   function loadPeople() {
     chips($('pbgs'), 'pbg', PBGS, String, function () { paint(); });
+    (window.AA_BOOK_STEPS || []).forEach(function (u, n) { $('how').querySelectorAll('img')[n].src = u; });
     var built = window.AA_BOOK_PEOPLE || [];
     Promise.all(SETTINGS.PEOPLE.map(function (c, n) {
-      if (!c.photo && built[n]) c = { name: c.name, photo: built[n][0], cutout: built[n][1], corners: built[n][2], base: built[n][3], need: built[n][4], more: c.more };
+      if (!c.photo && built[n]) c = { name: c.name, photo: built[n][0], cutout: built[n][1], corners: built[n][2], base: built[n][3], need: built[n][4] };
       if (!c.photo) return null;
       return new Promise(function (ok) {
         var im = new Image(); im.crossOrigin = 'anonymous';
-        im.onload = function () { try { var P = { name: c.name, base: c.base, need: c.need, more: c.more, corners: c.corners, img: im, small: readPhoto(im, 480, c.corners) };
+        im.onload = function () { try { var P = { name: c.name, base: c.base, need: c.need, corners: c.corners, img: im, small: readPhoto(im, 480, c.corners) };
           if (c.cutout) loadImg(c.cutout).then(function (k) { P.cut = k; ok(P); }, function () { console.error('Book mockup maker: the cutout for ' + c.name + ' would not load.'); ok(P); }); else ok(P); } catch (e) { console.error('Book mockup maker, photo for ' + c.name + ':', e); ok(null); } };
         im.onerror = function () { console.error('Book mockup maker: the photo for ' + c.name + ' would not load. Its host has to allow other sites to use it (CORS).'); ok(null); };
         im.src = c.photo;
@@ -701,11 +750,11 @@ dialog::backdrop{background:#1d1a17a8}
 
   /* ---------- controls ---------- */
   chips($('format'), 'format', FORMATS, String, function (k) {
-    var many = k === 'stack' || k === 'set'; $('poseSet').hidden = many;
+    toBook(); var many = k === 'stack' || k === 'set'; $('poseSet').hidden = many;
     if (many) { S.yaw = 0; S.elev = k === 'stack' ? 12 : 8; } else { S.yaw = POSES[S.pose][1]; S.elev = POSES[S.pose][2]; }
     refresh();
   });
-  chips($('pose'), 'pose', POSES, function (p) { return p[0]; }, function (k) { S.yaw = POSES[k][1]; S.elev = POSES[k][2]; refresh(); });
+  chips($('pose'), 'pose', POSES, function (p) { return p[0]; }, function (k) { toBook(); S.yaw = POSES[k][1]; S.elev = POSES[k][2]; refresh(); });
   chips($('sizes'), 'size', SIZES, function (z) { return z[0]; }, function () { paint(); });
   var picker = document.createElement('input'); picker.type = 'color'; picker.value = S.custom; picker.setAttribute('aria-label', 'Background color'); picker.style.cssText = 'width:52px;height:40px;padding:2px;border:1px solid #bda98c;border-radius:10px;background:#fff'; picker.hidden = true;
   picker.oninput = function () { S.custom = picker.value; paint(); };
@@ -723,10 +772,11 @@ dialog::backdrop{background:#1d1a17a8}
   function takeBack(f) { if (f) readImage(f).then(function (c) { setBack(c, f.name); }, function (e) { fileErr(e.message); }); }
   $('fBack').onchange = function () { takeBack(this.files[0]); this.value = ''; };
   $('clearBack').onclick = function () { setBack(null); };
-  $('fSpine').onchange = function () { var f = this.files[0]; this.value = ''; if (f) readImage(f).then(function (c) { S.spine = c; $('nSpine').textContent = f.name; $('clearSpine').hidden = false; fileErr(); refresh(); }, function (e) { fileErr(e.message); }); };
+  $('fSpine').onchange = function () { var f = this.files[0]; this.value = ''; if (f) readImage(f).then(function (c) { toBook(); S.spine = c; $('nSpine').textContent = f.name; $('clearSpine').hidden = false; fileErr(); refresh(); }, function (e) { fileErr(e.message); }); };
   $('clearSpine').onclick = function () { S.spine = null; $('nSpine').textContent = 'Choose file'; this.hidden = true; refresh(); };
   ['title', 'author', 'pages', 'trim', 'finish'].forEach(function (i) { $(i).addEventListener('input', refresh); });
-  $('spineCol').oninput = function () { S.spineCol = this.value; S.spineAuto = false; refresh(); };
+  ['pages', 'trim', 'finish'].forEach(function (i) { $(i).addEventListener('input', toBook); });
+  $('spineCol').oninput = function () { toBook(); S.spineCol = this.value; S.spineAuto = false; refresh(); };
   $('zoom').oninput = function () { S.zoom = this.value / 100; paint(); };
 
   var st = $('stage'), drag = null;
@@ -744,13 +794,19 @@ dialog::backdrop{background:#1d1a17a8}
   /* ---------- lead form + download ---------- */
   function book() { return { bookTitle: $('title').value.trim(), authorName: $('author').value.trim() }; }
   function askLead() { var v = SITE.visitor(); $('lName').value = $('lName').value || v.name || ''; $('lEmail').value = $('lEmail').value || v.email || ''; $('lead').showModal(); }
+  function fileName() { // date-time-AuthorsARC-name.png, so every download is different and carries our name
+    var d = new Date(), z = function (n) { return String(n).padStart(2, '0'); };
+    var tidy = function (t) { return (t || '').replace(/\.[a-z0-9]{2,5}$/i, '').replace(/['\u2019]/g, '').replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-+|-+$/g, '').slice(0, 60).replace(/-+$/, ''); };
+    var title = $('title').value.trim().replace(/\./g, ' '), own = S.person && S.person === mine ? tidy(mine.file) || 'my-picture' : '';
+    return [d.getFullYear(), z(d.getMonth() + 1), z(d.getDate())].join('-') + '-' + z(d.getHours()) + z(d.getMinutes()) + z(d.getSeconds()) + '-AuthorsARC-' + (own || (tidy(title) ? tidy(title) + '-' : '') + '3D-Book-Mockup') + '.png';
+  }
   var lastUrl;
   function deliver() {
     $('dl').disabled = true;
     return SITE.count(book()).then(exportPng).then(function (blob) {
       if (lastUrl) URL.revokeObjectURL(lastUrl); lastUrl = URL.createObjectURL(blob);
       var a = document.createElement('a'); a.href = lastUrl;
-      a.download = (($('title').value.trim() || 'my-book').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'my-book') + '-3d-mockup.png';
+      a.download = fileName();
       document.body.appendChild(a); a.click(); a.remove();
       $('result').src = lastUrl; $('done').showModal();
     }).catch(function (e) {
@@ -785,6 +841,7 @@ dialog::backdrop{background:#1d1a17a8}
   });
 })();
 /* Built-in people photos: [photo, cutout, book corners, how far down the cutout goes, what has to stay in square and tall pictures]. Nothing to edit down here. */
+window.AA_BOOK_STEPS = ['1-selfie', '2-green-book', '3-your-book'].map(function (n) { return '/tools/book-mockup/steps/' + n + '.webp'; });
 window.AA_BOOK_PEOPLE = [
   ['/tools/book-mockup/people/01-photo.webp',
    '/tools/book-mockup/people/01-cutout.webp',

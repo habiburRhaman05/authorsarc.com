@@ -33,7 +33,7 @@ export default function BookMockup() {
   useEffect(() => {
     if (box.current.shadowRoot) return
     window.AA_MOCKUP = site
-    document.body.append(Object.assign(document.createElement('script'), { src: '/tools/book-mockup/mockup.js?v=1' }))
+    document.body.append(Object.assign(document.createElement('script'), { src: '/tools/book-mockup/mockup.js?v=1.7' }))
   }, [])
   return (
     <div className={`min-h-screen bg-[#FFF9F1] text-ink ${fonts.page}`}>
